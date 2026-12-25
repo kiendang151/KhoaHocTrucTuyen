@@ -1,0 +1,224 @@
+{
+  "users": [
+    {
+      "id": "u1",
+      "name": "Nguyễn Văn An",
+      "email": "an@eduprep.vn",
+      "password": "123456",
+      "membership": "yearly",
+      "purchasedCourses": ["c1", "c2"],
+      "activeDeviceId": null,
+      "lastHeartbeat": 0,
+      "source": "seo",
+      "createdAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "u2",
+      "name": "Trần Thị Bình",
+      "email": "binh@eduprep.vn",
+      "password": "123456",
+      "membership": "none",
+      "purchasedCourses": ["c1"],
+      "activeDeviceId": null,
+      "lastHeartbeat": 0,
+      "source": "affiliate",
+      "createdAt": "2026-10-05T09:30:00.000Z"
+    },
+    {
+      "id": "u3",
+      "name": "Lê Minh Châu",
+      "email": "chau@eduprep.vn",
+      "password": "123456",
+      "membership": "none",
+      "purchasedCourses": [],
+      "activeDeviceId": null,
+      "lastHeartbeat": 0,
+      "source": "direct",
+      "createdAt": "2026-10-12T14:15:00.000Z"
+    }
+  ],
+  "memberships": [
+    {
+      "id": "monthly",
+      "name": "Gói Thành Viên Pro (Tháng)",
+      "price": 299000,
+      "durationDays": 30,
+      "features": [
+        "Mở khóa toàn bộ khóa học trực tuyến",
+        "Tải tài liệu luyện thi PDF không giới hạn",
+        "Cấp chứng chỉ điện tử có mã QR xác thực"
+      ]
+    },
+    {
+      "id": "yearly",
+      "name": "Gói Thành Viên Pro (Năm)",
+      "price": 1990000,
+      "durationDays": 365,
+      "features": [
+        "Tiết kiệm 45% so với gói tháng",
+        "Mở khóa toàn bộ khóa học & kho đề thi VIP",
+        "Ưu tiên chấm chữa bài thi thử & hỗ trợ 1-1"
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "id": "c1",
+      "title": "IELTS Intensive 7.5+ (Luyện thi toàn diện)",
+      "category": "Ngoại ngữ",
+      "price": 1290000,
+      "instructor": "ThS. Hoàng Minh",
+      "description": "Lộ trình chinh phục IELTS 4 kỹ năng với bộ đề dự đoán sát thực tế.",
+      "lessons": [
+        { "id": "l1", "title": "Bài 1: Chiến lược Reading Skimming & Scanning", "duration": "18:20" },
+        { "id": "l2", "title": "Bài 2: Cấu trúc Writing Task 2 ăn trọn điểm Coherence", "duration": "24:10" },
+        { "id": "l3", "title": "Bài 3: Luyện nghe Listening Section 3-4 tốc độ cao", "duration": "21:45" },
+        { "id": "l4", "title": "Bài 4: Thực chiến Speaking Part 2 & 3 theo chủ đề", "duration": "19:30" }
+      ]
+    },
+    {
+      "id": "c2",
+      "title": "TOEIC 800+ Cấp tốc & Giải đề ETS",
+      "category": "Ngoại ngữ",
+      "price": 890000,
+      "instructor": "Cô Lan Anh",
+      "description": "Tổng hợp mẹo giải nhanh Part 5-6-7 và luyện nghe phản xạ Part 1-4.",
+      "lessons": [
+        { "id": "l1", "title": "Bài 1: Bẫy thường gặp trong TOEIC Listening Part 2", "duration": "15:00" },
+        { "id": "l2", "title": "Bài 2: Từ loại và thì động từ trong Part 5", "duration": "20:15" },
+        { "id": "l3", "title": "Bài 3: Chiến thuật phân bổ thời gian đọc hiểu Part 7", "duration": "26:40" }
+      ]
+    },
+    {
+      "id": "c3",
+      "title": "Toán Tư Duy & Giải Đề THPT Quốc Gia",
+      "category": "Luyện thi ĐH",
+      "price": 990000,
+      "instructor": "Thầy Quốc Bảo",
+      "description": "Chuyên đề vận dụng cao Hàm số, Tích phân, Số phức và Hình học Oxyz.",
+      "lessons": [
+        { "id": "l1", "title": "Bài 1: Cực trị hàm số chứa dấu giá trị tuyệt đối", "duration": "28:00" },
+        { "id": "l2", "title": "Bài 2: Kỹ thuật ghép trục giải nhanh bài toán hàm hợp", "duration": "32:10" },
+        { "id": "l3", "title": "Bài 3: Ứng dụng tích phân tính diện tích & thể tích", "duration": "25:50" }
+      ]
+    }
+  ],
+  "progress": {
+    "u1": {
+      "c1": ["l1", "l2", "l3", "l4"],
+      "c2": ["l1"]
+    },
+    "u2": {
+      "c1": ["l1", "l2"]
+    }
+  },
+  "orders": [
+    {
+      "id": "ORD-1001",
+      "userId": "u1",
+      "type": "yearly",
+      "itemId": "yearly",
+      "amount": 1990000,
+      "refCode": null,
+      "createdAt": "2026-10-01T08:05:00.000Z"
+    },
+    {
+      "id": "ORD-1002",
+      "userId": "u2",
+      "type": "course",
+      "itemId": "c1",
+      "amount": 1290000,
+      "refCode": "CTV01",
+      "createdAt": "2026-10-05T09:40:00.000Z"
+    }
+  ],
+  "certificates": [
+    {
+      "certCode": "CERT-2026-8801",
+      "userId": "u1",
+      "userName": "Nguyễn Văn An",
+      "courseId": "c1",
+      "courseTitle": "IELTS Intensive 7.5+ (Luyện thi toàn diện)",
+      "issuedAt": "2026-11-15T10:00:00.000Z"
+    }
+  ],
+  "mockExams": [
+    {
+      "id": "exam-ielts-01",
+      "title": "Đề thi thử IELTS Reading & Grammar Mini-Test 2026",
+      "slug": "de-thi-thu-ielts-2026",
+      "seoDescription": "Làm đề thi thử IELTS miễn phí có đáp án chi tiết và chấm điểm tức thì.",
+      "questions": [
+        {
+          "id": "q1",
+          "question": "Despite ____ hard, he could not finish the test on time.",
+          "options": ["work", "working", "to work", "worked"],
+          "answerIndex": 1,
+          "explanation": "Sau giới từ 'Despite' ta dùng danh từ hoặc V-ing."
+        },
+        {
+          "id": "q2",
+          "question": "The number of students enrolling in online courses ____ increased significantly.",
+          "options": ["have", "has", "are", "were"],
+          "answerIndex": 1,
+          "explanation": "Cụm 'The number of + N số nhiều' đi với động từ chia số ít ('has')."
+        },
+        {
+          "id": "q3",
+          "question": "Had she studied earlier, she ____ the scholarship.",
+          "options": ["will win", "would win", "would have won", "won"],
+          "answerIndex": 2,
+          "explanation": "Đảo ngữ câu điều kiện loại 3 diễn tả giả thiết trái với quá khứ."
+        }
+      ]
+    }
+  ],
+  "emailFunnelLogs": [
+    {
+      "id": "EF-001",
+      "email": "hocvien.test@gmail.com",
+      "stage": "exam_lead",
+      "subject": "[EduPrep] Kết quả Đề thi thử & Đáp án chi tiết của bạn",
+      "sentAt": "2026-12-20T09:00:00.000Z"
+    }
+  ],
+  "affiliates": [
+    {
+      "refCode": "CTV01",
+      "partnerName": "Lê Minh Quân (Reviewer Edu)",
+      "clicks": 142,
+      "conversions": 12,
+      "commissionRate": 0.2,
+      "totalEarned": 3180000
+    },
+    {
+      "refCode": "CTV02",
+      "partnerName": "Nhóm Ôn Thi ĐH 247",
+      "clicks": 95,
+      "conversions": 7,
+      "commissionRate": 0.2,
+      "totalEarned": 1820000
+    }
+  ],
+  "analyticsSeed": {
+    "funnel": [
+      { "stage": "Đăng ký", "count": 1250 },
+      { "stage": "Học thử", "count": 840 },
+      { "stage": "Mua gói", "count": 315 },
+      { "stage": "Hoàn thành khóa", "count": 198 }
+    ],
+    "progressVsRenewal": [
+      { "bucket": "0 - 25%", "renewalRate": 14 },
+      { "bucket": "26 - 50%", "renewalRate": 32 },
+      { "bucket": "51 - 75%", "renewalRate": 61 },
+      { "bucket": "76 - 100%", "renewalRate": 86 }
+    ],
+    "ltvBySource": [
+      { "source": "SEO (Đề thi thử)", "students": 420, "avgLtv": 2450000 },
+      { "source": "Affiliate CTV", "students": 260, "avgLtv": 2180000 },
+      { "source": "Email Funnel", "students": 185, "avgLtv": 1950000 },
+      { "source": "Social Ads", "students": 310, "avgLtv": 1420000 },
+      { "source": "Direct", "students": 140, "avgLtv": 1680000 }
+    ]
+  }
+}
