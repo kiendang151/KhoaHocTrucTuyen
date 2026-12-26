@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { SECURITY_HEADERS } = require('./security');
 
 const PUBLIC_DIR = path.resolve(__dirname, '..', '..', 'public');
 
@@ -36,7 +37,8 @@ class AppError extends Error {
 function sendJSON(res, statusCode, payload) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
-    ...CORS_HEADERS
+    ...CORS_HEADERS,
+    ...SECURITY_HEADERS
   });
   res.end(JSON.stringify(payload));
 }
@@ -69,22 +71,26 @@ function serveStaticFile(res, pathname) {
   const fullPath = path.join(PUBLIC_DIR, safeRelativePath);
 
   if (!fullPath.startsWith(PUBLIC_DIR)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
     return res.end('403 Forbidden');
   }
 
   if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
     const ext = path.extname(fullPath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      ...SECURITY_HEADERS
+    });
     return fs.createReadStream(fullPath).pipe(res);
   }
 
-  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
   res.end('404 Not Found');
 }
 
 module.exports = {
   CORS_HEADERS,
+  SECURITY_HEADERS,
   AppError,
   sendJSON,
   parseBody,
