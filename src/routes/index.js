@@ -1,0 +1,40 @@
+const { sendJSON } = require('../utils/http');
+const handleAuthRoutes = require('./auth.routes');
+const handleCourseRoutes = require('./course.routes');
+const handleOrderRoutes = require('./order.routes');
+
+// Các thành viên chỉ cần tạo file route riêng rồi đăng ký thêm vào mảng bên dưới
+const routeHandlers = [
+  handleAuthRoutes,
+  handleCourseRoutes,
+  handleOrderRoutes
+  // TODO (Thành viên 1 - Giai đoạn 2): handleVideoRoutes, handleCertificateRoutes, handleAdminRoutes, handleEventRoutes
+  // TODO (Thành viên 2 - Giai đoạn 3): handleMarketingRoutes
+  // TODO (Thành viên 3 - Giai đoạn 3): handleAnalyticsRoutes
+];
+
+async function handleApiRoutes(req, res, parsedUrl) {
+  if (parsedUrl.pathname === '/api/health' && req.method === 'GET') {
+    sendJSON(res, 200, {
+      status: 'ok',
+      architecture: '4-layer',
+      stage: 'stage-1',
+      timestamp: new Date().toISOString()
+    });
+    return true;
+  }
+
+  for (const handler of routeHandlers) {
+    const handled = await handler(req, res, parsedUrl);
+    if (handled) return true;
+  }
+
+  if (parsedUrl.pathname.startsWith('/api/')) {
+    sendJSON(res, 404, { error: `API không tồn tại: ${req.method} ${parsedUrl.pathname}` });
+    return true;
+  }
+
+  return false;
+}
+
+module.exports = handleApiRoutes;
