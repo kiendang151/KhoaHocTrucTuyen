@@ -2,13 +2,17 @@ const { sendJSON } = require('../utils/http');
 const handleAuthRoutes = require('./auth.routes');
 const handleCourseRoutes = require('./course.routes');
 const handleOrderRoutes = require('./order.routes');
+const handleEventRoutes = require('./event.routes');
+const handleAdminRoutes = require('./admin.routes');
 
 // Các thành viên chỉ cần tạo file route riêng rồi đăng ký thêm vào mảng bên dưới
 const routeHandlers = [
   handleAuthRoutes,
   handleCourseRoutes,
-  handleOrderRoutes
-  // TODO (Thành viên 1 - Giai đoạn 2): handleVideoRoutes, handleCertificateRoutes, handleAdminRoutes, handleEventRoutes
+  handleOrderRoutes,
+  handleEventRoutes,
+  handleAdminRoutes
+  // TODO (Thành viên 1 - Bước 3): handleVideoRoutes, handleCertificateRoutes
   // TODO (Thành viên 2 - Giai đoạn 3): handleMarketingRoutes
   // TODO (Thành viên 3 - Giai đoạn 3): handleAnalyticsRoutes
 ];
@@ -18,7 +22,7 @@ async function handleApiRoutes(req, res, parsedUrl) {
     sendJSON(res, 200, {
       status: 'ok',
       architecture: '4-layer',
-      stage: 'stage-1',
+      stage: 'stage-2-step-2',
       timestamp: new Date().toISOString()
     });
     return true;

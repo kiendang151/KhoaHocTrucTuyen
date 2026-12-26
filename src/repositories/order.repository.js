@@ -1,51 +1,91 @@
 const { readDB, writeDB } = require('./db.repository');
 
-function findAll(userId = null) {
+function findAll({ userId = null, status = null } = {}) {
   const db = readDB();
-  return userId ? db.orders.filter(o => o.userId === userId) : db.orders;
+  let list = Array.isArray(db.orders) ? [...db.orders] : [];
+  if (userId) list = list.filter(o => o.userId === userId);
+  if (status) list = list.filter(o => o.status === status);
+  return list;
 }
 
-function createOrderAndGrantAccess({ userId, type, itemId, amount, refCode }) {
+function findById(orderId) {
   const db = readDB();
-  const user = db.users.find(u => u.id === userId);
+  return (db.orders || []).find(o => o.id === orderId) || null;
+}
+
+function countCancelledByUser(userId) {
+  const db = readDB();
+  return (db.orders || []).filter(o => o.userId === userId && o.status === 'cancelled').length;
+}
+
+function nextOrderId() {
+  const db = readDB();
+  return 'ORD-' + (1000 + (db.orders || []).length + 1);
+}
+
+function createPendingOrder(orderData) {
+  const db = readDB();
+  if (!Array.isArray(db.orders)) db.orders = [];
+  db.orders.push(orderData);
+  writeDB(db);
+  return orderData;
+}
+
+function markOrderPaidAndGrantAccess(orderId) {
+  const db = readDB();
+  const order = (db.orders || []).find(o => o.id === orderId);
+  if (!order) return null;
+
+  const user = (db.users || []).find(u => u.id === order.userId);
   if (!user) return null;
 
-  if (type === 'monthly' || type === 'yearly') {
-    user.membership = type;
-  } else if (type === 'course') {
+  const wasAlreadyPaid = order.status === 'paid';
+  order.status = 'paid';
+  order.paidAt = order.paidAt || new Date().toISOString();
+
+  if (order.type === 'monthly' || order.type === 'yearly') {
+    user.membership = order.type;
+  } else if (order.type === 'course') {
     if (!Array.isArray(user.purchasedCourses)) user.purchasedCourses = [];
-    if (!user.purchasedCourses.includes(itemId)) {
-      user.purchasedCourses.push(itemId);
+    if (!user.purchasedCourses.includes(order.itemId)) {
+      user.purchasedCourses.push(order.itemId);
     }
   }
 
-  const order = {
-    id: 'ORD-' + (1000 + db.orders.length + 1),
-    userId: user.id,
-    type,
-    itemId,
-    amount,
-    status: 'paid',
-    refCode: refCode || null,
-    createdAt: new Date().toISOString()
-  };
-  db.orders.push(order);
-
-  // Cộng hoa hồng Affiliate nếu đơn hàng đến từ link CTV (phối hợp với Thành viên 2)
-  if (refCode && Array.isArray(db.affiliates)) {
-    const affiliate = db.affiliates.find(a => a.refCode === refCode);
+  // Chỉ cộng hoa hồng Affiliate 1 lần khi chuyển sang paid
+  if (!wasAlreadyPaid && order.refCode && Array.isArray(db.affiliates)) {
+    const affiliate = db.affiliates.find(a => a.refCode === order.refCode);
     if (affiliate) {
       affiliate.conversions = (affiliate.conversions || 0) + 1;
       affiliate.totalEarned =
-        (affiliate.totalEarned || 0) + Math.round(amount * (affiliate.commissionRate || 0.2));
+        (affiliate.totalEarned || 0) + Math.round(order.amount * (affiliate.commissionRate || 0.2));
     }
   }
 
   writeDB(db);
-  return { order, user };
+  return { order, user, newlyPaid: !wasAlreadyPaid };
+}
+
+function updateOrderStatus(orderId, status, reason = null) {
+  const db = readDB();
+  const order = (db.orders || []).find(o => o.id === orderId);
+  if (!order) return null;
+
+  order.status = status;
+  if (status === 'cancelled') {
+    order.cancelledAt = new Date().toISOString();
+    if (reason) order.cancelReason = reason;
+  }
+  writeDB(db);
+  return order;
 }
 
 module.exports = {
   findAll,
-  createOrderAndGrantAccess
+  findById,
+  countCancelledByUser,
+  nextOrderId,
+  createPendingOrder,
+  markOrderPaidAndGrantAccess,
+  updateOrderStatus
 };
