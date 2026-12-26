@@ -24,6 +24,8 @@
   const courseSelect = document.getElementById('courseSelect');
   const currentCourseTitle = document.getElementById('currentCourseTitle');
   const currentCourseMeta = document.getElementById('currentCourseMeta');
+  const courseStatusPill = document.getElementById('courseStatusPill');
+  const heroPercentText = document.getElementById('heroPercentText');
   const lockStatusBadge = document.getElementById('lockStatusBadge');
   const videoStage = document.getElementById('videoStage');
   const signedUrlBox = document.getElementById('signedUrlBox');
@@ -33,6 +35,12 @@
   const progressText = document.getElementById('progressText');
   const progressFill = document.getElementById('progressFill');
   const certResultBox = document.getElementById('certResultBox');
+
+  // 4 ô thống kê trong thẻ sidebar gradient
+  const statPercent = document.getElementById('statPercent');
+  const statLessons = document.getElementById('statLessons');
+  const statPlan = document.getElementById('statPlan');
+  const statSession = document.getElementById('statSession');
 
   const btnSwitchAccount = document.getElementById('btnSwitchAccount');
   const btnTestTamper = document.getElementById('btnTestTamper');
@@ -79,6 +87,7 @@
     btnTakeover.style.display = 'none';
     lockStatusBadge.className = 'badge badge-blue';
     lockStatusBadge.textContent = 'Chưa phát';
+    statSession.textContent = 'Chưa phát';
     videoStage.innerHTML = `<p style="color:#cbd5e1;">${message}</p>`;
   }
 
@@ -97,7 +106,7 @@
 
   async function loginQuick(email) {
     await releaseCurrentDeviceSession();
-    resetPlayerUI('Chọn một bài học bên phải để xin Signed URL và phát video.');
+    resetPlayerUI('Chọn một bài học trong Khung chương trình bên dưới để xin Signed URL và phát video.');
     certResultBox.innerHTML = '';
 
     const res = await fetch('/api/auth/login', {
@@ -111,16 +120,17 @@
     }
 
     currentUser = data.user;
-    const planLabel =
+    const planShort =
       currentUser.membership === 'yearly'
-        ? 'Gói Pro Năm'
+        ? 'Pro Năm'
         : currentUser.membership === 'monthly'
-          ? 'Gói Pro Tháng'
+          ? 'Pro Tháng'
           : currentUser.purchasedCourses.length > 0
-            ? `Mua lẻ (${currentUser.purchasedCourses.length} khóa)`
-            : 'Chưa mua khóa học';
+            ? 'Mua lẻ'
+            : 'Chưa mua';
 
-    userStatusBadge.textContent = `${currentUser.name} • ${planLabel}`;
+    userStatusBadge.textContent = `${currentUser.name} (${planShort})`;
+    statPlan.textContent = planShort;
     await loadUserProgress();
     renderLessons();
     hideAlert();
@@ -149,7 +159,7 @@
     if (!currentCourse) return;
     currentCourseTitle.textContent = currentCourse.title;
     currentCourseMeta.textContent =
-      `Giảng viên: ${currentCourse.instructor} • Danh mục: ${currentCourse.category} • ${currentCourse.lessons.length} bài học`;
+      `GV: ${currentCourse.instructor} • Danh mục: ${currentCourse.category}`;
   }
 
   async function loadUserProgress() {
@@ -160,7 +170,6 @@
       currentUser = data.user;
       completedLessons = (data.progress && data.progress[currentCourse.id]) || [];
 
-      // Hiển thị chứng chỉ nếu học viên đã được cấp cho khóa này
       const existingCert = (data.certificates || []).find(c => c.courseId === currentCourse.id);
       if (existingCert) {
         renderCertBanner(existingCert, `/verify.html?code=${encodeURIComponent(existingCert.certCode)}`);
@@ -172,10 +181,10 @@
 
   function renderCertBanner(cert, verifyUrl) {
     certResultBox.innerHTML = `
-      <div class="alert alert-success" style="margin-bottom:0;">
-        Chứng chỉ đã cấp: <strong>${cert.certCode}</strong><br>
-        <a href="${verifyUrl}" target="_blank" style="font-weight:600; color:#166534;">
-          Mở trang chứng chỉ &amp; Mã QR xác thực →
+      <div class="cert-banner">
+        <div style="font-weight:700; color:#166534; margin-bottom:4px;">✓ Chứng chỉ: ${cert.certCode}</div>
+        <a href="${verifyUrl}" target="_blank" style="font-weight:700; color:#1d4ed8; text-decoration:none;">
+          Mở phôi chứng chỉ &amp; Mã QR →
         </a>
       </div>
     `;
@@ -184,24 +193,27 @@
   function renderLessons() {
     if (!currentCourse) return;
     lessonList.innerHTML = currentCourse.lessons
-      .map(lesson => {
+      .map((lesson, idx) => {
         const isDone = completedLessons.includes(lesson.id);
         const isActive = currentLesson && currentLesson.id === lesson.id;
         return `
-          <div class="lesson-item ${isActive ? 'active' : ''}" data-lesson-id="${lesson.id}">
-            <div>
-              <div style="font-weight:600; font-size:0.92rem;">${lesson.title}</div>
-              <div style="font-size:0.8rem; color:var(--muted);">Thời lượng: ${lesson.duration}</div>
+          <div class="lesson-card ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" data-lesson-id="${lesson.id}">
+            <div class="lesson-left">
+              <div class="lesson-num">${isDone ? '✓' : idx + 1}</div>
+              <div>
+                <div class="lesson-title">${lesson.title}</div>
+                <div class="lesson-sub">Thời lượng: ${lesson.duration} • Bảo vệ Signed URL</div>
+              </div>
             </div>
-            <span class="badge ${isDone ? 'badge-green' : 'badge-blue'}">
-              ${isDone ? 'Đã xong' : 'Học'}
+            <span class="badge ${isActive ? 'badge-amber' : isDone ? 'badge-green' : 'badge-blue'}">
+              ${isActive ? 'Đang phát' : isDone ? 'Hoàn thành' : 'Vào học'}
             </span>
           </div>
         `;
       })
       .join('');
 
-    lessonList.querySelectorAll('.lesson-item').forEach(el => {
+    lessonList.querySelectorAll('.lesson-card').forEach(el => {
       el.addEventListener('click', () => {
         const lesson = currentCourse.lessons.find(l => l.id === el.dataset.lessonId);
         if (lesson) playLesson(lesson, false);
@@ -212,8 +224,12 @@
     const doneCount = completedLessons.length;
     const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
-    progressText.textContent = `${doneCount} / ${total} bài (${percent}%)`;
+    heroPercentText.textContent = `${percent}%`;
+    progressText.textContent = `${doneCount}/${total} bài học`;
     progressFill.style.width = `${percent}%`;
+    statPercent.textContent = `${percent}%`;
+    statLessons.textContent = `${doneCount} / ${total}`;
+    courseStatusPill.textContent = percent === 100 && total > 0 ? 'Đã hoàn thành' : 'Đang học';
     btnIssueCert.disabled = doneCount < total || total === 0;
   }
 
@@ -244,6 +260,7 @@
       isPlaying = false;
       lockStatusBadge.className = 'badge badge-red';
       lockStatusBadge.textContent = 'Không có quyền (403)';
+      statSession.textContent = 'Bị chặn 403';
       videoStage.innerHTML = `<p style="color:#f87171; font-weight:600;">🔒 ${signData.message}</p>`;
       return showAlert(`HTTP 403: ${signData.message}`, 'danger');
     }
@@ -252,10 +269,11 @@
       isPlaying = false;
       lockStatusBadge.className = 'badge badge-red';
       lockStatusBadge.textContent = 'Xung đột thiết bị (409)';
+      statSession.textContent = 'Xung đột 409';
       videoStage.innerHTML = `
         <p style="color:#fbbf24; font-weight:600; margin-bottom:8px;">⚠️ ${signData.message}</p>
         <span style="font-size:0.86rem; color:#cbd5e1;">
-          Nhấn "Chiếm quyền trên thiết bị này" để đá phiên đang phát ở thiết bị kia.
+          Nhấn "Chiếm quyền trên thiết bị này" để ngắt phiên đang phát ở thiết bị kia.
         </span>
       `;
       btnTakeover.style.display = 'inline-flex';
@@ -274,7 +292,6 @@
     btnStopVideo.disabled = false;
     btnMarkComplete.disabled = false;
 
-    // Gọi luồng stream đã ký để xác thực thực tế từ backend
     const streamRes = await fetch(currentSignedUrl);
     if (!streamRes.ok) {
       const err = await streamRes.json();
@@ -287,17 +304,17 @@
     const contentType = streamRes.headers.get('content-type') || '';
     if (contentType.includes('video/mp4')) {
       videoStage.innerHTML = `
-        <video controls autoplay style="width:100%; max-height:330px; border-radius:8px;" src="${currentSignedUrl}"></video>
+        <video controls autoplay style="width:100%; max-height:320px; border-radius:8px;" src="${currentSignedUrl}"></video>
         <div class="watermark">${currentUser.name} • ${deviceId}</div>
       `;
     } else {
       const streamInfo = await streamRes.json();
       videoStage.innerHTML = `
         <span class="badge badge-green" style="margin-bottom:12px;">STREAM_AUTHORIZED • SIGNED URL HỢP LỆ</span>
-        <h3 style="font-size:1.25rem; margin-bottom:8px;">${streamInfo.lessonTitle}</h3>
-        <p style="color:#cbd5e1; font-size:0.92rem;">Khóa học: ${streamInfo.courseTitle} • Thời lượng: ${streamInfo.duration}</p>
-        <p style="color:#38bdf8; font-size:0.86rem; margin-top:14px;">
-          ▶ Luồng video đang được bảo vệ bởi HMAC-SHA256 &amp; Khóa 1 thiết bị đồng thời
+        <h3 style="font-size:1.22rem; margin-bottom:8px;">${streamInfo.lessonTitle}</h3>
+        <p style="color:#cbd5e1; font-size:0.9rem;">Khóa học: ${streamInfo.courseTitle} • Thời lượng: ${streamInfo.duration}</p>
+        <p style="color:#38bdf8; font-size:0.85rem; margin-top:14px;">
+          ▶ Luồng video được bảo vệ bởi HMAC-SHA256 &amp; Khóa 1 thiết bị đồng thời
         </p>
         <div class="watermark">${streamInfo.watermarkedUser}</div>
       `;
@@ -305,7 +322,8 @@
 
     isPlaying = true;
     lockStatusBadge.className = 'badge badge-green';
-    lockStatusBadge.textContent = 'Đang phát (Đã khóa 1 thiết bị)';
+    lockStatusBadge.textContent = 'Đang phát (1 thiết bị)';
+    statSession.textContent = 'Hợp lệ (1/1)';
     heartbeatTimeText.textContent = new Date().toLocaleTimeString('vi-VN');
     hideAlert();
     startTimers();
@@ -333,6 +351,7 @@
           isPlaying = false;
           lockStatusBadge.className = 'badge badge-red';
           lockStatusBadge.textContent = 'Phiên bị ngắt (409)';
+          statSession.textContent = 'Bị ngắt 409';
           videoStage.innerHTML = `<p style="color:#f87171; font-weight:600;">🚫 ${data.message}</p>`;
           btnTakeover.style.display = 'inline-flex';
           btnStopVideo.disabled = true;
@@ -349,7 +368,17 @@
     }, 5000);
   }
 
-  // ==================== EVENT LISTENERS ====================
+  // ==================== TABS & EVENT LISTENERS ====================
+
+  document.querySelectorAll('.inner-tab').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      document.querySelectorAll('.inner-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      tabBtn.classList.add('active');
+      const target = document.getElementById(tabBtn.dataset.tab);
+      if (target) target.classList.add('active');
+    });
+  });
 
   btnSwitchAccount.addEventListener('click', () => {
     loginQuick(demoAccountSelect.value);
@@ -360,7 +389,7 @@
     currentCourse = courses.find(c => c.id === e.target.value) || null;
     currentLesson = null;
     updateCourseHeader();
-    resetPlayerUI('Đã chuyển khóa học. Chọn một bài học bên phải để phát.');
+    resetPlayerUI('Đã chuyển khóa học. Chọn một bài học trong Khung chương trình bên dưới để phát.');
     await loadUserProgress();
     renderLessons();
   });
@@ -426,7 +455,6 @@
     showAlert(`Cấp chứng chỉ điện tử thành công: ${data.certificate.certCode}`, 'success');
   });
 
-  // Tự động giải phóng khóa thiết bị khi người dùng đóng tab
   window.addEventListener('beforeunload', () => {
     if (currentUser && isPlaying && navigator.sendBeacon) {
       const payload = new Blob(
@@ -437,7 +465,6 @@
     }
   });
 
-  // Khởi tạo ban đầu
   (async function init() {
     await loadCourses();
     await loginQuick(demoAccountSelect.value);
