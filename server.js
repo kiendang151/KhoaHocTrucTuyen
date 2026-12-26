@@ -1,11 +1,17 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { URL } = require('url');
 
 const PORT = process.env.PORT || 3000;
 const DB_PATH = path.join(__dirname, 'data', 'db.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const MEDIA_DIR = path.join(__dirname, 'media');
+
+const HMAC_SECRET = process.env.HMAC_SECRET || 'eduprep-hmac-secret-2026-v1';
+const DEVICE_LOCK_TIMEOUT_MS = 15000; // 15 giây không gửi heartbeat coi như đã thoát phiên
+const SIGNED_URL_TTL_MS = 60000; // Signed URL có hiệu lực trong 60 giây
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -89,6 +95,35 @@ function parseBody(req) {
 function sanitizeUser(user) {
   const { password, ...safeUser } = user;
   return safeUser;
+}
+
+function hasCourseAccess(user, courseId) {
+  if (!user) return false;
+  if (user.membership === 'monthly' || user.membership === 'yearly') return true;
+  return Array.isArray(user.purchasedCourses) && user.purchasedCourses.includes(courseId);
+}
+
+function signVideoPayload(userId, courseId, lessonId, deviceId, expires) {
+  const payload = `${userId}:${courseId}:${lessonId}:${deviceId}:${expires}`;
+  return crypto.createHmac('sha256', HMAC_SECRET).update(payload).digest('hex');
+}
+
+function verifySignatureSafe(providedSig, expectedSig) {
+  if (typeof providedSig !== 'string' || typeof expectedSig !== 'string') return false;
+  const bufA = Buffer.from(providedSig, 'utf-8');
+  const bufB = Buffer.from(expectedSig, 'utf-8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function generateUniqueCertCode(existingCertificates) {
+  const year = new Date().getFullYear();
+  let code = '';
+  do {
+    const randomNum = crypto.randomInt(1000, 9999);
+    code = `CERT-${year}-${randomNum}`;
+  } while (existingCertificates.some(c => c.certCode === code));
+  return code;
 }
 
 function serveStaticFile(res, pathname) {
@@ -303,9 +338,328 @@ const server = http.createServer(async (req, res) => {
       return sendJSON(res, 200, { orders });
     }
 
-    // ==================== CHẶNG 2 (THÀNH VIÊN 1) ====================
-    // TODO: Thêm API Bảo vệ Video (POST /api/video/sign, GET /api/video/stream, POST /api/video/heartbeat)
-    // TODO: Thêm API Tiến độ & Chứng chỉ QR (POST /api/courses/progress, POST /api/certificates/issue, GET /api/certificates/verify)
+    // ==================== CHẶNG 2 (THÀNH VIÊN 1): BẢO VỆ VIDEO ====================
+
+    // 1. Cấp Signed URL (HMAC-SHA256 + TTL) & kiểm tra chống chia sẻ nhiều thiết bị đồng thời
+    if (pathname === '/api/video/sign' && req.method === 'POST') {
+      const { userId, courseId, lessonId, deviceId, forceTakeover } = await parseBody(req);
+      if (!userId || !courseId || !lessonId || !deviceId) {
+        return sendJSON(res, 400, {
+          error: 'MISSING_PARAMS',
+          message: 'Thiếu thông tin userId, courseId, lessonId hoặc deviceId.'
+        });
+      }
+
+      const db = readDB();
+      const user = db.users.find(u => u.id === userId);
+      if (!user) {
+        return sendJSON(res, 404, { error: 'USER_NOT_FOUND', message: 'Người dùng không tồn tại.' });
+      }
+
+      const course = db.courses.find(c => c.id === courseId);
+      if (!course) {
+        return sendJSON(res, 404, { error: 'COURSE_NOT_FOUND', message: 'Khóa học không tồn tại.' });
+      }
+
+      const lesson = (course.lessons || []).find(l => l.id === lessonId);
+      if (!lesson) {
+        return sendJSON(res, 404, { error: 'LESSON_NOT_FOUND', message: 'Bài học không tồn tại.' });
+      }
+
+      if (!hasCourseAccess(user, courseId)) {
+        return sendJSON(res, 403, {
+          error: 'ACCESS_DENIED',
+          message: 'Bạn chưa mua khóa học này hoặc chưa đăng ký gói thành viên.'
+        });
+      }
+
+      const now = Date.now();
+      const isActiveOnOtherDevice =
+        user.activeDeviceId &&
+        user.activeDeviceId !== deviceId &&
+        now - (user.lastHeartbeat || 0) < DEVICE_LOCK_TIMEOUT_MS;
+
+      if (isActiveOnOtherDevice && !forceTakeover) {
+        return sendJSON(res, 409, {
+          error: 'DEVICE_CONFLICT',
+          message: `Tài khoản đang phát video trên thiết bị khác (${user.activeDeviceId}). Không cho phép xem đồng thời!`,
+          activeDeviceId: user.activeDeviceId
+        });
+      }
+
+      // Gán phiên hiện tại cho deviceId này
+      user.activeDeviceId = deviceId;
+      user.lastHeartbeat = now;
+      writeDB(db);
+
+      const expires = now + SIGNED_URL_TTL_MS;
+      const sig = signVideoPayload(userId, courseId, lessonId, deviceId, expires);
+      const signedUrl =
+        `/api/video/stream?userId=${encodeURIComponent(userId)}` +
+        `&courseId=${encodeURIComponent(courseId)}` +
+        `&lessonId=${encodeURIComponent(lessonId)}` +
+        `&deviceId=${encodeURIComponent(deviceId)}` +
+        `&expires=${expires}` +
+        `&sig=${sig}`;
+
+      return sendJSON(res, 200, {
+        signedUrl,
+        expires,
+        ttlSeconds: SIGNED_URL_TTL_MS / 1000,
+        sig,
+        deviceId
+      });
+    }
+
+    // 2. Xác thực Signed URL (chữ ký + thời hạn + thiết bị) và trả luồng video
+    if (pathname === '/api/video/stream' && req.method === 'GET') {
+      const userId = parsedUrl.searchParams.get('userId');
+      const courseId = parsedUrl.searchParams.get('courseId');
+      const lessonId = parsedUrl.searchParams.get('lessonId');
+      const deviceId = parsedUrl.searchParams.get('deviceId');
+      const expires = parsedUrl.searchParams.get('expires');
+      const sig = parsedUrl.searchParams.get('sig');
+
+      if (!userId || !courseId || !lessonId || !deviceId || !expires || !sig) {
+        return sendJSON(res, 400, {
+          error: 'INVALID_PARAMS',
+          message: 'Thiếu tham số xác thực Signed URL.'
+        });
+      }
+
+      const expiresMs = Number(expires);
+      if (!Number.isFinite(expiresMs) || Date.now() > expiresMs) {
+        return sendJSON(res, 403, {
+          error: 'URL_EXPIRED',
+          message: 'Signed URL đã hết hạn. Vui lòng xin cấp link mới.'
+        });
+      }
+
+      const expectedSig = signVideoPayload(userId, courseId, lessonId, deviceId, expires);
+      if (!verifySignatureSafe(sig, expectedSig)) {
+        return sendJSON(res, 403, {
+          error: 'INVALID_SIGNATURE',
+          message: 'Chữ ký Signed URL không hợp lệ (nghi vấn giả mạo URL)!'
+        });
+      }
+
+      const db = readDB();
+      const user = db.users.find(u => u.id === userId);
+      if (!user || !hasCourseAccess(user, courseId)) {
+        return sendJSON(res, 403, {
+          error: 'ACCESS_DENIED',
+          message: 'Tài khoản không có quyền truy cập nội dung này.'
+        });
+      }
+
+      if (user.activeDeviceId !== deviceId) {
+        return sendJSON(res, 409, {
+          error: 'SESSION_REVOKED',
+          message: 'Phiên phát video đã bị thiết bị khác chiếm quyền.'
+        });
+      }
+
+      const course = db.courses.find(c => c.id === courseId);
+      const lesson = course ? (course.lessons || []).find(l => l.id === lessonId) : null;
+
+      // Nếu tồn tại file media/sample-lesson.mp4 thì stream thực tế với HTTP Range (206)
+      const mp4Path = path.join(MEDIA_DIR, 'sample-lesson.mp4');
+      if (fs.existsSync(mp4Path) && fs.statSync(mp4Path).size > 0) {
+        const stat = fs.statSync(mp4Path);
+        const range = req.headers.range;
+        if (range) {
+          const [startStr, endStr] = range.replace(/bytes=/, '').split('-');
+          const start = parseInt(startStr, 10);
+          const end = endStr ? parseInt(endStr, 10) : stat.size - 1;
+          res.writeHead(206, {
+            'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': end - start + 1,
+            'Content-Type': 'video/mp4',
+            'Cache-Control': 'no-store'
+          });
+          return fs.createReadStream(mp4Path, { start, end }).pipe(res);
+        }
+        res.writeHead(200, {
+          'Content-Length': stat.size,
+          'Content-Type': 'video/mp4',
+          'Cache-Control': 'no-store'
+        });
+        return fs.createReadStream(mp4Path).pipe(res);
+      }
+
+      // Chế độ stream bài giảng mô phỏng khi chưa đặt file MP4 vào thư mục media/
+      return sendJSON(res, 200, {
+        status: 'STREAM_AUTHORIZED',
+        courseId,
+        lessonId,
+        courseTitle: course ? course.title : courseId,
+        lessonTitle: lesson ? lesson.title : lessonId,
+        duration: lesson ? lesson.duration : '15:00',
+        watermarkedUser: `${user.name} (${user.email}) • Device: ${deviceId}`,
+        verifiedAt: new Date().toISOString()
+      });
+    }
+
+    // 3. Heartbeat định kỳ để duy trì phiên & phát hiện xung đột thiết bị
+    if (pathname === '/api/video/heartbeat' && req.method === 'POST') {
+      const { userId, deviceId } = await parseBody(req);
+      if (!userId || !deviceId) {
+        return sendJSON(res, 400, { error: 'Thiếu userId hoặc deviceId.' });
+      }
+
+      const db = readDB();
+      const user = db.users.find(u => u.id === userId);
+      if (!user) {
+        return sendJSON(res, 404, { error: 'Người dùng không tồn tại.' });
+      }
+
+      if (user.activeDeviceId && user.activeDeviceId !== deviceId) {
+        return sendJSON(res, 409, {
+          error: 'DEVICE_CONFLICT',
+          message: `Phiên xem video đã bị ngắt do thiết bị khác (${user.activeDeviceId}) đang sử dụng tài khoản này!`,
+          activeDeviceId: user.activeDeviceId
+        });
+      }
+
+      user.activeDeviceId = deviceId;
+      user.lastHeartbeat = Date.now();
+      writeDB(db);
+      return sendJSON(res, 200, {
+        ok: true,
+        activeDeviceId: deviceId,
+        serverTime: user.lastHeartbeat
+      });
+    }
+
+    // 4. Dừng phát video và giải phóng khóa thiết bị
+    if (pathname === '/api/video/stop' && req.method === 'POST') {
+      const { userId, deviceId } = await parseBody(req);
+      if (!userId || !deviceId) {
+        return sendJSON(res, 400, { error: 'Thiếu userId hoặc deviceId.' });
+      }
+
+      const db = readDB();
+      const user = db.users.find(u => u.id === userId);
+      if (user && user.activeDeviceId === deviceId) {
+        user.activeDeviceId = null;
+        user.lastHeartbeat = 0;
+        writeDB(db);
+      }
+
+      return sendJSON(res, 200, { ok: true, released: true });
+    }
+
+    // ==================== CHẶNG 2 (THÀNH VIÊN 1): TIẾN ĐỘ & CHỨNG CHỈ QR ====================
+
+    // 5. Lưu tiến độ hoàn thành bài học
+    if (pathname === '/api/courses/progress' && req.method === 'POST') {
+      const { userId, courseId, lessonId } = await parseBody(req);
+      if (!userId || !courseId || !lessonId) {
+        return sendJSON(res, 400, { error: 'Thiếu userId, courseId hoặc lessonId.' });
+      }
+
+      const db = readDB();
+      const user = db.users.find(u => u.id === userId);
+      const course = db.courses.find(c => c.id === courseId);
+      if (!user || !course) {
+        return sendJSON(res, 404, { error: 'Không tìm thấy học viên hoặc khóa học.' });
+      }
+
+      if (!hasCourseAccess(user, courseId)) {
+        return sendJSON(res, 403, { error: 'Bạn chưa có quyền học khóa học này.' });
+      }
+
+      const lessonExists = (course.lessons || []).some(l => l.id === lessonId);
+      if (!lessonExists) {
+        return sendJSON(res, 404, { error: 'Bài học không thuộc khóa học này.' });
+      }
+
+      if (!db.progress) db.progress = {};
+      if (!db.progress[userId]) db.progress[userId] = {};
+      if (!Array.isArray(db.progress[userId][courseId])) db.progress[userId][courseId] = [];
+
+      if (!db.progress[userId][courseId].includes(lessonId)) {
+        db.progress[userId][courseId].push(lessonId);
+        writeDB(db);
+      }
+
+      const completedLessons = db.progress[userId][courseId];
+      const totalLessons = course.lessons.length;
+      const progressPercent = totalLessons > 0 ? Math.round((completedLessons.length / totalLessons) * 100) : 0;
+
+      return sendJSON(res, 200, {
+        completedLessons,
+        totalLessons,
+        progressPercent,
+        canIssueCertificate: completedLessons.length >= totalLessons
+      });
+    }
+
+    // 6. Cấp chứng chỉ điện tử có mã xác thực QR khi hoàn thành 100% khóa học
+    if (pathname === '/api/certificates/issue' && req.method === 'POST') {
+      const { userId, courseId } = await parseBody(req);
+      if (!userId || !courseId) {
+        return sendJSON(res, 400, { error: 'Thiếu userId hoặc courseId.' });
+      }
+
+      const db = readDB();
+      const user = db.users.find(u => u.id === userId);
+      const course = db.courses.find(c => c.id === courseId);
+      if (!user || !course) {
+        return sendJSON(res, 404, { error: 'Không tìm thấy học viên hoặc khóa học.' });
+      }
+
+      const completed = (db.progress && db.progress[userId] && db.progress[userId][courseId]) || [];
+      const totalLessons = (course.lessons || []).length;
+      if (completed.length < totalLessons) {
+        return sendJSON(res, 400, {
+          error: 'INCOMPLETE_COURSE',
+          message: `Bạn mới hoàn thành ${completed.length}/${totalLessons} bài học. Cần hoàn thành 100% để nhận chứng chỉ.`
+        });
+      }
+
+      let cert = db.certificates.find(c => c.userId === userId && c.courseId === courseId);
+      let statusCode = 200;
+
+      if (!cert) {
+        cert = {
+          certCode: generateUniqueCertCode(db.certificates),
+          userId: user.id,
+          userName: user.name,
+          courseId: course.id,
+          courseTitle: course.title,
+          issuedAt: new Date().toISOString()
+        };
+        db.certificates.push(cert);
+        writeDB(db);
+        statusCode = 201;
+      }
+
+      return sendJSON(res, statusCode, {
+        certificate: cert,
+        verifyUrl: `/verify.html?code=${encodeURIComponent(cert.certCode)}`
+      });
+    }
+
+    // 7. Tra cứu & xác thực chứng chỉ điện tử qua mã (dùng khi quét QR)
+    if (pathname === '/api/certificates/verify' && req.method === 'GET') {
+      const code = (parsedUrl.searchParams.get('code') || '').trim().toUpperCase();
+      if (!code) {
+        return sendJSON(res, 400, { valid: false, message: 'Vui lòng nhập mã chứng chỉ.' });
+      }
+
+      const db = readDB();
+      const cert = db.certificates.find(c => c.certCode.toUpperCase() === code);
+      if (!cert) {
+        return sendJSON(res, 404, {
+          valid: false,
+          message: 'Không tìm thấy chứng chỉ hợp lệ với mã này.'
+        });
+      }
+
+      return sendJSON(res, 200, { valid: true, certificate: cert });
+    }
 
     // ==================== MODULE TIẾP THỊ SỐ (THÀNH VIÊN 2) ====================
     // TODO: Thêm API Đề thi thử SEO, Phễu Email, Affiliate (/api/mock-exams, /api/email-funnel, /api/affiliate)
