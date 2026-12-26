@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phòng Học Trực Tuyến &amp; Bảo Vệ Video | EduPrep VN</title>
+  <!-- CSS chung của nhóm (Thành viên 2 hoàn thiện) -->
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --brand: #0ea5e9;
+      --primary: #1d4ed8;
+      --primary-dark: #0f2c67;
+      --accent: #14b8a6;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* ===== TOP NAVBAR ===== */
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-decoration: none;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 7px 12px;
+      border-radius: 8px;
+      transition: 0.15s ease;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .nav-account {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-account select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    /* ===== COURSE HERO BANNER ===== */
+    .course-hero {
+      background: linear-gradient(115deg, #0b1f4d 0%, #164e9e 58%, #0284c7 100%);
+      color: #ffffff;
+      padding: 26px 28px 30px;
+      box-shadow: 0 8px 24px rgba(11, 31, 77, 0.18);
+    }
+
+    .hero-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-main { flex: 1; min-width: 280px; }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .hero-title-row h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .hero-select {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .hero-select option { color: #0f172a; background: #ffffff; }
+
+    .hero-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .hero-bar-track {
+      width: 240px;
+      max-width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hero-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-glass-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 250px;
+      font-size: 0.86rem;
+    }
+
+    .hero-glass-card div + div { margin-top: 6px; }
+    .hero-glass-card code {
+      background: rgba(15, 23, 42, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #7dd3fc;
+      font-size: 0.82rem;
+    }
+
+    /* ===== MAIN LAYOUT (2 COLUMNS) ===== */
+    .container {
+      max-width: 1220px;
+      margin: 26px auto 48px;
+      padding: 0 20px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-heading {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    /* ===== ALERT & BADGES & BUTTONS ===== */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+    .alert-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-light {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.26); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    /* ===== VIDEO STAGE & TABS ===== */
+    .video-stage {
+      background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 65%);
+      color: #f8fafc;
+      border-radius: 12px;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px;
+      position: relative;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .watermark {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.58);
+      background: rgba(15, 23, 42, 0.55);
+      padding: 4px 10px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .inner-tabs {
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid var(--border);
+      margin: 18px 0 14px;
+    }
+
+    .inner-tab {
+      background: none;
+      border: none;
+      padding: 8px 2px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .inner-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .code-box {
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      word-break: break-all;
+      margin-top: 8px;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .doc-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* ===== CURRICULUM CARDS (NUMBERED LIST) ===== */
+    .curriculum-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lesson-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: 0.16s ease;
+    }
+
+    .lesson-card:hover {
+      border-color: #7dd3fc;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.08);
+    }
+
+    .lesson-card.active {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+
+    .lesson-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lesson-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lesson-card.done .lesson-num {
+      background: var(--success);
+    }
+
+    .lesson-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .lesson-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ===== SIDEBAR SUMMARY WIDGET (GRADIENT CARD) ===== */
+    .sidebar-gradient-card {
+      background: linear-gradient(160deg, #0f3b8c 0%, #1d4ed8 55%, #0ea5e9 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(29, 78, 216, 0.22);
+      position: sticky;
+      top: 78px;
+    }
+
+    .sidebar-gradient-card h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .stat-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-tile {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .sidebar-note {
+      background: rgba(15, 23, 42, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.83rem;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 14px;
+    }
+
+    .sidebar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cert-banner {
+      margin-top: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="/" class="brand"><span class="brand-dot"></span> EduPrep VN</a>
+      <div class="nav-links">
+        <a href="/">Trang chủ</a>
+        <a href="/course.html" class="active">Phòng học</a>
+        <a href="/mock-exam.html">Thi thử SEO</a>
+        <a href="/verify.html">Xác thực QR</a>
+        <a href="/affiliate.html">Affiliate</a>
+        <a href="/dashboard.html">Dashboard</a>
+      </div>
+    </div>
+
+    <div class="nav-account">
+      <select id="demoAccountSelect" aria-label="Chọn tài khoản demo">
+        <option value="an@eduprep.vn">Nguyễn Văn An (Pro Năm)</option>
+        <option value="binh@eduprep.vn">Trần Thị Bình (Mua lẻ IELTS)</option>
+        <option value="chau@eduprep.vn">Lê Minh Châu (Chưa mua)</option>
+      </select>
+      <button id="btnSwitchAccount" class="btn btn-primary">Đổi tài khoản</button>
+    </div>
+  </nav>
+
+  <!-- COURSE HERO BANNER -->
+  <section class="course-hero">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <div class="hero-title-row">
+          <h1 id="currentCourseTitle">Đang tải khóa học...</h1>
+          <span id="courseStatusPill" class="hero-pill">Đang học</span>
+          <select id="courseSelect" class="hero-select" aria-label="Đổi khóa học"></select>
+        </div>
+
+        <div class="hero-progress-wrap">
+          <strong id="heroPercentText">0%</strong>
+          <div class="hero-bar-track">
+            <div id="progressFill" class="hero-bar-fill"></div>
+          </div>
+          <span id="progressText" style="font-size:0.86rem;">0 / 0 bài</span>
+        </div>
+
+        <div class="hero-meta">
+          <span id="currentCourseMeta">Giảng viên: --</span>
+          <span>Học viên: <strong id="userStatusBadge">Đang tải...</strong></span>
+        </div>
+      </div>
+
+      <div class="hero-glass-card">
+        <div><strong>Bảo vệ phiên học</strong></div>
+        <div>Device ID: <code id="deviceIdText">...</code></div>
+        <div>Trạng thái: <span id="lockStatusBadge" class="badge badge-blue">Chưa phát</span></div>
+        <div>Heartbeat: <span id="heartbeatTimeText">Chưa chạy</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container">
+    <div id="alertBox" class="alert alert-info" style="display: none;"></div>
+
+    <div class="workspace-grid">
+      <!-- CỘT TRÁI: TRÌNH PHÁT VIDEO + KHUNG CHƯƠNG TRÌNH HỌC -->
+      <div>
+        <div class="section-heading">
+          <span>Bài học đang phát</span>
+          <span style="font-size:0.84rem; font-weight:600; color:var(--muted);">
+            Signed URL TTL: <span id="ttlCountdown" class="badge badge-amber">--s</span>
+          </span>
+        </div>
+
+        <div class="card">
+          <div id="videoStage" class="video-stage">
+            <p style="font-size: 1.08rem; margin-bottom: 8px;">
+              Chọn một bài học trong <strong>Khung chương trình</strong> bên dưới để xin <strong>Signed URL</strong> và bắt đầu học
+            </p>
+            <span style="font-size: 0.85rem; color: #94a3b8;">
+              Mở thêm 1 tab cùng tài khoản để kiểm thử khóa đa thiết bị đồng thời (HTTP 409).
+            </span>
+          </div>
+
+          <div class="inner-tabs">
+            <button type="button" class="inner-tab active" data-tab="tabSecurity">Bảo mật Signed URL &amp; Thiết bị</button>
+            <button type="button" class="inner-tab" data-tab="tabMaterials">Tài liệu ôn tập bài học</button>
+          </div>
+
+          <div id="tabSecurity" class="tab-pane active">
+            <div style="font-size: 0.86rem; color: var(--muted);">
+              Đường dẫn phát video đã ký bằng <code>HMAC-SHA256</code> (tự hết hạn sau 60 giây):
+            </div>
+            <div id="signedUrlBox" class="code-box">Chưa cấp Signed URL</div>
+
+            <div class="action-bar">
+              <button id="btnTestTamper" class="btn btn-outline" disabled>Test sửa chữ ký (403)</button>
+              <button id="btnTestExpired" class="btn btn-outline" disabled>Test hết hạn (403)</button>
+              <button id="btnTakeover" class="btn btn-warning" style="display: none;">Chiếm quyền trên thiết bị này</button>
+              <button id="btnStopVideo" class="btn btn-danger" disabled>Dừng phát &amp; Giải phóng phiên</button>
+            </div>
+          </div>
+
+          <div id="tabMaterials" class="tab-pane">
+            <div class="doc-grid">
+              <a href="#slide" class="doc-chip" onclick="return false;">Slide tóm tắt PDF <span>→</span></a>
+              <a href="#vocab" class="doc-chip" onclick="return false;">Bộ từ vựng trọng tâm <span>→</span></a>
+              <a href="#practice" class="doc-chip" onclick="return false;">Bài tập luyện thêm <span>→</span></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHUNG CHƯƠNG TRÌNH HỌC DẠNG DANH SÁCH THẺ ĐÁNH SỐ -->
+        <div class="section-heading">
+          <span>Khung chương trình học</span>
+          <span style="font-size:0.84rem; font-weight:600; color:var(--muted);">Bấm vào từng bài để phát video bảo vệ</span>
+        </div>
+
+        <div id="lessonList" class="curriculum-list"></div>
+      </div>
+
+      <!-- CỘT PHẢI: THẺ TỔNG QUAN TIẾN ĐỘ & CHỨNG CHỈ QR -->
+      <aside class="sidebar-gradient-card">
+        <h3>Tiến độ &amp; Chứng chỉ QR</h3>
+
+        <div class="stat-grid-2x2">
+          <div class="stat-tile">
+            <div class="stat-label">Hoàn thành</div>
+            <div id="statPercent" class="stat-value">0%</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Số bài xong</div>
+            <div id="statLessons" class="stat-value">0 / 0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Gói tài khoản</div>
+            <div id="statPlan" class="stat-value">--</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Đa thiết bị</div>
+            <div id="statSession" class="stat-value">1 thiết bị</div>
+          </div>
+        </div>
+
+        <div class="sidebar-note">
+          Hoàn thành <strong>100% bài học</strong> của khóa để mở khóa nút cấp <strong>Chứng chỉ điện tử có mã QR xác thực</strong>.
+        </div>
+
+        <div class="sidebar-actions">
+          <button id="btnMarkComplete" class="btn btn-light" disabled>
+            ✓ Đánh dấu hoàn thành bài đang xem
+          </button>
+          <button id="btnIssueCert" class="btn btn-success" disabled>
+            Nhận Chứng Chỉ Điện Tử (QR)
+          </button>
+        </div>
+
+        <div id="certResultBox"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/js/player.js"></script>
+</body>
+</html>
