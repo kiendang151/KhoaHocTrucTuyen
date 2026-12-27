@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xác Thực Chứng Chỉ Điện Tử QR | EduPrep VN</title>
+  <!-- Design System dùng chung của nhóm (Thành viên 2) -->
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Chỉ giữ CSS đặc thù riêng của phôi chứng chỉ QR & chế độ in PDF -->
+  <style>
+    .verify-container {
+      max-width: 900px;
+    }
+
+    .verify-hero {
+      text-align: center;
+    }
+
+    .verify-hero p {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.95rem;
+      max-width: 640px;
+      margin: 6px auto 0;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-row input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      font-family: 'Consolas', 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+    }
+
+    .quick-samples {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .cert-paper {
+      border: 8px double var(--primary-dark);
+      border-radius: var(--radius-lg);
+      padding: 40px 32px;
+      background: linear-gradient(145deg, #ffffff 0%, #fffaf5 52%, #eef6ff 100%);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      position: relative;
+    }
+
+    .cert-org {
+      letter-spacing: 2px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--orange-dark);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .cert-title {
+      color: var(--primary-dark);
+      font-size: 1.85rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .cert-student {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 14px 0 8px;
+      border-bottom: 2px solid var(--orange-border);
+      display: inline-block;
+      padding: 0 26px 6px;
+    }
+
+    .cert-course {
+      color: var(--primary);
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin: 8px 0 26px;
+    }
+
+    .cert-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 22px;
+      border-top: 1.5px dashed var(--border-strong);
+      text-align: left;
+    }
+
+    .cert-meta div {
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    .qr-box {
+      text-align: center;
+      background: #ffffff;
+      padding: 12px;
+      border: 2px solid var(--orange-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cert-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; background-image: none !important; }
+      .container { margin: 0; max-width: 100%; }
+      .cert-paper { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION (Đồng bộ style.css Thành viên 2) -->
+  <nav class="navbar no-print">
+    <div class="nav-left">
+      <a href="/" class="brand">
+        <span class="brand-mascot">E</span>
+        <span>EduPrep VN</span>
+      </a>
+      <div class="nav-links">
+        <a href="/">Trang chủ</a>
+        <a href="/course.html">Phòng học</a>
+        <a href="/mock-exam.html">Thi thử SEO</a>
+        <a href="/verify.html" class="active">Xác thực QR</a>
+        <a href="/affiliate.html">Affiliate</a>
+        <a href="/dashboard.html">Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="verify-hero no-print">
+    <h1>Xác Thực Chứng Chỉ Điện Tử Qua Mã QR</h1>
+    <p>Nhập mã chứng chỉ hoặc quét mã QR in trên phôi chứng chỉ để kiểm tra tính xác thực trực tiếp từ hệ thống EduPrep VN.</p>
+  </section>
+
+  <main class="container verify-container">
+    <div class="card no-print">
+      <span class="ribbon-tag ribbon-blue">Tra cứu trực tuyến 24/7</span>
+      <div class="search-row">
+        <input id="certCodeInput" type="text" placeholder="Nhập mã chứng chỉ (VD: CERT-2026-8801)" autocomplete="off">
+        <button id="btnVerifyCert" class="btn btn-orange">Xác thực ngay</button>
+      </div>
+
+      <div class="quick-samples">
+        <span>Thử nhanh:</span>
+        <button type="button" class="btn btn-peach btn-sm" data-sample-code="CERT-2026-8801">
+          Mã hợp lệ (CERT-2026-8801)
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-sample-code="CERT-FAKE-9999">
+          Test mã giả (404)
+        </button>
+      </div>
+    </div>
+
+    <div id="verifyResult"></div>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="footer-inner">
+      <div><strong>EduPrep VN</strong> — Hệ thống cấp &amp; xác thực Chứng chỉ Điện tử QR</div>
+      <div class="footer-links">
+        <a href="/">Trang chủ</a>
+        <a href="/course.html">Phòng học</a>
+        <a href="/verify.html">Xác thực QR</a>
+        <a href="/dashboard.html">Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="/js/verify.js"></script>
+</body>
+</html>

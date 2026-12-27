@@ -4,10 +4,14 @@
       "id": "u0",
       "name": "Quản Trị Viên EduPrep",
       "email": "admin@eduprep.vn",
-      "password": "123456",
+      "password": "scrypt:3e16a6f0e5dffe3a7cc0070863f2e4d1:eedc66df50dbe93f6d0f223b7fcf3d0b35e4c4bac83198b281b1235a629f6cf21991c21e162c1e8ec6185f32a07c25369f4dd42104ebb65a8f8785d1e22b2a3e",
       "role": "admin",
       "membership": "yearly",
-      "purchasedCourses": ["c1", "c2", "c3"],
+      "purchasedCourses": [
+        "c1",
+        "c2",
+        "c3"
+      ],
       "activeDeviceId": null,
       "lastHeartbeat": 0,
       "source": "direct",
@@ -17,10 +21,13 @@
       "id": "u1",
       "name": "Nguyễn Văn An",
       "email": "an@eduprep.vn",
-      "password": "123456",
+      "password": "scrypt:ee0502eeeb6e715d57826970080d90fa:e03790b78a7ea59791c887526926e893e07a9c0677672f71b9c11ed3dbcd8d69edb441ca25a464c94deced1c4978937a6ea31829cf6e877efdbe8462732fab5a",
       "role": "student",
       "membership": "yearly",
-      "purchasedCourses": ["c1", "c2"],
+      "purchasedCourses": [
+        "c1",
+        "c2"
+      ],
       "activeDeviceId": null,
       "lastHeartbeat": 0,
       "source": "seo",
@@ -30,10 +37,12 @@
       "id": "u2",
       "name": "Trần Thị Bình",
       "email": "binh@eduprep.vn",
-      "password": "123456",
+      "password": "scrypt:6361a6b56e90951c1240a8300fad5478:f30d437df8d1754c44eac17131033e1bf8ba3e766d695073164de067d08c4d4996b4ab4a4a51b916851cfe8042d0ceaf71f90e55b736bc25cf94ecd20f800b3b",
       "role": "student",
       "membership": "none",
-      "purchasedCourses": ["c1"],
+      "purchasedCourses": [
+        "c1"
+      ],
       "activeDeviceId": null,
       "lastHeartbeat": 0,
       "source": "affiliate",
@@ -43,7 +52,7 @@
       "id": "u3",
       "name": "Lê Minh Châu",
       "email": "chau@eduprep.vn",
-      "password": "123456",
+      "password": "scrypt:0f569eecda0f8d663c852fbe92d3fe5d:44dfdc63ee1df7bff16cde319e9407bde3ef3f691a5938a46fa5063f903a805ab117c2f678c5c74a863425501de65314bdb4cf5022bd9bd769bd0c57a66f6823",
       "role": "student",
       "membership": "none",
       "purchasedCourses": [],
@@ -86,10 +95,26 @@
       "instructor": "ThS. Hoàng Minh",
       "description": "Lộ trình chinh phục IELTS 4 kỹ năng với bộ đề dự đoán sát thực tế.",
       "lessons": [
-        { "id": "l1", "title": "Bài 1: Chiến lược Reading Skimming & Scanning", "duration": "18:20" },
-        { "id": "l2", "title": "Bài 2: Cấu trúc Writing Task 2 ăn trọn điểm Coherence", "duration": "24:10" },
-        { "id": "l3", "title": "Bài 3: Luyện nghe Listening Section 3-4 tốc độ cao", "duration": "21:45" },
-        { "id": "l4", "title": "Bài 4: Thực chiến Speaking Part 2 & 3 theo chủ đề", "duration": "19:30" }
+        {
+          "id": "l1",
+          "title": "Bài 1: Chiến lược Reading Skimming & Scanning",
+          "duration": "18:20"
+        },
+        {
+          "id": "l2",
+          "title": "Bài 2: Cấu trúc Writing Task 2 ăn trọn điểm Coherence",
+          "duration": "24:10"
+        },
+        {
+          "id": "l3",
+          "title": "Bài 3: Luyện nghe Listening Section 3-4 tốc độ cao",
+          "duration": "21:45"
+        },
+        {
+          "id": "l4",
+          "title": "Bài 4: Thực chiến Speaking Part 2 & 3 theo chủ đề",
+          "duration": "19:30"
+        }
       ]
     },
     {
@@ -100,9 +125,21 @@
       "instructor": "Cô Lan Anh",
       "description": "Tổng hợp mẹo giải nhanh Part 5-6-7 và luyện nghe phản xạ Part 1-4.",
       "lessons": [
-        { "id": "l1", "title": "Bài 1: Bẫy thường gặp trong TOEIC Listening Part 2", "duration": "15:00" },
-        { "id": "l2", "title": "Bài 2: Từ loại và thì động từ trong Part 5", "duration": "20:15" },
-        { "id": "l3", "title": "Bài 3: Chiến thuật phân bổ thời gian đọc hiểu Part 7", "duration": "26:40" }
+        {
+          "id": "l1",
+          "title": "Bài 1: Bẫy thường gặp trong TOEIC Listening Part 2",
+          "duration": "15:00"
+        },
+        {
+          "id": "l2",
+          "title": "Bài 2: Từ loại và thì động từ trong Part 5",
+          "duration": "20:15"
+        },
+        {
+          "id": "l3",
+          "title": "Bài 3: Chiến thuật phân bổ thời gian đọc hiểu Part 7",
+          "duration": "26:40"
+        }
       ]
     },
     {
@@ -113,19 +150,41 @@
       "instructor": "Thầy Quốc Bảo",
       "description": "Chuyên đề vận dụng cao Hàm số, Tích phân, Số phức và Hình học Oxyz.",
       "lessons": [
-        { "id": "l1", "title": "Bài 1: Cực trị hàm số chứa dấu giá trị tuyệt đối", "duration": "28:00" },
-        { "id": "l2", "title": "Bài 2: Kỹ thuật ghép trục giải nhanh bài toán hàm hợp", "duration": "32:10" },
-        { "id": "l3", "title": "Bài 3: Ứng dụng tích phân tính diện tích & thể tích", "duration": "25:50" }
+        {
+          "id": "l1",
+          "title": "Bài 1: Cực trị hàm số chứa dấu giá trị tuyệt đối",
+          "duration": "28:00"
+        },
+        {
+          "id": "l2",
+          "title": "Bài 2: Kỹ thuật ghép trục giải nhanh bài toán hàm hợp",
+          "duration": "32:10"
+        },
+        {
+          "id": "l3",
+          "title": "Bài 3: Ứng dụng tích phân tính diện tích & thể tích",
+          "duration": "25:50"
+        }
       ]
     }
   ],
   "progress": {
     "u1": {
-      "c1": ["l1", "l2", "l3", "l4"],
-      "c2": ["l1"]
+      "c1": [
+        "l1",
+        "l2",
+        "l3",
+        "l4"
+      ],
+      "c2": [
+        "l1"
+      ]
     },
     "u2": {
-      "c1": ["l1", "l2"]
+      "c1": [
+        "l1",
+        "l2"
+      ]
     }
   },
   "orders": [
@@ -170,21 +229,36 @@
         {
           "id": "q1",
           "question": "Despite ____ hard, he could not finish the test on time.",
-          "options": ["work", "working", "to work", "worked"],
+          "options": [
+            "work",
+            "working",
+            "to work",
+            "worked"
+          ],
           "answerIndex": 1,
           "explanation": "Sau giới từ 'Despite' ta dùng danh từ hoặc V-ing."
         },
         {
           "id": "q2",
           "question": "The number of students enrolling in online courses ____ increased significantly.",
-          "options": ["have", "has", "are", "were"],
+          "options": [
+            "have",
+            "has",
+            "are",
+            "were"
+          ],
           "answerIndex": 1,
           "explanation": "Cụm 'The number of + N số nhiều' đi với động từ chia số ít ('has')."
         },
         {
           "id": "q3",
           "question": "Had she studied earlier, she ____ the scholarship.",
-          "options": ["will win", "would win", "would have won", "won"],
+          "options": [
+            "will win",
+            "would win",
+            "would have won",
+            "won"
+          ],
           "answerIndex": 2,
           "explanation": "Đảo ngữ câu điều kiện loại 3 diễn tả giả thiết trái với quá khứ."
         }
@@ -222,23 +296,67 @@
   "securityLogs": [],
   "analyticsSeed": {
     "funnel": [
-      { "stage": "Đăng ký", "count": 1250 },
-      { "stage": "Học thử", "count": 840 },
-      { "stage": "Mua gói", "count": 315 },
-      { "stage": "Hoàn thành khóa", "count": 198 }
+      {
+        "stage": "Đăng ký",
+        "count": 1250
+      },
+      {
+        "stage": "Học thử",
+        "count": 840
+      },
+      {
+        "stage": "Mua gói",
+        "count": 315
+      },
+      {
+        "stage": "Hoàn thành khóa",
+        "count": 198
+      }
     ],
     "progressVsRenewal": [
-      { "bucket": "0 - 25%", "renewalRate": 14 },
-      { "bucket": "26 - 50%", "renewalRate": 32 },
-      { "bucket": "51 - 75%", "renewalRate": 61 },
-      { "bucket": "76 - 100%", "renewalRate": 86 }
+      {
+        "bucket": "0 - 25%",
+        "renewalRate": 14
+      },
+      {
+        "bucket": "26 - 50%",
+        "renewalRate": 32
+      },
+      {
+        "bucket": "51 - 75%",
+        "renewalRate": 61
+      },
+      {
+        "bucket": "76 - 100%",
+        "renewalRate": 86
+      }
     ],
     "ltvBySource": [
-      { "source": "SEO (Đề thi thử)", "students": 420, "avgLtv": 2450000 },
-      { "source": "Affiliate CTV", "students": 260, "avgLtv": 2180000 },
-      { "source": "Email Funnel", "students": 185, "avgLtv": 1950000 },
-      { "source": "Social Ads", "students": 310, "avgLtv": 1420000 },
-      { "source": "Direct", "students": 140, "avgLtv": 1680000 }
+      {
+        "source": "SEO (Đề thi thử)",
+        "students": 420,
+        "avgLtv": 2450000
+      },
+      {
+        "source": "Affiliate CTV",
+        "students": 260,
+        "avgLtv": 2180000
+      },
+      {
+        "source": "Email Funnel",
+        "students": 185,
+        "avgLtv": 1950000
+      },
+      {
+        "source": "Social Ads",
+        "students": 310,
+        "avgLtv": 1420000
+      },
+      {
+        "source": "Direct",
+        "students": 140,
+        "avgLtv": 1680000
+      }
     ]
   }
 }

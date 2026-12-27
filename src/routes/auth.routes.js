@@ -11,7 +11,7 @@ async function handleAuthRoutes(req, res, parsedUrl) {
     await authController.login(req, res);
     return true;
   }
-  if (pathname === '/api/users/me' && req.method === 'GET') {
+  if ((pathname === '/api/users/me' || pathname === '/api/auth/me') && req.method === 'GET') {
     await authController.getProfile(req, res, parsedUrl);
     return true;
   }
