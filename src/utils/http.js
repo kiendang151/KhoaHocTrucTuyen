@@ -66,7 +66,7 @@ function parseBody(req) {
 }
 
 function serveStaticFile(res, pathname) {
-  const targetPath = pathname === '/' ? '/index.html' : pathname;
+  const targetPath = pathname === '/' ? '/login.html' : pathname;
   const safeRelativePath = path.normalize(targetPath).replace(/^(\.\.[/\\])+/, '');
   const fullPath = path.join(PUBLIC_DIR, safeRelativePath);
 

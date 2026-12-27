@@ -19,11 +19,14 @@ function findMembershipById(planId) {
 function createCourse(courseData) {
   const db = readDB();
   const nextNum = db.courses.length + 1;
+  const price = Number(courseData.price) || 0;
   const newCourse = {
     id: courseData.id || `c${nextNum}`,
     title: courseData.title,
-    category: courseData.category || 'Khác',
-    price: Number(courseData.price) || 0,
+    category: courseData.category || 'IELTS Nền tảng',
+    price,
+    monthlyPrice: price,
+    yearlyPrice: price,
     instructor: courseData.instructor || 'Giảng viên EduPrep',
     description: courseData.description || '',
     lessons: Array.isArray(courseData.lessons) ? courseData.lessons : []
@@ -43,7 +46,13 @@ function updateCourse(courseId, updates) {
     ...existing,
     ...(updates.title !== undefined ? { title: updates.title } : {}),
     ...(updates.category !== undefined ? { category: updates.category } : {}),
-    ...(updates.price !== undefined ? { price: Number(updates.price) } : {}),
+    ...(updates.price !== undefined
+      ? {
+          price: Number(updates.price),
+          monthlyPrice: Number(updates.price),
+          yearlyPrice: Number(updates.price)
+        }
+      : {}),
     ...(updates.instructor !== undefined ? { instructor: updates.instructor } : {}),
     ...(updates.description !== undefined ? { description: updates.description } : {}),
     ...(Array.isArray(updates.lessons) ? { lessons: updates.lessons } : {})

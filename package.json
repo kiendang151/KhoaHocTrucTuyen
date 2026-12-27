@@ -1,0 +1,14 @@
+{
+  "name": "eduprep-ecommerce",
+  "version": "1.0.0",
+  "description": "Nền tảng TMĐT Khóa học trực tuyến & Tài liệu luyện thi theo gói thành viên (EduPrep VN)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed.js",
+    "db:sync-mysql": "node scripts/import-mysql.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.4"
+  }
+}

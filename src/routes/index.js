@@ -1,4 +1,5 @@
 const { sendJSON } = require('../utils/http');
+const dbRepo = require('../repositories/db.repository');
 const handleAuthRoutes = require('./auth.routes');
 const handleCourseRoutes = require('./course.routes');
 const handleOrderRoutes = require('./order.routes');
@@ -27,6 +28,7 @@ async function handleApiRoutes(req, res, parsedUrl) {
       status: 'ok',
       architecture: '4-layer',
       stage: 'integrated',
+      dbEngine: dbRepo.getStorageEngine(),
       timestamp: new Date().toISOString()
     });
     return true;

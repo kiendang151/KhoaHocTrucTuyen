@@ -1,6 +1,10 @@
+const { loadEnv } = require('./src/utils/env');
+loadEnv();
+
 const http = require('http');
 const { URL } = require('url');
 const handleApiRoutes = require('./src/routes');
+const dbRepo = require('./src/repositories/db.repository');
 const { CORS_HEADERS, AppError, sendJSON, serveStaticFile } = require('./src/utils/http');
 
 const PORT = process.env.PORT || 3000;
@@ -32,6 +36,9 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`EduPrep VN Server (4-Layer Stage 1) đang chạy tại: http://localhost:${PORT}`);
-});
+(async () => {
+  const dbInfo = await dbRepo.initDB();
+  server.listen(PORT, () => {
+    console.log(`EduPrep VN Server (4-Layer | DB: ${dbInfo.engine.toUpperCase()}) đang chạy tại: http://localhost:${PORT}`);
+  });
+})();

@@ -131,154 +131,102 @@ function makeLessons(courseTitle, count, productType) {
 }
 
 function buildCourses() {
-  // Giữ nguyên 3 khóa học gốc của Thành viên 1 (c1, c2, c3)
-  const baseCourses = [
+  // Đúng 5 khóa học IELTS chuẩn lộ trình (thanh toán trọn gói theo từng khóa học)
+  return [
     {
       id: 'c1',
-      title: 'IELTS Intensive 7.5+ (Luyện thi toàn diện)',
-      category: 'Ngoại ngữ',
+      title: 'Khóa IELTS Mất Gốc (0 → 3.0)',
+      level: 'Mất gốc',
+      category: 'IELTS Nền tảng',
       productType: 'course',
-      price: 1290000,
-      instructor: 'ThS. Hoàng Minh',
-      description: 'Lộ trình chinh phục IELTS 4 kỹ năng với bộ đề dự đoán sát thực tế.',
+      price: 1490000,
+      monthlyPrice: 1490000,
+      yearlyPrice: 1490000,
+      instructor: 'Cô Thảo Vy',
+      description: 'Xây lại nền tảng phát âm chuẩn IPA, 12 thì ngữ pháp cốt lõi và 1.200 từ vựng giao tiếp – học thuật cơ bản cho người mất gốc.',
       lessons: [
-        { id: 'l1', title: 'Bài 1: Chiến lược Reading Skimming & Scanning', duration: '18:20' },
-        { id: 'l2', title: 'Bài 2: Cấu trúc Writing Task 2 ăn trọn điểm Coherence', duration: '24:10' },
-        { id: 'l3', title: 'Bài 3: Luyện nghe Listening Section 3-4 tốc độ cao', duration: '21:45' },
-        { id: 'l4', title: 'Bài 4: Thực chiến Speaking Part 2 & 3 theo chủ đề', duration: '19:30' }
+        { id: 'l1', title: 'Bài 1: Chuẩn hóa phát âm 44 âm IPA & nối âm cơ bản', duration: '22:15' },
+        { id: 'l2', title: 'Bài 2: Hệ thống 6 thì thông dụng & cấu trúc câu đơn chuẩn xác', duration: '25:40' },
+        { id: 'l3', title: 'Bài 3: 1.200 từ vựng chủ đề đời sống & kỹ thuật ghi nhớ lâu', duration: '20:10' },
+        { id: 'l4', title: 'Bài 4: Thực hành Nghe – Nói phản xạ & viết đoạn ngắn hoàn chỉnh', duration: '24:05' }
       ]
     },
     {
       id: 'c2',
-      title: 'TOEIC 800+ Cấp tốc & Giải đề ETS',
-      category: 'Ngoại ngữ',
+      title: 'Khóa IELTS 4.0 (Khởi động 4 kỹ năng)',
+      level: 'IELTS 4.0',
+      category: 'IELTS Nền tảng',
       productType: 'course',
-      price: 890000,
+      price: 1990000,
+      monthlyPrice: 1990000,
+      yearlyPrice: 1990000,
       instructor: 'Cô Lan Anh',
-      description: 'Tổng hợp mẹo giải nhanh Part 5-6-7 và luyện nghe phản xạ Part 1-4.',
+      description: 'Làm quen chuẩn cấu trúc đề thi IELTS 4 kỹ năng, nắm vững dạng bài cơ bản Listening Section 1–2, Reading ngắn và Speaking Part 1.',
       lessons: [
-        { id: 'l1', title: 'Bài 1: Bẫy thường gặp trong TOEIC Listening Part 2', duration: '15:00' },
-        { id: 'l2', title: 'Bài 2: Từ loại và thì động từ trong Part 5', duration: '20:15' },
-        { id: 'l3', title: 'Bài 3: Chiến thuật phân bổ thời gian đọc hiểu Part 7', duration: '26:40' }
+        { id: 'l1', title: 'Bài 1: Tổng quan cấu trúc đề IELTS & Listening Section 1–2 (Điền từ)', duration: '21:30' },
+        { id: 'l2', title: 'Bài 2: Kỹ năng đọc hiểu cơ bản & tìm ý chính trong Reading Passage 1', duration: '23:45' },
+        { id: 'l3', title: 'Bài 3: Viết câu ghép, câu phức & mô tả biểu đồ đơn giản Task 1', duration: '26:10' },
+        { id: 'l4', title: 'Bài 4: Phát triển câu trả lời tự nhiên cho Speaking Part 1', duration: '19:50' }
       ]
     },
     {
       id: 'c3',
-      title: 'Toán Tư Duy & Giải Đề THPT Quốc Gia',
-      category: 'Luyện thi ĐH',
+      title: 'Khóa IELTS 4.0 – 6.5 (Tăng tốc toàn diện)',
+      level: 'IELTS 4.0 - 6.5',
+      category: 'IELTS Trung cấp',
       productType: 'course',
-      price: 990000,
-      instructor: 'Thầy Quốc Bảo',
-      description: 'Chuyên đề vận dụng cao Hàm số, Tích phân, Số phức và Hình học Oxyz.',
+      price: 2990000,
+      monthlyPrice: 2990000,
+      yearlyPrice: 2990000,
+      instructor: 'ThS. Minh Tâm',
+      description: 'Lộ trình bứt phá 2.5 band toàn diện 4 kỹ năng: chiến lược Skimming/Scanning, viết đủ dạng Writing Task 1 & 2 và Speaking Part 2 trôi chảy.',
       lessons: [
-        { id: 'l1', title: 'Bài 1: Cực trị hàm số chứa dấu giá trị tuyệt đối', duration: '28:00' },
-        { id: 'l2', title: 'Bài 2: Kỹ thuật ghép trục giải nhanh bài toán hàm hợp', duration: '32:10' },
-        { id: 'l3', title: 'Bài 3: Ứng dụng tích phân tính diện tích & thể tích', duration: '25:50' }
+        { id: 'l1', title: 'Bài 1: Chiến lược Reading Skimming, Scanning & xử lý Matching Headings', duration: '24:20' },
+        { id: 'l2', title: 'Bài 2: Chinh phục Listening Section 2–3 (Multiple Choice & Map Labelling)', duration: '22:50' },
+        { id: 'l3', title: 'Bài 3: Công thức xử lý 6 dạng biểu đồ Writing Task 1 ăn điểm', duration: '28:15' },
+        { id: 'l4', title: 'Bài 4: Lập dàn ý & triển khai đoạn thân bài Writing Task 2 chuẩn 6.5', duration: '27:30' },
+        { id: 'l5', title: 'Bài 5: Kỹ thuật kéo dài bài nói 2 phút Speaking Part 2 không bị bí ý', duration: '21:10' }
+      ]
+    },
+    {
+      id: 'c4',
+      title: 'Khóa IELTS 6.5 – 7.5 (Chuyên sâu & Giải đề)',
+      level: 'IELTS 6.5 - 7.5',
+      category: 'IELTS Nâng cao',
+      productType: 'course',
+      price: 3990000,
+      monthlyPrice: 3990000,
+      yearlyPrice: 3990000,
+      instructor: 'ThS. Hoàng Minh',
+      description: 'Tối ưu tiêu chí chấm điểm nâng cao Coherence, Lexical Resource & phản xạ giải đề sát thật nhằm chinh phục vững chắc Band 7.0–7.5.',
+      lessons: [
+        { id: 'l1', title: 'Bài 1: Giải bẫy True/False/Not Given & Summary Completion ở Passage 2–3', duration: '26:10' },
+        { id: 'l2', title: 'Bài 2: Nghe bài giảng học thuật Listening Section 4 tốc độ cao', duration: '23:40' },
+        { id: 'l3', title: 'Bài 3: Nâng cấp lập luận & mạch liên kết Writing Task 2 chuẩn Band 7.5', duration: '30:20' },
+        { id: 'l4', title: 'Bài 4: Tư duy phản biện & mở rộng ý sâu cho Speaking Part 3', duration: '24:15' },
+        { id: 'l5', title: 'Bài 5: Thực chiến chữa đề Cambridge & bộ đề dự đoán Quý mới nhất', duration: '29:00' }
+      ]
+    },
+    {
+      id: 'c5',
+      title: 'Khóa IELTS 7.5+ (Mastery & Thực chiến Band cao)',
+      level: 'IELTS 7.5+',
+      category: 'IELTS Chuyên sâu',
+      productType: 'course',
+      price: 4990000,
+      monthlyPrice: 4990000,
+      yearlyPrice: 4990000,
+      instructor: 'Mr. Daniel Nguyen',
+      description: 'Khóa luyện đỉnh cao dành cho mục tiêu IELTS 7.5–8.5+: tinh chỉnh văn phong học thuật C1–C2, xử lý đề khó và mô phỏng phòng thi chuẩn quốc tế.',
+      lessons: [
+        { id: 'l1', title: 'Bài 1: Đọc phân tích học thuật nâng cao & suy luận ý ngầm Passage 3', duration: '27:30' },
+        { id: 'l2', title: 'Bài 2: Collocations, Idiomatic Language & Pronunciation Band 8.0+', duration: '25:45' },
+        { id: 'l3', title: 'Bài 3: Cấu trúc câu phức tạp & lập luận sắc bén Writing Task 2 Band 8.0+', duration: '31:20' },
+        { id: 'l4', title: 'Bài 4: Thực chiến Speaking Part 2 & 3 cùng giám khảo bản xứ', duration: '24:50' },
+        { id: 'l5', title: 'Bài 5: Full Mock Test 4 kỹ năng & phân tích lỗi sai tinh vi', duration: '33:10' }
       ]
     }
   ];
-
-  const catalogSpecs = [
-    // Ngoại ngữ (13 thêm -> tổng 15)
-    ['Ngoại ngữ', 'course', 'IELTS Writing Task 1 & 2 Band 7.0+', 1190000, 'ThS. Hoàng Minh'],
-    ['Ngoại ngữ', 'course', 'IELTS Speaking Thực Chiến Theo Bộ Đề Quý', 1050000, 'Cô Thảo Vy'],
-    ['Ngoại ngữ', 'course', 'IELTS Foundation 5.0 -> 6.5 Cho Người Mất Gốc', 950000, 'Cô Thảo Vy'],
-    ['Ngoại ngữ', 'course', 'TOEIC 4 Kỹ Năng (Listening, Reading, Speaking, Writing)', 1150000, 'Cô Lan Anh'],
-    ['Ngoại ngữ', 'course', 'Tiếng Anh Giao Tiếp Công Sở & Phỏng Vấn Quốc Tế', 790000, 'Mr. Daniel Nguyen'],
-    ['Ngoại ngữ', 'course', 'Luyện Thi VSTEP B1-B2-C1 Cấp Tốc', 690000, 'ThS. Minh Tâm'],
-    ['Ngoại ngữ', 'course', 'Tiếng Trung HSK 4 Toàn Diện 4 Kỹ Năng', 890000, 'Cô Kim Ngân'],
-    ['Ngoại ngữ', 'course', 'Tiếng Nhật JLPT N3 Ngữ Pháp & Đọc Hiểu', 920000, 'Thầy Nhật Quang'],
-    ['Ngoại ngữ', 'course', 'Tiếng Hàn TOPIK II (Cấp 3-4) Thực Chiến', 880000, 'Cô Hải Yến'],
-    ['Ngoại ngữ', 'document', 'Bộ Tài Liệu 40 Đề Dự Đoán IELTS Reading 2026 (PDF)', 249000, 'ThS. Hoàng Minh'],
-    ['Ngoại ngữ', 'document', 'Ebook 1.500 Collocations IELTS Band 8.0+ Kèm Audio', 199000, 'Cô Thảo Vy'],
-    ['Ngoại ngữ', 'document', 'Tuyển Tập 15 Bộ Đề ETS TOEIC Giải Chi Tiết (PDF)', 229000, 'Cô Lan Anh'],
-    ['Ngoại ngữ', 'document', 'Sổ Tay Ngữ Pháp & Paraphrase IELTS Writing (PDF)', 179000, 'ThS. Minh Tâm'],
-
-    // Luyện thi ĐH (14 thêm -> tổng 15)
-    ['Luyện thi ĐH', 'course', 'Vật Lý 12 & Luyện Đề THPT QG Mục Tiêu 9+', 940000, 'Thầy Đức Anh'],
-    ['Luyện thi ĐH', 'course', 'Hóa Học Hữu Cơ & Vô Cơ Vận Dụng Cao', 920000, 'Cô Mai Phương'],
-    ['Luyện thi ĐH', 'course', 'Tiếng Anh THPT Quốc Gia Chinh Phục 9.5+', 850000, 'Cô Thu Trang'],
-    ['Luyện thi ĐH', 'course', 'Ngữ Văn Nghị Luận Xã Hội & Phân Tích Tác Phẩm', 760000, 'Cô Thanh Hằng'],
-    ['Luyện thi ĐH', 'course', 'Luyện Thi Đánh Giá Năng Lực ĐHQG Hà Nội (HSA)', 1190000, 'Thầy Quốc Bảo'],
-    ['Luyện thi ĐH', 'course', 'Luyện Thi Đánh Giá Năng Lực ĐHQG TP.HCM (APT)', 1190000, 'Thầy Hữu Phước'],
-    ['Luyện thi ĐH', 'course', 'Luyện Thi Đánh Giá Tư Duy Bách Khoa (TSA)', 1250000, 'TS. Tuấn Kiệt'],
-    ['Luyện thi ĐH', 'course', 'Sinh Học Di Truyền & Tiến Hóa Chuyên Sâu', 820000, 'Cô Ngọc Diệp'],
-    ['Luyện thi ĐH', 'course', 'Lịch Sử & Địa Lý Tư Duy Sơ Đồ Hệ Thống', 680000, 'Thầy Trọng Nghĩa'],
-    ['Luyện thi ĐH', 'document', 'Bộ 50 Đề Minh Họa Toán THPT QG Chuẩn Cấu Trúc Mới', 269000, 'Thầy Quốc Bảo'],
-    ['Luyện thi ĐH', 'document', 'Sổ Tay Công Thức Giải Nhanh Vật Lý 12 (PDF)', 159000, 'Thầy Đức Anh'],
-    ['Luyện thi ĐH', 'document', 'Kho 30 Đề Đánh Giá Năng Lực HSA Có Đáp Án Chi Tiết', 299000, 'Thầy Hữu Phước'],
-    ['Luyện thi ĐH', 'document', 'Tuyển Tập 100 Bài Văn Mẫu Nghị Luận Điểm 9+ (PDF)', 189000, 'Cô Thanh Hằng'],
-    ['Luyện thi ĐH', 'document', 'Bộ Đề Trắc Nghiệm Hóa Học 8-9-10 Điểm (PDF)', 219000, 'Cô Mai Phương'],
-
-    // CNTT & Lập trình (14 sản phẩm)
-    ['CNTT & Lập trình', 'course', 'Python Từ Cơ Bản Đến Xử Lý Dữ Liệu Thực Tế', 1290000, 'ThS. Quang Huy'],
-    ['CNTT & Lập trình', 'course', 'SQL & Thiết Kế Cơ Sở Dữ Liệu Cho Data Analyst', 990000, 'ThS. Quang Huy'],
-    ['CNTT & Lập trình', 'course', 'JavaScript ES6 & Node.js Backend 4 Tầng Thực Chiến', 1390000, 'KS. Gia Bảo'],
-    ['CNTT & Lập trình', 'course', 'Phân Tích Dữ Liệu Với Power BI & ECharts BI Dashboard', 1190000, 'ThS. Minh Khôi'],
-    ['CNTT & Lập trình', 'course', 'HTML5, CSS3 & UI Responsive Chuyên Nghiệp', 890000, 'KS. Bảo Trâm'],
-    ['CNTT & Lập trình', 'course', 'Cấu Trúc Dữ Liệu & Giải Thuật Luyện Thi Phỏng Vấn IT', 1490000, 'TS. Thành Đạt'],
-    ['CNTT & Lập trình', 'course', 'Java Spring Boot & Xây Dựng RESTful API Chuẩn Doanh Nghiệp', 1590000, 'KS. Gia Bảo'],
-    ['CNTT & Lập trình', 'course', 'An Toàn Thông Tin Web & Phòng Chống Lỗ Hổng OWASP', 1350000, 'ThS. Công Vinh'],
-    ['CNTT & Lập trình', 'course', 'Nhập Môn Machine Learning & Ứng Dụng AI Với Python', 1690000, 'TS. Thành Đạt'],
-    ['CNTT & Lập trình', 'document', 'Ebook 120 Câu Hỏi Phỏng Vấn SQL & Data Analytics (PDF)', 249000, 'ThS. Quang Huy'],
-    ['CNTT & Lập trình', 'document', 'Cẩm Nang Kiến Trúc Backend & System Design (PDF)', 299000, 'KS. Gia Bảo'],
-    ['CNTT & Lập trình', 'document', 'Bộ Lab Thực Hành Bảo Mật JWT & HMAC-SHA256 (PDF)', 219000, 'ThS. Công Vinh'],
-    ['CNTT & Lập trình', 'document', 'Cheat-Sheet Python Pandas, NumPy & Visualization (PDF)', 169000, 'ThS. Minh Khôi'],
-    ['CNTT & Lập trình', 'document', 'Bộ 25 Đề Thi Chứng Chỉ AWS Cloud Practitioner (PDF)', 329000, 'TS. Thành Đạt'],
-
-    // Kinh tế & Văn phòng (14 sản phẩm)
-    ['Kinh tế & Văn phòng', 'course', 'Excel Ứng Dụng Tài Chính & Dashboard Báo Cáo Tự Động', 790000, 'Cô Khánh Linh'],
-    ['Kinh tế & Văn phòng', 'course', 'Luyện Thi Chứng Chỉ Tin Học Văn Phòng MOS (Word/Excel/PPT)', 690000, 'Thầy Trung Kiên'],
-    ['Kinh tế & Văn phòng', 'course', 'Digital Marketing & SEO Thực Chiến Cho Doanh Nghiệp TMĐT', 1290000, 'ThS. Việt Hoàng'],
-    ['Kinh tế & Văn phòng', 'course', 'Phân Tích Hành Vi Khách Hàng & Tối Ưu Tỷ Lệ Chuyển Đổi CRO', 1150000, 'ThS. Việt Hoàng'],
-    ['Kinh tế & Văn phòng', 'course', 'Kế Toán Doanh Nghiệp & Đọc Hiểu Báo Cáo Tài Chính', 1090000, 'Cô Phương Thảo'],
-    ['Kinh tế & Văn phòng', 'course', 'Quản Trị Dự Án Agile/Scrum & Luyện Thi PMP Cơ Bản', 1390000, 'ThS. Anh Tuấn'],
-    ['Kinh tế & Văn phòng', 'course', 'Google Analytics 4 & Tracking Phễu Tiếp Thị Số', 950000, 'ThS. Việt Hoàng'],
-    ['Kinh tế & Văn phòng', 'course', 'Kỹ Năng Thuyết Trình & Thiết Kế Slide Báo Cáo Điều Hành', 650000, 'Cô Khánh Linh'],
-    ['Kinh tế & Văn phòng', 'document', 'Bộ 30 Mẫu Dashboard Excel & Tài Chính Doanh Nghiệp', 259000, 'Cô Khánh Linh'],
-    ['Kinh tế & Văn phòng', 'document', 'Ngân Hàng 400 Câu Hỏi Luyện Thi MOS Excel Expert (PDF)', 199000, 'Thầy Trung Kiên'],
-    ['Kinh tế & Văn phòng', 'document', 'Playbook Xây Dựng Phễu Email & Affiliate Marketing (PDF)', 239000, 'ThS. Việt Hoàng'],
-    ['Kinh tế & Văn phòng', 'document', 'Bộ Checklist Technical SEO & Tối Ưu Core Web Vitals (PDF)', 189000, 'ThS. Việt Hoàng'],
-    ['Kinh tế & Văn phòng', 'document', 'Tài Liệu Ôn Thi Chứng Chỉ Đại Lý Thuế & Kế Toán (PDF)', 279000, 'Cô Phương Thảo'],
-    ['Kinh tế & Văn phòng', 'document', 'Sổ Tay KPI & Chỉ Số LTV/CAC Trong TMĐT (PDF)', 219000, 'ThS. Anh Tuấn'],
-
-    // Tài liệu luyện thi tổng hợp (14 sản phẩm)
-    ['Tài liệu luyện thi', 'document', 'Combo Full Bộ Đề Thi Thử IELTS 4 Kỹ Năng 2026 (PDF + Audio)', 399000, 'Ban Học Thuật EduPrep'],
-    ['Tài liệu luyện thi', 'document', 'Kho 60 Đề Thi Thử THPT QG Khối A00 (Toán - Lý - Hóa)', 349000, 'Ban Học Thuật EduPrep'],
-    ['Tài liệu luyện thi', 'document', 'Kho 60 Đề Thi Thử THPT QG Khối D01 (Toán - Văn - Anh)', 349000, 'Ban Học Thuật EduPrep'],
-    ['Tài liệu luyện thi', 'document', 'Bộ Đề Luyện Thi Chứng Chỉ Tiếng Anh B1-B2 Khung 6 Bậc', 249000, 'ThS. Minh Tâm'],
-    ['Tài liệu luyện thi', 'document', 'Bộ Đề Sát Hạch Tin Học Cơ Bản & Nâng Cao (IC3 / CNTT)', 189000, 'Thầy Trung Kiên'],
-    ['Tài liệu luyện thi', 'document', 'Tuyển Tập Đề Thi Học Sinh Giỏi Tiếng Anh THPT (PDF)', 229000, 'Cô Thu Trang'],
-    ['Tài liệu luyện thi', 'document', 'Bộ Flashcard 3.000 Từ Vựng Học Thuật IELTS & SAT (PDF)', 199000, 'Cô Thảo Vy'],
-    ['Tài liệu luyện thi', 'document', 'Cẩm Nang Tự Luyện SAT Digital 1450+ (Math & Reading)', 379000, 'Mr. Daniel Nguyen'],
-    ['Tài liệu luyện thi', 'document', 'Bộ 20 Đề Thi Thử Đánh Giá Tư Duy TSA Kèm Lời Giải Video', 329000, 'TS. Tuấn Kiệt'],
-    ['Tài liệu luyện thi', 'document', 'Tài Liệu Luyện Thi Chứng Chỉ Google Data Analytics (PDF)', 289000, 'ThS. Minh Khôi'],
-    ['Tài liệu luyện thi', 'course', 'Workshop Giải Đề Thực Chiến IELTS & Chữa Bài Trực Tiếp', 590000, 'ThS. Hoàng Minh'],
-    ['Tài liệu luyện thi', 'course', 'Khóa Tổng Ôn Cấp Tốc 14 Ngày Trước Kỳ Thi THPT QG', 650000, 'Thầy Quốc Bảo'],
-    ['Tài liệu luyện thi', 'document', 'Bộ Đề Luyện Thi Công Chức & Viên Chức Kiến Thức Chung', 259000, 'ThS. Anh Tuấn'],
-    ['Tài liệu luyện thi', 'document', 'Tuyển Tập Đề Luyện Thi TOEIC Reading Part 5-6-7 Chuyên Sâu', 219000, 'Cô Lan Anh']
-  ];
-
-  const allCourses = [...baseCourses];
-  catalogSpecs.forEach(([category, productType, title, price, instructor], idx) => {
-    const id = `c${idx + 4}`;
-    const lessonCount = productType === 'document' ? 4 : randInt(4, 6);
-    allCourses.push({
-      id,
-      title,
-      category,
-      productType,
-      price,
-      instructor,
-      description:
-        productType === 'document'
-          ? `Tài liệu luyện thi chuẩn hóa 2026 danh mục ${category}, biên soạn bởi ${instructor} kèm đáp án chi tiết.`
-          : `Khóa học trực tuyến chuyên sâu danh mục ${category} cùng ${instructor}, tích hợp bài tập thực chiến và cấp chứng chỉ QR.`,
-      lessons: makeLessons(title, lessonCount, productType)
-    });
-  });
-
-  return allCourses; // 3 + 69 = 72 sản phẩm
 }
 
 // ==================== 2. HỆ THỐNG AFFILIATE & MOCK EXAMS ====================
@@ -605,35 +553,34 @@ function runSeed() {
     id: 'ORD-1002',
     userId: 'u2',
     type: 'course',
+    billingCycle: 'yearly',
     itemId: 'c1',
-    itemName: 'IELTS Intensive 7.5+ (Luyện thi toàn diện)',
-    category: 'Ngoại ngữ',
+    itemName: 'Khóa IELTS Mất Gốc (0 → 3.0) (Theo Năm)',
+    category: 'IELTS Nền tảng',
     productType: 'course',
-    amount: 1290000,
+    amount: 2990000,
     status: 'paid',
     paymentMethod: 'vietqr',
     refCode: 'CTV01',
     utmSource: 'affiliate',
     isRenewal: false,
-    vietqr: buildVietQR({ orderId: 'ORD-1002', amount: 1290000 }),
+    vietqr: buildVietQR({ orderId: 'ORD-1002', amount: 2990000 }),
     createdAt: '2026-10-05T09:40:00.000Z',
     paidAt: '2026-10-05T09:46:00.000Z'
   };
   orders.push({ ...ord1002Base, integrityHash: computeOrderIntegrityHash(ord1002Base) });
 
   const coursesByCategory = {};
-  const docsOnly = courses.filter(c => c.productType === 'document');
-  const coursesOnly = courses.filter(c => c.productType === 'course');
+  const coursesOnly = courses;
   for (const c of courses) {
     if (!coursesByCategory[c.category]) coursesByCategory[c.category] = [];
     coursesByCategory[c.category].push(c);
   }
   const categoryWeights = [
-    { value: 'Ngoại ngữ', weight: 30 },
-    { value: 'Luyện thi ĐH', weight: 25 },
-    { value: 'CNTT & Lập trình', weight: 19 },
-    { value: 'Kinh tế & Văn phòng', weight: 14 },
-    { value: 'Tài liệu luyện thi', weight: 12 }
+    { value: 'IELTS Nền tảng', weight: 32 },
+    { value: 'IELTS Trung cấp', weight: 30 },
+    { value: 'IELTS Nâng cao', weight: 22 },
+    { value: 'IELTS Chuyên sâu', weight: 16 }
   ];
 
   const studentUsers = users.filter(u => u.role === 'student');
@@ -669,21 +616,19 @@ function runSeed() {
       };
     }
 
-    let chosenCourse;
-    if (rng() < cfg.docShare) {
-      chosenCourse = pick(docsOnly);
-    } else {
-      const cat = pickWeighted(categoryWeights);
-      const pool = (coursesByCategory[cat] || coursesOnly).filter(c => c.productType === 'course');
-      chosenCourse = pool.length ? pick(pool) : pick(coursesOnly);
-    }
+    const cat = pickWeighted(categoryWeights);
+    const pool = coursesByCategory[cat] || coursesOnly;
+    const chosenCourse = pool.length ? pick(pool) : pick(coursesOnly);
+    const billingCycle = rng() < 0.48 ? 'yearly' : 'monthly';
+    const amount = billingCycle === 'yearly' ? chosenCourse.yearlyPrice : chosenCourse.monthlyPrice;
     return {
       type: 'course',
+      billingCycle,
       itemId: chosenCourse.id,
-      itemName: chosenCourse.title,
+      itemName: `${chosenCourse.title} (${billingCycle === 'yearly' ? 'Theo Năm' : 'Theo Tháng'})`,
       category: chosenCourse.category,
-      productType: chosenCourse.productType,
-      amount: chosenCourse.price
+      productType: 'course',
+      amount
     };
   }
 
@@ -709,6 +654,7 @@ function runSeed() {
       id: orderId,
       userId: buyer.id,
       type: item.type,
+      billingCycle: item.billingCycle || (item.type === 'yearly' ? 'yearly' : 'monthly'),
       itemId: item.itemId,
       itemName: item.itemName,
       category: item.category,
@@ -852,7 +798,7 @@ function runSeed() {
       userId: 'u1',
       userName: 'Nguyễn Văn An',
       courseId: 'c1',
-      courseTitle: 'IELTS Intensive 7.5+ (Luyện thi toàn diện)',
+      courseTitle: 'Khóa IELTS Mất Gốc (0 → 3.0)',
       issuedAt: '2026-11-15T10:00:00.000Z'
     }
   ];
@@ -875,7 +821,7 @@ function runSeed() {
 
     if (!hasPaid) {
       if (u.trialStarted && rng() < 0.55) {
-        const sampleCourse = pick(courses.slice(0, 15));
+        const sampleCourse = pick(courses);
         progress[u.id] = { [sampleCourse.id]: ['l1'] };
       }
       continue;

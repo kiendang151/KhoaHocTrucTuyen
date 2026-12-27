@@ -7,7 +7,15 @@
   }
   document.getElementById('deviceIdText').textContent = deviceId;
 
+  // Bắt buộc đăng nhập theo phiên trình duyệt (sessionStorage) trước khi vào phòng học
+  localStorage.removeItem('eduprep_jwt');
+  localStorage.removeItem('eduprep_user');
   let authToken = sessionStorage.getItem('eduprep_jwt') || '';
+  if (!authToken) {
+    const redirectTarget = encodeURIComponent(window.location.pathname + window.location.search);
+    window.location.replace(`/login.html?redirect=${redirectTarget}`);
+    return;
+  }
   let currentUser = null;
   let courses = [];
   let currentCourse = null;
@@ -21,7 +29,6 @@
 
   const alertBox = document.getElementById('alertBox');
   const userStatusBadge = document.getElementById('userStatusBadge');
-  const demoAccountSelect = document.getElementById('demoAccountSelect');
   const courseSelect = document.getElementById('courseSelect');
   const currentCourseTitle = document.getElementById('currentCourseTitle');
   const currentCourseMeta = document.getElementById('currentCourseMeta');
@@ -42,7 +49,7 @@
   const statPlan = document.getElementById('statPlan');
   const statSession = document.getElementById('statSession');
 
-  const btnSwitchAccount = document.getElementById('btnSwitchAccount');
+  const btnLogoutPlayer = document.getElementById('btnLogoutPlayer');
   const btnTestTamper = document.getElementById('btnTestTamper');
   const btnTestExpired = document.getElementById('btnTestExpired');
   const btnTakeover = document.getElementById('btnTakeover');
@@ -131,39 +138,105 @@
     }
   }
 
-  async function loginQuick(email) {
-    await releaseCurrentDeviceSession();
-    resetPlayerUI('Chọn một bài học trong Khung chương trình bên dưới để xin Signed URL và phát video.');
-    certResultBox.innerHTML = '';
+  function hasAccessToCourse(courseId) {
+    if (!currentUser || !courseId) return false;
+    if (currentUser.role === 'admin') return true;
+    if (currentUser.membership === 'monthly' || currentUser.membership === 'yearly') return true;
+    return Array.isArray(currentUser.purchasedCourses) && currentUser.purchasedCourses.includes(courseId);
+  }
 
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password: '123456' })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      return showAlert(data.message || data.error || 'Đăng nhập thất bại.', 'danger');
+  function updateUserUI() {
+    if (!currentUser) {
+      userStatusBadge.textContent = 'Chưa đăng nhập (Khách)';
+      statPlan.textContent = 'Chưa ĐN';
+      return;
     }
-
-    currentUser = data.user;
-    authToken = data.token || '';
-    sessionStorage.setItem('eduprep_jwt', authToken);
-
     const planShort =
-      currentUser.membership === 'yearly'
-        ? 'Pro Năm'
-        : currentUser.membership === 'monthly'
-          ? 'Pro Tháng'
-          : currentUser.purchasedCourses.length > 0
-            ? 'Mua lẻ'
-            : 'Chưa mua';
+      currentUser.role === 'admin'
+        ? 'Admin'
+        : currentUser.membership === 'yearly'
+          ? 'Pro Năm'
+          : currentUser.membership === 'monthly'
+            ? 'Pro Tháng'
+            : (currentUser.purchasedCourses || []).length > 0
+              ? `Mua lẻ (${currentUser.purchasedCourses.length} khóa)`
+              : 'Chưa mua';
 
     userStatusBadge.textContent = `${currentUser.name} (${planShort}) • JWT`;
     statPlan.textContent = planShort;
-    await loadUserProgress();
+  }
+
+  function showLockedCourseStage() {
+    if (!currentCourse) return;
+    if (!currentUser) {
+      lockStatusBadge.className = 'badge badge-red';
+      lockStatusBadge.textContent = 'Chưa đăng nhập';
+      statSession.textContent = 'Yêu cầu ĐN';
+      videoStage.innerHTML = `
+        <p style="color:#fbbf24; font-weight:700; margin-bottom:10px;">🔒 Bạn chưa đăng nhập tài khoản</p>
+        <p style="color:#cbd5e1; font-size:0.88rem; margin-bottom:14px;">
+          Vui lòng đăng nhập (hoặc chọn tài khoản demo ở góc trên) và đăng ký khóa học để xem bài giảng bảo mật.
+        </p>
+        <a href="/login.html" class="btn btn-orange btn-sm">Đăng nhập tài khoản →</a>
+      `;
+      return;
+    }
+    if (!hasAccessToCourse(currentCourse.id)) {
+      lockStatusBadge.className = 'badge badge-red';
+      lockStatusBadge.textContent = 'Chưa mua khóa';
+      statSession.textContent = 'Bị khóa';
+      videoStage.innerHTML = `
+        <p style="color:#f87171; font-weight:700; margin-bottom:10px;">🔒 Bạn chưa đăng ký khóa "${currentCourse.title}"</p>
+        <p style="color:#cbd5e1; font-size:0.88rem; margin-bottom:14px;">
+          Đăng ký trọn khóa học này (${Number(currentCourse.price || 0).toLocaleString('vi-VN')}đ) để mở khóa toàn bộ video &amp; chứng chỉ QR.
+        </p>
+        <a href="/index.html?buyCourse=${encodeURIComponent(currentCourse.id)}" class="btn btn-orange btn-sm">Đăng ký khóa học này ngay →</a>
+      `;
+    }
+  }
+
+  async function restoreSessionFromStorage() {
+    authToken = sessionStorage.getItem('eduprep_jwt') || '';
+    if (!authToken) {
+      const redirectTarget = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.replace(`/login.html?redirect=${redirectTarget}`);
+      return;
+    }
+
+    const res = await fetch('/api/users/me', { headers: authHeaders() });
+    if (!res.ok) {
+      // Token hết hạn hoặc không hợp lệ -> xóa session cũ và chuyển về trang đăng nhập
+      authToken = '';
+      currentUser = null;
+      completedLessons = [];
+      sessionStorage.removeItem('eduprep_jwt');
+      sessionStorage.removeItem('eduprep_user');
+      localStorage.removeItem('eduprep_jwt');
+      localStorage.removeItem('eduprep_user');
+      const redirectTarget = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.replace(`/login.html?redirect=${redirectTarget}`);
+      return;
+    }
+
+    const data = await res.json();
+    currentUser = data.user;
+    completedLessons = (data.progress && currentCourse && data.progress[currentCourse.id]) || [];
+    const existingCert = currentCourse
+      ? (data.certificates || []).find(c => c.courseId === currentCourse.id)
+      : null;
+    if (existingCert) {
+      renderCertBanner(existingCert, `/verify.html?code=${encodeURIComponent(existingCert.certCode)}`);
+    } else {
+      certResultBox.innerHTML = '';
+    }
+
+    updateUserUI();
     renderLessons();
-    hideAlert();
+    if (!hasAccessToCourse(currentCourse && currentCourse.id)) {
+      showLockedCourseStage();
+    } else {
+      resetPlayerUI('Chọn một bài học trong Khung chương trình bên dưới để xin Signed URL và phát video.');
+    }
   }
 
   async function loadCourses() {
@@ -222,6 +295,7 @@
 
   function renderLessons() {
     if (!currentCourse) return;
+    const unlocked = hasAccessToCourse(currentCourse.id);
     lessonList.innerHTML = currentCourse.lessons
       .map((lesson, idx) => {
         const isDone = completedLessons.includes(lesson.id);
@@ -229,14 +303,14 @@
         return `
           <div class="lesson-card ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" data-lesson-id="${lesson.id}">
             <div class="lesson-left">
-              <div class="lesson-num">${isDone ? '✓' : idx + 1}</div>
+              <div class="lesson-num">${!unlocked ? '🔒' : isDone ? '✓' : idx + 1}</div>
               <div>
                 <div class="lesson-title">${lesson.title}</div>
-                <div class="lesson-sub">Thời lượng: ${lesson.duration} • Bảo vệ Signed URL</div>
+                <div class="lesson-sub">Thời lượng: ${lesson.duration} • ${unlocked ? 'Bảo vệ Signed URL' : 'Cần đăng ký khóa học để mở khóa'}</div>
               </div>
             </div>
-            <span class="badge ${isActive ? 'badge-amber' : isDone ? 'badge-green' : 'badge-blue'}">
-              ${isActive ? 'Đang phát' : isDone ? 'Hoàn thành' : 'Vào học'}
+            <span class="badge ${!unlocked ? 'badge-red' : isActive ? 'badge-amber' : isDone ? 'badge-green' : 'badge-blue'}">
+              ${!unlocked ? 'Chưa mua' : isActive ? 'Đang phát' : isDone ? 'Hoàn thành' : 'Vào học'}
             </span>
           </div>
         `;
@@ -409,9 +483,16 @@
     });
   });
 
-  btnSwitchAccount.addEventListener('click', () => {
-    loginQuick(demoAccountSelect.value);
-  });
+  if (btnLogoutPlayer) {
+    btnLogoutPlayer.addEventListener('click', async () => {
+      await releaseCurrentDeviceSession();
+      sessionStorage.removeItem('eduprep_jwt');
+      sessionStorage.removeItem('eduprep_user');
+      localStorage.removeItem('eduprep_jwt');
+      localStorage.removeItem('eduprep_user');
+      window.location.replace('/login.html');
+    });
+  }
 
   courseSelect.addEventListener('change', async e => {
     await releaseCurrentDeviceSession();
@@ -421,6 +502,9 @@
     resetPlayerUI('Đã chuyển khóa học. Chọn một bài học trong Khung chương trình bên dưới để phát.');
     await loadUserProgress();
     renderLessons();
+    if (!hasAccessToCourse(currentCourse && currentCourse.id)) {
+      showLockedCourseStage();
+    }
     if (currentCourse) trackPageView(currentCourse.id);
   });
 
@@ -496,7 +580,7 @@
 
   (async function init() {
     await loadCourses();
-    await loginQuick(demoAccountSelect.value);
+    await restoreSessionFromStorage();
     if (currentCourse) trackPageView(currentCourse.id);
   })();
 })();

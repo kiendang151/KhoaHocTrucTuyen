@@ -76,12 +76,12 @@
   <header>
     <nav class="navbar" aria-label="Điều hướng chính">
       <div class="nav-left">
-        <a href="/" class="brand">
+        <a href="/index.html" class="brand">
           <span class="brand-mascot" aria-hidden="true">EP</span>
           <span>EduPrep VN</span>
         </a>
         <div class="nav-links">
-          <a href="/" class="active">Trang chủ</a>
+          <a href="/index.html" class="active">Trang chủ</a>
           <a href="/course.html">Phòng học</a>
           <a href="/mock-exam.html">Thi thử SEO</a>
           <a href="/verify.html">Xác thực QR</a>
@@ -91,14 +91,6 @@
       </div>
 
       <div class="nav-right">
-        <select id="quickDemoSelect" class="nav-select" aria-label="Đổi nhanh tài khoản Demo">
-          <option value="">-- Đổi nhanh TK Demo --</option>
-          <option value="an@eduprep.vn">Nguyễn Văn An (Pro Năm)</option>
-          <option value="binh@eduprep.vn">Trần Thị Bình (Mua lẻ IELTS)</option>
-          <option value="chau@eduprep.vn">Lê Minh Châu (Chưa mua)</option>
-          <option value="admin@eduprep.vn">Quản Trị Viên (Admin)</option>
-        </select>
-
         <button type="button" id="btnOpenCart" class="cart-btn" aria-label="Mở giỏ hàng">
           <span>Giỏ hàng</span>
           <span id="cartCountBadge" class="cart-count">0</span>
@@ -117,11 +109,11 @@
     <div class="hero-inner">
       <div class="hero-main">
         <div class="hero-title-row">
-          <h1>KHÓA HỌC TRỰC TUYẾN &amp; GÓI THÀNH VIÊN LUYỆN THI PRO</h1>
+          <h1>KHÓA HỌC IELTS TRỰC TUYẾN CHUẨN LỘ TRÌNH</h1>
           <span id="heroRolePill" class="hero-pill">Tuyển sinh 2026</span>
         </div>
         <p class="hero-subtitle">
-          Học không giới hạn toàn bộ khóa IELTS, TOEIC, Toán THPT Quốc Gia cùng kho đề thi PDF chuẩn cấu trúc. Thanh toán <strong>VietQR động</strong> tức thì, bảo vệ bản quyền video và cấp <strong>Chứng chỉ điện tử QR</strong>.
+          Đăng ký trọn gói từng khóa học IELTS từ Mất gốc đến 7.5+ cùng kho tài liệu luyện thi chuẩn cấu trúc. Thanh toán <strong>VietQR động</strong> tức thì, bảo vệ bản quyền video và cấp <strong>Chứng chỉ điện tử QR</strong>.
         </p>
 
         <div class="hero-progress-wrap">
@@ -162,7 +154,7 @@
     <!-- THANH CHUYỂN TAB NGHIỆP VỤ (GẠCH CHÂN CAM CHUẨN MẪU) -->
     <div class="view-tabs" role="tablist" aria-label="Chế độ xem trang chủ">
       <button type="button" class="tab-btn active" data-view="viewCatalog" role="tab" aria-selected="true">
-        Khóa học &amp; Gói Thành Viên
+        Danh sách Khóa học IELTS
       </button>
       <button type="button" class="tab-btn" data-view="viewOrders" role="tab" aria-selected="false">
         Theo dõi Đơn hàng <span id="ordersTabCount" class="badge badge-blue">0</span>
@@ -175,22 +167,11 @@
     <div class="workspace-grid">
       <!-- CỘT CHÍNH BÊN TRÁI -->
       <div>
-        <!-- ==================== VIEW 1: CATALOG & MEMBERSHIP ==================== -->
-        <section id="viewCatalog" aria-label="Danh mục gói thành viên và khóa học">
+        <!-- ==================== VIEW 1: DANH MỤC KHÓA HỌC ==================== -->
+        <section id="viewCatalog" aria-label="Danh mục khóa học IELTS">
           <div class="section-heading">
             <div>
-              <h2>Gói Thành Viên Pro (All-Access Membership)</h2>
-              <div class="section-subtitle">Đăng ký 1 lần — Mở khóa không giới hạn toàn bộ khóa học &amp; tài liệu luyện thi</div>
-            </div>
-          </div>
-
-          <div id="membershipGrid" class="pricing-grid">
-            <!-- Render bởi app.js -->
-          </div>
-
-          <div class="section-heading">
-            <div>
-              <h2>Danh sách Khóa học Trực tuyến &amp; Chuyên đề</h2>
+              <h2>Danh sách Khóa học IELTS Trực tuyến (Thanh toán theo khóa)</h2>
               <div id="courseCountText" class="section-subtitle">Đang tải danh sách khóa học...</div>
             </div>
             <button type="button" id="btnResetFilters" class="btn btn-peach btn-sm">Đặt lại bộ lọc</button>
@@ -214,9 +195,9 @@
               <label class="form-label" for="filterPrice">Khoảng giá</label>
               <select id="filterPrice" class="form-control">
                 <option value="all">Tất cả mức giá</option>
-                <option value="under900">Dưới 900.000đ</option>
-                <option value="900to1100">900.000đ – 1.100.000đ</option>
-                <option value="over1100">Trên 1.100.000đ</option>
+                <option value="under2m">Dưới 2.000.000đ</option>
+                <option value="2mto4m">2.000.000đ – 4.000.000đ</option>
+                <option value="over4m">Trên 4.000.000đ</option>
               </select>
             </div>
 
@@ -276,12 +257,9 @@
           <div id="adminGuardNotice" class="card hidden">
             <span class="ribbon-tag">Khu vực Quản trị viên (Admin)</span>
             <h3 class="mb-1" style="color: var(--primary-dark);">Bạn cần đăng nhập quyền Admin để thao tác</h3>
-            <p class="text-muted mb-2">
-              Tài khoản hiện tại không có quyền <code>admin</code>. Bạn có thể bấm nút bên dưới để đăng nhập nhanh bằng tài khoản mẫu <strong>admin@eduprep.vn</strong> nhằm kiểm thử CRUD khóa học &amp; duyệt đơn hàng.
+            <p class="text-muted">
+              Tài khoản hiện tại không có quyền <code>admin</code>. Vui lòng đăng xuất và đăng nhập lại bằng tài khoản quản trị viên để quản lý khóa học và duyệt đơn hàng.
             </p>
-            <button type="button" id="btnQuickAdminLogin" class="btn btn-orange">
-              Đăng nhập nhanh Admin (admin@eduprep.vn)
-            </button>
           </div>
 
           <div id="adminWorkspace" class="hidden">
@@ -520,7 +498,7 @@
             </div>
             <div class="form-group mb-2">
               <label class="form-label" for="loginPassword">Mật khẩu</label>
-              <input id="loginPassword" type="password" class="form-control" placeholder="Mật khẩu mẫu: 123456" value="123456" required>
+              <input id="loginPassword" type="password" class="form-control" placeholder="Nhập mật khẩu" required>
             </div>
             <button type="submit" class="btn btn-orange btn-block btn-lg">Đăng nhập ngay</button>
           </form>
@@ -598,7 +576,7 @@
         <strong>EduPrep VN</strong> — Nền tảng TMĐT Khóa học trực tuyến &amp; Tài liệu luyện thi theo gói thành viên.
       </div>
       <div class="footer-links">
-        <a href="/">Trang chủ</a>
+        <a href="/index.html">Trang chủ</a>
         <a href="/mock-exam.html">Đề thi thử SEO</a>
         <a href="/affiliate.html">Cộng tác viên Affiliate</a>
         <a href="/verify.html">Tra cứu Chứng chỉ QR</a>

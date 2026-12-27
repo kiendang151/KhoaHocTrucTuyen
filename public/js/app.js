@@ -9,10 +9,19 @@
     UTM_CAMPAIGN: 'eduprep_utm_campaign'
   };
 
+  // Bắt buộc đăng nhập theo phiên trình duyệt (sessionStorage) mỗi khi mở ứng dụng
+  localStorage.removeItem(STORAGE_KEYS.JWT);
+  localStorage.removeItem(STORAGE_KEYS.USER);
+  if (!sessionStorage.getItem(STORAGE_KEYS.JWT)) {
+    const redirectTarget = encodeURIComponent(window.location.pathname + window.location.search);
+    window.location.replace(`/login.html?redirect=${redirectTarget}`);
+    return;
+  }
+
   const state = {
     serverStage: 'stage-1',
-    token: sessionStorage.getItem(STORAGE_KEYS.JWT) || localStorage.getItem(STORAGE_KEYS.JWT) || '',
-    user: loadJSON(STORAGE_KEYS.USER, null),
+    token: sessionStorage.getItem(STORAGE_KEYS.JWT) || '',
+    user: loadSessionJSON(STORAGE_KEYS.USER, null),
     progress: {},
     certificates: [],
     courses: [],
@@ -27,6 +36,15 @@
     deviceType: detectDeviceType()
   };
 
+  function loadSessionJSON(key, fallback) {
+    try {
+      const raw = sessionStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
   function loadJSON(key, fallback) {
     try {
       const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
@@ -39,19 +57,16 @@
   function saveAuth(user, token = '') {
     state.user = user;
     state.token = token || '';
+    localStorage.removeItem(STORAGE_KEYS.USER);
+    localStorage.removeItem(STORAGE_KEYS.JWT);
     if (user) {
-      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
       sessionStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
     } else {
-      localStorage.removeItem(STORAGE_KEYS.USER);
       sessionStorage.removeItem(STORAGE_KEYS.USER);
     }
     if (token) {
-      localStorage.setItem(STORAGE_KEYS.JWT, token);
-      // Đồng bộ sessionStorage để player.js (Phòng học của Thành viên 1) dùng chung JWT ngay lập tức
       sessionStorage.setItem(STORAGE_KEYS.JWT, token);
     } else if (!user) {
-      localStorage.removeItem(STORAGE_KEYS.JWT);
       sessionStorage.removeItem(STORAGE_KEYS.JWT);
     }
   }
@@ -294,6 +309,15 @@
     state.courses = Array.isArray(data.courses) ? data.courses : [];
     state.memberships = Array.isArray(data.memberships) ? data.memberships : [];
 
+    // Đồng bộ lại giỏ hàng cũ theo đúng đơn giá trọn khóa mới nhất
+    if (Array.isArray(state.cart) && state.cart.length > 0) {
+      state.cart = state.cart
+        .filter(item => item && item.type === 'course')
+        .map(item => resolveCartItem('course', item.itemId))
+        .filter(Boolean);
+      saveCart();
+    }
+
     populateFilterOptions();
     renderMemberships();
     renderCourses();
@@ -316,7 +340,11 @@
       state.progress = data.progress || {};
       state.certificates = data.certificates || [];
     } catch {
-      // Nếu JWT hết hạn khi chuyển giữa các bản server, đăng xuất nhẹ nhàng
+      // Nếu JWT hết hạn hoặc không hợp lệ -> xóa phiên và quay về trang đăng nhập
+      saveAuth(null, '');
+      const redirectTarget = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.replace(`/login.html?redirect=${redirectTarget}`);
+      return;
     }
     renderAuthUI();
     renderMemberships();
@@ -512,9 +540,9 @@
       if (instructor !== 'all' && course.instructor !== instructor) return false;
 
       const price = Number(course.price) || 0;
-      if (priceRange === 'under900' && price >= 900000) return false;
-      if (priceRange === '900to1100' && (price < 900000 || price > 1100000)) return false;
-      if (priceRange === 'over1100' && price <= 1100000) return false;
+      if (priceRange === 'under2m' && price >= 2000000) return false;
+      if (priceRange === '2mto4m' && (price < 2000000 || price > 4000000)) return false;
+      if (priceRange === 'over4m' && price <= 4000000) return false;
 
       return true;
     });
@@ -584,7 +612,7 @@
                 ${escapeHtml(course.description || '')}
               </p>
 
-              <!-- Khung bài giảng phong cách IELTSPEED -->
+              <!-- Lộ trình bài giảng tiêu biểu -->
               <div class="peach-tech-box">
                 <div style="font-size: 0.78rem; font-weight: 800; color: var(--orange-dark); margin-bottom: 7px;">
                   Lộ trình tiêu biểu (${lessons.length} bài video + PDF)
@@ -606,10 +634,9 @@
 
             <div class="course-price-row">
               <div>
-                <div style="font-size: 0.74rem; color: var(--muted);">Học phí trọn khóa</div>
+                <div style="font-size: 0.72rem; color: var(--muted); font-weight: 600;">Học phí trọn khóa</div>
                 <div class="price-tag">${formatVND(course.price)}</div>
               </div>
-
               <div class="flex-row">
                 <button type="button" class="btn btn-outline btn-sm" data-view-course="${escapeHtml(course.id)}">
                   Chi tiết
@@ -622,7 +649,7 @@
                         + Giỏ
                       </button>
                       <button type="button" class="btn btn-orange btn-sm" data-buy-now-type="course" data-buy-now-id="${escapeHtml(course.id)}">
-                        Mua ngay
+                        Đăng ký ngay
                       </button>
                     `
                 }
@@ -694,9 +721,9 @@
         </div>
       </div>
 
-      <div class="flex-between pt-2">
+      <div class="flex-between pt-2" style="gap: 14px; flex-wrap: wrap;">
         <div>
-          <span class="text-muted" style="font-size: 0.82rem;">Học phí sở hữu vĩnh viễn:</span>
+          <div style="font-size: 0.8rem; color: var(--muted); font-weight: 700;">Học phí trọn khóa (mở khóa toàn bộ bài giảng &amp; chứng chỉ QR)</div>
           <div class="price-tag" style="font-size: 1.45rem;">${formatVND(course.price)}</div>
         </div>
         <div class="flex-row">
@@ -731,27 +758,16 @@
   }
 
   function resolveCartItem(type, itemId) {
-    if (type === 'monthly' || type === 'yearly') {
-      const plan = state.memberships.find(m => m.id === type);
-      if (!plan) return null;
-      return {
-        key: `plan:${plan.id}`,
-        type: plan.id,
-        itemId: plan.id,
-        title: plan.name,
-        subtitle: `Gói thành viên ${plan.durationDays} ngày`,
-        price: Number(plan.price) || 0
-      };
-    }
-
+    if (type !== 'course') return null;
     const course = state.courses.find(c => c.id === itemId);
     if (!course) return null;
     return {
       key: `course:${course.id}`,
       type: 'course',
+      billingCycle: 'one_time',
       itemId: course.id,
       title: course.title,
-      subtitle: `Khóa học lẻ • GV: ${course.instructor}`,
+      subtitle: `Thanh toán trọn khóa • GV: ${course.instructor}`,
       price: Number(course.price) || 0
     };
   }
@@ -760,21 +776,12 @@
     const resolved = resolveCartItem(type, itemId);
     if (!resolved) return;
 
-    // Nếu chọn gói thành viên mới, thay thế gói thành viên cũ trong giỏ
-    if (type === 'monthly' || type === 'yearly') {
-      state.cart = state.cart.filter(i => i.type === 'course');
-    }
-
-    if (state.cart.some(i => i.key === resolved.key)) {
-      if (!silent) showToast(`"${resolved.title}" đã có sẵn trong giỏ hàng.`);
-      return;
-    }
-
+    state.cart = state.cart.filter(i => !(i.type === 'course' && i.itemId === itemId));
     state.cart.push(resolved);
     saveCart();
 
     trackEvent('add_to_cart', {
-      courseId: type === 'course' ? itemId : null,
+      courseId: itemId,
       amount: resolved.price
     });
 
@@ -810,7 +817,7 @@
     if (state.cart.length === 0) {
       listEl.innerHTML = `
         <div class="peach-tech-box" style="text-align: center; padding: 26px;">
-          <p class="text-muted">Giỏ hàng của bạn đang trống. Hãy chọn một Khóa học hoặc Gói Thành Viên Pro!</p>
+          <p class="text-muted">Giỏ hàng của bạn đang trống. Hãy chọn một Khóa học IELTS để đăng ký!</p>
         </div>
       `;
       totalEl.textContent = '0đ';
@@ -890,7 +897,7 @@
             method: 'POST',
             body: JSON.stringify({
               userId: state.user.id,
-              type: item.type,
+              type: 'course',
               itemId: item.itemId,
               clientAmount: item.price,
               refCode: cleanRef || null,
@@ -1642,38 +1649,10 @@
       state.progress = {};
       state.certificates = [];
       state.userOrders = [];
-      renderAuthUI();
-      renderMemberships();
-      renderCourses();
-      renderUserOrdersView();
-      closeModal('authModal');
-      showToast('Đã đăng xuất tài khoản.');
-    });
-
-    document.getElementById('quickDemoSelect').addEventListener('change', async e => {
-      const email = e.target.value;
-      if (!email) return;
-      try {
-        await loginWithCredentials(email, '123456');
-        if (email === 'admin@eduprep.vn') {
-          switchMainTab('viewAdmin');
-        }
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        e.target.value = '';
-      }
+      window.location.replace('/login.html');
     });
 
     // Admin actions
-    document.getElementById('btnQuickAdminLogin').addEventListener('click', async () => {
-      try {
-        await loginWithCredentials('admin@eduprep.vn', '123456');
-        switchMainTab('viewAdmin');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    });
     document.getElementById('btnAdminAddCourse').addEventListener('click', () => openAdminCourseForm(null));
     document.getElementById('adminCourseForm').addEventListener('submit', saveAdminCourse);
     document.getElementById('adminOrderStatusFilter').addEventListener('change', loadAdminOrders);

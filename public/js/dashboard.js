@@ -9,6 +9,14 @@
  */
 
 (() => {
+  localStorage.removeItem('eduprep_jwt');
+  localStorage.removeItem('eduprep_user');
+  if (!sessionStorage.getItem('eduprep_jwt')) {
+    const redirectTarget = encodeURIComponent(window.location.pathname + window.location.search);
+    window.location.replace(`/login.html?redirect=${redirectTarget}`);
+    return;
+  }
+
   const state = {
     filters: {
       from: '',
