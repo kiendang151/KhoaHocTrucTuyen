@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chương Trình Cộng Tác Viên Affiliate Hoa Hồng 20% | EduPrep VN</title>
+  <meta name="description" content="Tham gia hệ thống Tiếp thị liên kết Affiliate EduPrep VN với mức hoa hồng 20% trọn đời cho mỗi khóa học và gói thành viên Pro. Theo dõi click, chuyển đổi và doanh thu theo thời gian thực.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="http://localhost:3000/affiliate.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EduPrep VN">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Cổng Cộng Tác Viên Affiliate EduPrep VN — Hoa Hồng 20%">
+  <meta property="og:description" content="Tạo link giới thiệu gắn mã UTM &amp; ref tự động, lưu trữ Attribution 30 ngày và cộng hoa hồng tự động ngay khi đơn VietQR thanh toán.">
+  <meta property="og:url" content="http://localhost:3000/affiliate.html">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Trang chủ EduPrep VN",
+        "item": "http://localhost:3000/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Hệ thống Cộng tác viên Affiliate",
+        "item": "http://localhost:3000/affiliate.html"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <header>
+    <nav class="navbar" aria-label="Điều hướng chính">
+      <div class="nav-left">
+        <a href="/" class="brand">
+          <span class="brand-mascot" aria-hidden="true">EP</span>
+          <span>EduPrep VN</span>
+        </a>
+        <div class="nav-links">
+          <a href="/">Trang chủ</a>
+          <a href="/course.html">Phòng học</a>
+          <a href="/mock-exam.html">Thi thử SEO</a>
+          <a href="/verify.html">Xác thực QR</a>
+          <a href="/affiliate.html" class="active">Affiliate</a>
+          <a href="/dashboard.html">Dashboard</a>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <a href="/" class="btn btn-light btn-sm">← Về Trang chủ TMĐT</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <div class="hero-title-row">
+          <h1>HỆ THỐNG TIẾP THỊ LIÊN KẾT AFFILIATE — HOA HỒNG 20%</h1>
+          <span class="hero-pill">Tracking Real-time</span>
+        </div>
+        <p class="hero-subtitle">
+          Chia sẻ link giới thiệu khóa học &amp; đề thi thử EduPrep VN. Hệ thống tự động ghi nhận lượt click, lưu mã giới thiệu vào <code>localStorage</code> trình duyệt học viên và cộng <strong>20% hoa hồng</strong> ngay khi đơn hàng thanh toán thành công.
+        </p>
+        <div class="hero-meta">
+          <span>★ Cookie / LocalStorage Attribution • Tự động đối soát với cổng VietQR</span>
+        </div>
+      </div>
+
+      <div class="hero-glass-card">
+        <div class="hero-glass-title">Trạng thái Attribution trình duyệt này</div>
+        <div>Mã CTV đang lưu: <strong id="currentStoredRefText" style="color: #fde68a;">Chưa có</strong></div>
+        <div class="mt-1">Tỷ lệ chia sẻ doanh thu: <strong>20% / đơn Paid</strong></div>
+        <div class="mt-2">
+          <button type="button" id="btnActivateDemoRef" class="btn btn-orange btn-sm">
+            Kích hoạt thử ?ref=CTV01 &amp; Mua khóa học →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container">
+    <!-- KPI CARDS -->
+    <section id="affiliateKpiRow" class="kpi-grid mb-2" aria-label="Chỉ số tổng quan Affiliate"></section>
+
+    <div class="workspace-grid">
+      <!-- CỘT TRÁI: TRÌNH TẠO LINK + BẢNG XẾP HẠNG CTV + ĐƠN HÀNG GHI NHẬN -->
+      <div>
+        <!-- TRÌNH TẠO LINK GIỚI THIỆU & MÔ PHỎNG CLICK -->
+        <section class="card" aria-labelledby="linkBuilderHeading">
+          <span class="ribbon-tag">Công cụ Cộng tác viên</span>
+          <h2 id="linkBuilderHeading" style="font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 12px;">
+            Trình tạo Link Giới thiệu gắn UTM &amp; Kiểm thử Click Real-time
+          </h2>
+
+          <div class="grid-3 mb-2">
+            <div class="form-group">
+              <label class="form-label" for="builderRefSelect">Chọn Cộng tác viên</label>
+              <select id="builderRefSelect" class="form-control"></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="builderLandingSelect">Trang đích (Landing Page)</label>
+              <select id="builderLandingSelect" class="form-control">
+                <option value="/">Trang chủ Khóa học &amp; Gói Pro (/)</option>
+                <option value="/mock-exam.html">Trang Đề thi thử SEO (/mock-exam.html)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="builderCampaignInput">Chiến dịch (utm_campaign)</label>
+              <input id="builderCampaignInput" type="text" class="form-control" value="review_ielts_2026">
+            </div>
+          </div>
+
+          <div class="peach-tech-box">
+            <label class="form-label" for="generatedAffiliateLink">Link giới thiệu hoàn chỉnh của CTV</label>
+            <div class="flex-row mt-1">
+              <input id="generatedAffiliateLink" type="text" class="form-control mono" readonly>
+              <button type="button" id="btnCopyAffLink" class="btn btn-outline">Sao chép</button>
+            </div>
+
+            <div class="flex-between mt-2">
+              <span class="text-muted" style="font-size: 0.84rem;">
+                Bấm <strong>"+1 Test Click"</strong> để tăng bộ đếm click ngay hoặc <strong>"Mở Link &amp; Mua thử"</strong> để kiểm thử luồng cộng hoa hồng.
+              </span>
+              <div class="flex-row">
+                <button type="button" id="btnSimulateClick" class="btn btn-peach">
+                  +1 Test Click (API)
+                </button>
+                <a id="btnOpenGeneratedLink" href="/?ref=CTV01&utm_source=affiliate" class="btn btn-orange">
+                  Mở Link &amp; Mua thử VietQR →
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BẢNG THỐNG KÊ HIỆU QUẢ CÁC CỘNG TÁC VIÊN -->
+        <section class="card" aria-labelledby="leaderboardHeading">
+          <div class="flex-between mb-2">
+            <div>
+              <h2 id="leaderboardHeading" style="font-size: 1.15rem; color: var(--primary-dark);">
+                Bảng Thống kê Hiệu quả &amp; Hoa hồng Cộng tác viên
+              </h2>
+              <div class="section-subtitle">Tự động cập nhật lượt Click, Chuyển đổi (Conversions), CR% và Tổng hoa hồng</div>
+            </div>
+            <button type="button" id="btnRefreshAffiliate" class="btn btn-outline btn-sm">Làm mới số liệu</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã CTV</th>
+                  <th>Tên Đối tác / Reviewer</th>
+                  <th>Lượt Click</th>
+                  <th>Đơn thành công</th>
+                  <th>Tỷ lệ CR</th>
+                  <th>Mức HH</th>
+                  <th>Tổng hoa hồng</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="affiliatesTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- LỊCH SỬ ĐƠN HÀNG PHÁT SINH QUA AFFILIATE -->
+        <section class="card" aria-labelledby="attributedOrdersHeading">
+          <div class="flex-between mb-2">
+            <div>
+              <h2 id="attributedOrdersHeading" style="font-size: 1.15rem; color: var(--primary-dark);">
+                Đơn hàng Ghi nhận từ Kênh Affiliate
+              </h2>
+              <div class="section-subtitle">Đối soát minh bạch từng đơn hàng có gắn <code>refCode</code> trong hệ thống</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã đơn</th>
+                  <th>Mã CTV</th>
+                  <th>Sản phẩm</th>
+                  <th>Doanh thu đơn</th>
+                  <th>Hoa hồng CTV (20%)</th>
+                  <th>Trạng thái</th>
+                  <th>Thời gian</th>
+                </tr>
+              </thead>
+              <tbody id="attributedOrdersTbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- CỘT PHẢI: ĐĂNG KÝ CTV MỚI & CƠ CHẾ HOA HỒNG -->
+      <aside>
+        <div class="sidebar-blue-card mb-2">
+          <h3>Cơ chế Ghi nhận Hoa hồng</h3>
+          <div class="stat-grid-2x2">
+            <div class="stat-tile">
+              <div class="stat-label">Mức hoa hồng</div>
+              <div class="stat-value">20%</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Lưu Attribution</div>
+              <div class="stat-value">30 ngày</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Khóa lẻ IELTS</div>
+              <div class="stat-value">+258.000đ</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Gói Pro Năm</div>
+              <div class="stat-value">+398.000đ</div>
+            </div>
+          </div>
+
+          <div class="sidebar-callout">
+            <em>Luồng kiểm thử End-to-End:</em><br>
+            1. Chọn mã <strong>CTV01</strong> ở khung bên trái.<br>
+            2. Bấm <strong>"Mở Link &amp; Mua thử VietQR"</strong>.<br>
+            3. Thanh toán 1 khóa học bất kỳ và quay lại trang này để thấy <strong>Đơn thành công</strong> &amp; <strong>Tổng hoa hồng</strong> tự động tăng ngay!
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="ribbon-tag ribbon-blue">Mở rộng mạng lưới đối tác</span>
+          <h3 style="font-size: 1.08rem; color: var(--primary-dark); margin-bottom: 10px;">
+            Đăng ký Cộng tác viên Mới
+          </h3>
+          <form id="registerAffiliateForm">
+            <div class="form-group mb-2">
+              <label class="form-label" for="newPartnerName">Tên Đối tác / Kênh Review *</label>
+              <input id="newPartnerName" type="text" class="form-control" placeholder="VD: CLB Tiếng Anh Sinh Viên" required>
+            </div>
+            <div class="form-group mb-2">
+              <label class="form-label" for="newRefCode">Mã giới thiệu mong muốn (3–16 ký tự)</label>
+              <input id="newRefCode" type="text" class="form-control mono" placeholder="VD: CTV03 (để trống tự sinh)">
+            </div>
+            <button type="submit" class="btn btn-orange btn-block">
+              Đăng ký &amp; Nhận mã CTV ngay
+            </button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>EduPrep VN</strong> — Hệ thống Affiliate Marketing &amp; Attribution Tracking.</div>
+      <div class="footer-links">
+        <a href="/">Trang chủ</a>
+        <a href="/mock-exam.html">Đề thi thử SEO</a>
+        <a href="/course.html">Phòng học</a>
+        <a href="/dashboard.html">Dashboard BI</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/affiliate.js"></script>
+</body>
+</html>

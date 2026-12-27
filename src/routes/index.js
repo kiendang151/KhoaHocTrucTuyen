@@ -6,6 +6,7 @@ const handleEventRoutes = require('./event.routes');
 const handleAdminRoutes = require('./admin.routes');
 const handleVideoRoutes = require('./video.routes');
 const handleCertificateRoutes = require('./certificate.routes');
+const handleMarketingRoutes = require('./marketing.routes');
 
 // Các thành viên 2 & 3 chỉ cần tạo file route riêng rồi đăng ký thêm vào mảng bên dưới
 const routeHandlers = [
@@ -15,8 +16,8 @@ const routeHandlers = [
   handleEventRoutes,
   handleAdminRoutes,
   handleVideoRoutes,
-  handleCertificateRoutes
-  // TODO (Thành viên 2 - Giai đoạn 3): handleMarketingRoutes
+  handleCertificateRoutes,
+  handleMarketingRoutes
   // TODO (Thành viên 3 - Giai đoạn 3): handleAnalyticsRoutes
 ];
 
