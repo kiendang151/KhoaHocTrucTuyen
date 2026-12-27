@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard BI &amp; Giám Sát An Toàn Vận Hành | EduPrep VN</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff6a00'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='38' font-weight='900' fill='%23ffffff'%3EE%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Dashboard Business Intelligence 5 biểu đồ tương tác thời gian thực: doanh thu 6 tháng, phễu học tập, tương quan tiến độ - gia hạn, LTV theo nguồn và giám sát an toàn vận hành EduPrep VN.">
+  <!-- Design System dùng chung của nhóm -->
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Apache ECharts 5 (CDN chính + dự phòng tự động) -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <style>
+    /* CSS đặc thù riêng của trang Dashboard BI (Thành viên 3) */
+    .bi-hero-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .bi-filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .bi-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .bi-filter-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .cross-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-peach-strong);
+      color: var(--orange-dark);
+      border: 1px solid var(--orange-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .filter-chip button {
+      background: transparent;
+      border: none;
+      color: var(--orange-dark);
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 2px;
+      font-size: 0.95rem;
+    }
+
+    .filter-chip button:hover {
+      color: var(--danger);
+    }
+
+    .bi-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 17px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      border-color: var(--orange-border);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: var(--kpi-accent, var(--primary));
+    }
+
+    .kpi-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+
+    .kpi-value {
+      font-size: 1.16rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.22;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+    }
+
+    .kpi-sub {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-card.cross-active {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14), var(--shadow);
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.3;
+    }
+
+    .chart-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .chart-canvas {
+      width: 100%;
+      height: 340px;
+    }
+
+    .chart-canvas.tall {
+      height: 365px;
+    }
+
+    .chart-hint {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.79rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sec-mini-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sec-mini-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .sec-mini-box .num {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .sec-mini-box .lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .insight-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .insight-item.tone-success { border-left-color: var(--success); background: #f0fdf4; }
+    .insight-item.tone-orange  { border-left-color: var(--orange); background: var(--surface-peach); }
+    .insight-item.tone-danger  { border-left-color: var(--danger); background: #fef2f2; }
+    .insight-item.tone-info    { border-left-color: var(--brand); background: #f0f9ff; }
+
+    .insight-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+    }
+
+    .clickable-row {
+      cursor: pointer;
+    }
+
+    .clickable-row:hover td {
+      background: var(--surface-peach) !important;
+    }
+
+    .modal-card.modal-wide {
+      max-width: 980px;
+    }
+
+    .modal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .modal-toolbar input[type="text"] {
+      max-width: 320px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
+    }
+
+    @media (max-width: 1180px) {
+      .bi-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .bi-filter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .bi-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bi-filter-grid,
+      .sec-mini-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+      .chart-canvas {
+        height: 290px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION (Đồng bộ Design System EduPrep VN) -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="/" class="brand">
+        <span class="brand-mascot">E</span>
+        <span>EduPrep VN</span>
+      </a>
+      <div class="nav-links">
+        <a href="/">Trang chủ</a>
+        <a href="/course.html">Phòng học</a>
+        <a href="/mock-exam.html">Thi thử SEO</a>
+        <a href="/verify.html">Xác thực QR</a>
+        <a href="/affiliate.html">Affiliate</a>
+        <a href="/dashboard.html" class="active">Dashboard</a>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <span class="user-pill" title="Kết nối trực tiếp /api/analytics từ data/db.json">
+        <span class="live-dot"></span>
+        <span>Live BI • DB Thực</span>
+      </span>
+      <button id="btnRefreshData" class="btn btn-light btn-sm" type="button">↻ Làm mới</button>
+    </div>
+  </nav>
+
+  <!-- HERO BANNER -->
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <div class="hero-title-row">
+          <h1>Dashboard BI &amp; Giám Sát An Toàn Vận Hành</h1>
+          <span class="hero-pill">5 Biểu đồ tương tác • ECharts</span>
+        </div>
+        <p class="hero-subtitle">
+          Phân tích chuỗi dữ liệu 6 tháng (07/2026 – 12/2026) nối trực tiếp <code>GET /api/analytics</code> từ <code>data/db.json</code>.
+          Hỗ trợ <strong>Bộ lọc động</strong>, <strong>Cross-filtering</strong> giữa các biểu đồ, <strong>Drill-down</strong> chi tiết và <strong>Tooltip đa chiều</strong>.
+        </p>
+        <div class="bi-hero-badges">
+          <span class="hero-pill" id="heroPeriodBadge">Kỳ dữ liệu: 2026-07 → 2026-12</span>
+          <span class="hero-pill" id="heroPearsonBadge">Tương quan Tiến độ ↔ Gia hạn: r = --</span>
+          <span class="hero-pill" id="heroUpdatedBadge">Cập nhật: --</span>
+        </div>
+      </div>
+
+      <div class="hero-glass-card">
+        <div class="hero-glass-title">Quy mô dữ liệu 6 tháng (db.json)</div>
+        <div>Sản phẩm (Khóa + Tài liệu): <strong id="metaProducts">--</strong></div>
+        <div>Đơn hàng (Đang lọc / Tổng): <strong id="metaOrders">--</strong></div>
+        <div>Nhật ký sự kiện (eventLogs): <strong id="metaEvents">--</strong></div>
+        <div>Nhật ký an ninh (securityLogs): <strong id="metaSecurity">--</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+    <div id="dashboardAlert" class="alert alert-danger" style="display: none;"></div>
+
+    <!-- BỘ LỌC ĐỘNG & CROSS-FILTERING -->
+    <section class="bi-filter-bar" aria-label="Bộ lọc động Dashboard">
+      <div class="bi-filter-grid">
+        <div class="form-group">
+          <label class="form-label" for="filterFrom">Từ ngày</label>
+          <input type="date" id="filterFrom" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterTo">Đến ngày</label>
+          <input type="date" id="filterTo" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterMonth">Chọn nhanh tháng</label>
+          <select id="filterMonth" class="form-control">
+            <option value="">Tất cả 6 tháng</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterCategory">Danh mục sản phẩm</label>
+          <select id="filterCategory" class="form-control">
+            <option value="all">Tất cả danh mục</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterSource">Kênh Marketing (UTM)</label>
+          <select id="filterSource" class="form-control">
+            <option value="all">Tất cả kênh UTM</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterDevice">Thiết bị truy cập</label>
+          <select id="filterDevice" class="form-control">
+            <option value="all">Tất cả thiết bị</option>
+            <option value="desktop">Desktop</option>
+            <option value="mobile">Mobile</option>
+            <option value="tablet">Tablet</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bi-filter-actions">
+        <div class="cross-filter-bar" id="activeFilterChips">
+          <span class="text-muted">Chưa áp dụng bộ lọc chéo — Nhấp vào cột trên Biểu đồ 1 (Tháng) hoặc Biểu đồ 4 (Kênh LTV) để Cross-filter toàn Dashboard.</span>
+        </div>
+        <div class="flex-row">
+          <button id="btnApplyFilters" class="btn btn-primary btn-sm" type="button">Áp dụng bộ lọc</button>
+          <button id="btnResetFilters" class="btn btn-outline btn-sm" type="button">Đặt lại</button>
+          <button id="btnExportJson" class="btn btn-peach btn-sm" type="button">Xuất JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 THẺ KPI TỔNG QUAN -->
+    <section class="bi-kpi-grid" aria-label="Chỉ số KPI chính">
+      <article class="kpi-card" style="--kpi-accent: #0b5ed7;">
+        <div class="kpi-label">Doanh thu thực thu</div>
+        <div class="kpi-value" id="kpiRevenue">--</div>
+        <div class="kpi-sub">
+          <span id="kpiAov">AOV: --</span>
+          <span id="kpiRevGrowth" class="badge badge-green">--</span>
+        </div>
+      </article>
+
+      <article class="kpi-card" style="--kpi-accent: #f97316;">
+        <div class="kpi-label">Tổng đơn hàng</div>
+        <div class="kpi-value" id="kpiOrders">--</div>
+        <div class="kpi-sub">
+          <span id="kpiPaidOrders">Paid: --</span>
+          <span id="kpiSuccessRate" class="badge badge-blue">--%</span>
+        </div>
+      </article>
+
+      <article class="kpi-card" style="--kpi-accent: #0ea5e9;">
+        <div class="kpi-label">Học viên &amp; Chuyển đổi</div>
+        <div class="kpi-value" id="kpiStudents">--</div>
+        <div class="kpi-sub">
+          <span id="kpiPayingStudents">Trả phí: --</span>
+          <span id="kpiPayingRate" class="badge badge-blue">--%</span>
+        </div>
+      </article>
+
+      <article class="kpi-card" style="--kpi-accent: #16a34a;">
+        <div class="kpi-label">Hoàn thành &amp; Chứng chỉ</div>
+        <div class="kpi-value" id="kpiCerts">--</div>
+        <div class="kpi-sub">
+          <span>Tỷ lệ hoàn thành</span>
+          <span id="kpiCompletionRate" class="badge badge-green">--%</span>
+        </div>
+      </article>
+
+      <article class="kpi-card" style="--kpi-accent: #8b5cf6;">
+        <div class="kpi-label">Tỷ lệ gia hạn TB</div>
+        <div class="kpi-value" id="kpiRenewal">--</div>
+        <div class="kpi-sub">
+          <span>Tương quan tiến độ</span>
+          <span id="kpiPearson" class="badge badge-orange">r = --</span>
+        </div>
+      </article>
+
+      <article class="kpi-card" style="--kpi-accent: #dc2626;">
+        <div class="kpi-label">Sự cố An toàn Vận hành</div>
+        <div class="kpi-value" id="kpiSecurity">--</div>
+        <div class="kpi-sub">
+          <span id="kpiHighSec">High: --</span>
+          <span id="kpiPayErr" class="badge badge-red">Lỗi TT: --%</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- BIỂU ĐỒ 1: TIME-SERIES XU HƯỚNG DOANH THU & ĐƠN HÀNG 6 THÁNG -->
+    <section class="chart-card" id="cardChart1">
+      <div class="chart-header">
+        <div>
+          <span class="ribbon-tag">Biểu đồ 1 • Time-Series 6 Tháng</span>
+          <h2 class="chart-title">Xu hướng Doanh thu &amp; Đơn hàng theo Chuỗi Thời Gian</h2>
+          <p class="chart-subtitle">Theo dõi doanh thu thực thu (VNĐ), số đơn thanh toán thành công, đơn hủy và tăng trưởng theo tháng.</p>
+        </div>
+        <div class="chart-controls">
+          <button id="btnDrillAllOrders" class="btn btn-outline btn-sm" type="button">Xem danh sách đơn (Drill-down)</button>
+        </div>
+      </div>
+      <div id="chartRevenueTimeSeries" class="chart-canvas tall"></div>
+      <div class="chart-hint">
+        <span><strong>Tương tác:</strong> Nhấp vào bất kỳ cột tháng nào để <strong>Cross-filter</strong> toàn bộ 4 biểu đồ còn lại theo tháng đó (nhấp lại để bỏ lọc).</span>
+        <span id="chart1SummaryNote" class="badge badge-blue">--</span>
+      </div>
+    </section>
+
+    <!-- HÀNG 2: BIỂU ĐỒ 2 (PHỄU HỌC TẬP) & BIỂU ĐỒ 3 (TƯƠNG QUAN TIẾN ĐỘ ↔ GIA HẠN) -->
+    <section class="grid-2">
+      <!-- BIỂU ĐỒ 2 -->
+      <article class="chart-card" id="cardChart2">
+        <div class="chart-header">
+          <div>
+            <span class="ribbon-tag ribbon-blue">Biểu đồ 2 • Funnel Chuyển Đổi</span>
+            <h2 class="chart-title">Phễu Học Tập (Đăng ký → Học thử → Mua gói → Hoàn thành)</h2>
+            <p class="chart-subtitle">Đo lường tỷ lệ chuyển đổi và tỷ lệ rơi rụng (drop-off) ở từng giai đoạn hành trình học viên.</p>
+          </div>
+          <div class="chart-controls">
+            <div class="seg-toggle" role="group" aria-label="Chế độ biểu đồ phễu">
+              <button class="seg-btn active" data-funnel-mode="learning" type="button">Học tập</button>
+              <button class="seg-btn" data-funnel-mode="ecommerce" type="button">Sự kiện TMĐT</button>
+            </div>
+          </div>
+        </div>
+        <div id="chartLearningFunnel" class="chart-canvas"></div>
+        <div class="chart-hint">
+          <span><strong>Drill-down:</strong> Nhấp vào từng tầng phễu học tập để xem danh sách học viên tương ứng.</span>
+          <span id="chart2DeviceNote" class="badge badge-slate">Thiết bị: --</span>
+        </div>
+      </article>
+
+      <!-- BIỂU ĐỒ 3 -->
+      <article class="chart-card" id="cardChart3">
+        <div class="chart-header">
+          <div>
+            <span class="ribbon-tag">Biểu đồ 3 • Tương Quan Học Tập</span>
+            <h2 class="chart-title">Tương quan Tiến độ học &amp; Tỷ lệ gia hạn</h2>
+            <p class="chart-subtitle">Chứng minh tác động của mức độ hoàn thành bài học tới khả năng gia hạn gói thành viên.</p>
+          </div>
+          <div class="chart-controls">
+            <div class="seg-toggle" role="group" aria-label="Chế độ biểu đồ tương quan">
+              <button class="seg-btn active" data-corr-mode="buckets" type="button">4 Nhóm</button>
+              <button class="seg-btn" data-corr-mode="scatter" type="button">Phân tán (Scatter)</button>
+            </div>
+          </div>
+        </div>
+        <div id="chartProgressRenewal" class="chart-canvas"></div>
+        <div class="chart-hint">
+          <span><strong>Drill-down:</strong> Nhấp vào cột nhóm tiến độ (0–25%, 26–50%, 51–75%, 76–100%) để xem chi tiết học viên.</span>
+          <span id="chart3PearsonNote" class="badge badge-orange">Pearson r = --</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- HÀNG 3: BIỂU ĐỒ 4 (LTV THEO NGUỒN) & BIỂU ĐỒ 5 (GIÁM SÁT AN TOÀN VẬN HÀNH) -->
+    <section class="grid-2">
+      <!-- BIỂU ĐỒ 4 -->
+      <article class="chart-card" id="cardChart4">
+        <div class="chart-header">
+          <div>
+            <span class="ribbon-tag ribbon-blue">Biểu đồ 4 • Phân Tích Kênh Marketing</span>
+            <h2 class="chart-title">Nguồn Học Viên Mang Lại LTV Cao Nhất</h2>
+            <p class="chart-subtitle">Xếp hạng giá trị vòng đời (LTV), tổng doanh thu, tỷ lệ chuyển đổi và gia hạn theo kênh UTM.</p>
+          </div>
+          <div class="chart-controls">
+            <button id="btnDrillSourceOrders" class="btn btn-outline btn-sm" type="button">Drill-down nguồn</button>
+          </div>
+        </div>
+        <div id="chartLtvBySource" class="chart-canvas"></div>
+        <div class="chart-hint">
+          <span><strong>Cross-filter:</strong> Nhấp vào thanh kênh (SEO, Affiliate, Email Funnel...) để lọc chéo toàn Dashboard.</span>
+          <span id="chart4TopChannelNote" class="badge badge-green">Top LTV: --</span>
+        </div>
+      </article>
+
+      <!-- BIỂU ĐỒ 5 -->
+      <article class="chart-card" id="cardChart5">
+        <div class="chart-header">
+          <div>
+            <span class="ribbon-tag" style="background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);">Biểu đồ 5 • An Toàn Vận Hành</span>
+            <h2 class="chart-title">Giám sát An ninh &amp; Rủi ro Vận hành</h2>
+            <p class="chart-subtitle">Theo dõi lỗi thanh toán, đăng nhập bất thường, xung đột đa thiết bị 409, giả mạo Signed URL 403 và đơn hủy bất thường.</p>
+          </div>
+          <div class="chart-controls">
+            <div class="seg-toggle" role="group" aria-label="Chế độ biểu đồ an ninh">
+              <button class="seg-btn active" data-sec-mode="category" type="button">5 Nhóm sự cố</button>
+              <button class="seg-btn" data-sec-mode="trend" type="button">Xu hướng 6 tháng</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-mini-strip">
+          <div class="sec-mini-box">
+            <div class="num text-orange" id="secPayErrRate">--%</div>
+            <div class="lbl">Tỷ lệ lỗi thanh toán</div>
+          </div>
+          <div class="sec-mini-box">
+            <div class="num" style="color: var(--danger);" id="secCancelRate">--%</div>
+            <div class="lbl">Tỷ lệ hủy đơn</div>
+          </div>
+          <div class="sec-mini-box">
+            <div class="num" style="color: var(--primary);" id="sec409Count">--</div>
+            <div class="lbl">Xung đột 409</div>
+          </div>
+          <div class="sec-mini-box">
+            <div class="num" style="color: #9333ea;" id="sec403Count">--</div>
+            <div class="lbl">Signed URL 403</div>
+          </div>
+        </div>
+
+        <div id="chartSecurityOps" class="chart-canvas" style="height: 278px;"></div>
+        <div class="chart-hint">
+          <span><strong>Drill-down:</strong> Nhấp vào bất kỳ nhóm sự cố nào để mở nhật ký <code>securityLogs</code> chi tiết.</span>
+          <button id="btnDrillAllSecurity" class="btn btn-outline btn-sm" type="button">Mở toàn bộ Security Logs</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- NHẬN ĐỊNH TỰ ĐỘNG (AUTO INSIGHTS) -->
+    <section class="card">
+      <div class="section-heading" style="margin-bottom: 12px;">
+        <span>Nhận định quản trị tự động (Live BI Insights)</span>
+        <span class="section-subtitle">Tự động cập nhật theo bộ lọc &amp; Cross-filtering hiện tại</span>
+      </div>
+      <div id="insightsContainer" class="insights-grid"></div>
+    </section>
+
+    <!-- 2 BẢNG CHI TIẾT FULL-WIDTH: TOP SẢN PHẨM & NHẬT KÝ AN NINH GẦN NHẤT -->
+    <section>
+      <article class="card">
+        <div class="section-heading" style="margin-bottom: 12px;">
+          <span>Top Khóa học &amp; Gói Doanh thu Cao nhất</span>
+          <span class="section-subtitle">Nhấp vào dòng để Drill-down danh sách đơn hàng</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Sản phẩm / Gói</th>
+                <th>Danh mục</th>
+                <th>Đơn Paid</th>
+                <th>Doanh thu</th>
+              </tr>
+            </thead>
+            <tbody id="topProductsBody">
+              <tr><td colspan="5" class="text-muted">Đang tải dữ liệu...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="section-heading" style="margin-bottom: 12px;">
+          <span>Nhật ký An toàn Vận hành Gần nhất</span>
+          <span class="section-subtitle">Từ <code>securityLogs</code> trong DB • Nhấp vào dòng để mở Drill-down theo nhóm sự cố</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Sự kiện</th>
+                <th>Mức độ</th>
+                <th>Tài khoản / IP</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody id="recentSecurityBody">
+              <tr><td colspan="5" class="text-muted">Đang tải dữ liệu...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- DRILL-DOWN MODAL -->
+  <div id="drilldownModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drillModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="drillModalTitle">Chi tiết Drill-down</h3>
+          <div id="drillModalSubtitle" style="font-size: 0.82rem; color: rgba(255,255,255,0.84); margin-top: 2px;">--</div>
+        </div>
+        <button id="btnCloseDrillModal" class="modal-close" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-toolbar">
+          <input type="text" id="drillSearchInput" placeholder="Tìm nhanh trong bảng chi tiết..." aria-label="Tìm nhanh">
+          <div class="flex-row">
+            <span id="drillCountBadge" class="badge badge-blue">0 bản ghi</span>
+            <button id="btnExportDrillCsv" class="btn btn-peach btn-sm" type="button">Xuất CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height: 55vh; overflow-y: auto;">
+          <table class="data-table">
+            <thead id="drillTableHead"></thead>
+            <tbody id="drillTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>EduPrep VN</strong> — Nền tảng TMĐT Khóa học trực tuyến &amp; Tài liệu luyện thi • Dashboard BI (Thành viên 3)</div>
+      <div class="footer-links">
+        <a href="/">Trang chủ</a>
+        <a href="/course.html">Phòng học</a>
+        <a href="/verify.html">Xác thực QR</a>
+        <a href="/api/analytics" target="_blank" rel="noopener">API /api/analytics</a>
+        <a href="/api/analytics/summary" target="_blank" rel="noopener">API /api/analytics/summary</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/dashboard.js" defer></script>
+</body>
+</html>
