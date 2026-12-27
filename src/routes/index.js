@@ -6,9 +6,9 @@ const handleEventRoutes = require('./event.routes');
 const handleAdminRoutes = require('./admin.routes');
 const handleVideoRoutes = require('./video.routes');
 const handleCertificateRoutes = require('./certificate.routes');
+const handleMarketingRoutes = require('./marketing.routes');
 const handleAnalyticsRoutes = require('./analytics.routes');
 
-// Các thành viên 2 & 3 chỉ cần tạo file route riêng rồi đăng ký thêm vào mảng bên dưới
 const routeHandlers = [
   handleAuthRoutes,
   handleCourseRoutes,
@@ -17,8 +17,8 @@ const routeHandlers = [
   handleAdminRoutes,
   handleVideoRoutes,
   handleCertificateRoutes,
+  handleMarketingRoutes,
   handleAnalyticsRoutes
-  // TODO (Thành viên 2 - Giai đoạn 3): handleMarketingRoutes
 ];
 
 async function handleApiRoutes(req, res, parsedUrl) {
@@ -26,7 +26,7 @@ async function handleApiRoutes(req, res, parsedUrl) {
     sendJSON(res, 200, {
       status: 'ok',
       architecture: '4-layer',
-      stage: 'stage-2-complete',
+      stage: 'integrated',
       timestamp: new Date().toISOString()
     });
     return true;

@@ -1,0 +1,12 @@
+# EduPrep VN — Technical SEO robots.txt
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /mock-exam.html
+Allow: /affiliate.html
+Allow: /verify.html
+Allow: /course.html
+Disallow: /api/
+Disallow: /api/admin/
+
+Sitemap: http://localhost:3000/sitemap.xml

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduPrep VN — Khóa Học Trực Tuyến &amp; Tài Liệu Luyện Thi Gói Thành Viên Pro</title>
+  <meta name="description" content="Nền tảng TMĐT khóa học trực tuyến IELTS, TOEIC, Luyện thi THPT Quốc Gia và kho đề thi thử miễn phí theo gói thành viên Pro. Thanh toán VietQR tự động, cấp chứng chỉ điện tử QR.">
+  <meta name="keywords" content="khóa học trực tuyến, luyện thi IELTS, luyện thi TOEIC, ôn thi THPT quốc gia, gói thành viên EduPrep, đề thi thử miễn phí">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="http://localhost:3000/">
+
+  <!-- Open Graph / Social Meta -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EduPrep VN">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="EduPrep VN — Khóa Học Trực Tuyến &amp; Tài Liệu Luyện Thi Gói Thành Viên">
+  <meta property="og:description" content="Học không giới hạn IELTS, TOEIC &amp; THPT Quốc Gia với Gói Thành Viên Pro. Thi thử gợi ý lộ trình thông minh, thanh toán VietQR động &amp; chứng chỉ QR.">
+  <meta property="og:url" content="http://localhost:3000/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EduPrep VN — Nền tảng Khóa học &amp; Luyện thi Trực tuyến">
+  <meta name="twitter:description" content="Mở khóa toàn bộ khóa học &amp; tài liệu luyện thi PDF với Gói Thành Viên Pro.">
+
+  <!-- Schema Markup JSON-LD: Organization + WebSite + BreadcrumbList -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "http://localhost:3000/#organization",
+        "name": "EduPrep VN",
+        "url": "http://localhost:3000/",
+        "description": "Nền tảng TMĐT Khóa học trực tuyến & Tài liệu luyện thi theo gói thành viên"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "http://localhost:3000/#website",
+        "url": "http://localhost:3000/",
+        "name": "EduPrep VN",
+        "publisher": { "@id": "http://localhost:3000/#organization" },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "http://localhost:3000/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Trang chủ",
+            "item": "http://localhost:3000/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Khóa học & Gói thành viên",
+            "item": "http://localhost:3000/#catalogSection"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- Dynamic Course/Product JSON-LD được cập nhật tự động bởi app.js -->
+  <script id="dynamicCatalogJsonLd" type="application/ld+json">{}</script>
+
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR (CAM GRADIENT CHUẨN MẪU IELTSPEED) -->
+  <header>
+    <nav class="navbar" aria-label="Điều hướng chính">
+      <div class="nav-left">
+        <a href="/" class="brand">
+          <span class="brand-mascot" aria-hidden="true">EP</span>
+          <span>EduPrep VN</span>
+        </a>
+        <div class="nav-links">
+          <a href="/" class="active">Trang chủ</a>
+          <a href="/course.html">Phòng học</a>
+          <a href="/mock-exam.html">Thi thử SEO</a>
+          <a href="/verify.html">Xác thực QR</a>
+          <a href="/affiliate.html">Affiliate</a>
+          <a href="/dashboard.html">Dashboard</a>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <select id="quickDemoSelect" class="nav-select" aria-label="Đổi nhanh tài khoản Demo">
+          <option value="">-- Đổi nhanh TK Demo --</option>
+          <option value="an@eduprep.vn">Nguyễn Văn An (Pro Năm)</option>
+          <option value="binh@eduprep.vn">Trần Thị Bình (Mua lẻ IELTS)</option>
+          <option value="chau@eduprep.vn">Lê Minh Châu (Chưa mua)</option>
+          <option value="admin@eduprep.vn">Quản Trị Viên (Admin)</option>
+        </select>
+
+        <button type="button" id="btnOpenCart" class="cart-btn" aria-label="Mở giỏ hàng">
+          <span>Giỏ hàng</span>
+          <span id="cartCountBadge" class="cart-count">0</span>
+        </button>
+
+        <button type="button" id="btnUserAuth" class="user-pill" aria-label="Tài khoản học viên">
+          <span id="navUserAvatar" class="user-avatar">KH</span>
+          <span id="navUserName">Đăng nhập</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO BANNER XANH ĐẠI DƯƠNG -->
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <div class="hero-title-row">
+          <h1>KHÓA HỌC TRỰC TUYẾN &amp; GÓI THÀNH VIÊN LUYỆN THI PRO</h1>
+          <span id="heroRolePill" class="hero-pill">Tuyển sinh 2026</span>
+        </div>
+        <p class="hero-subtitle">
+          Học không giới hạn toàn bộ khóa IELTS, TOEIC, Toán THPT Quốc Gia cùng kho đề thi PDF chuẩn cấu trúc. Thanh toán <strong>VietQR động</strong> tức thì, bảo vệ bản quyền video và cấp <strong>Chứng chỉ điện tử QR</strong>.
+        </p>
+
+        <div class="hero-progress-wrap">
+          <strong id="heroProgressLabel">Tiến độ của bạn: 0%</strong>
+          <div class="hero-bar-track" role="progressbar" aria-label="Tiến độ hoàn thành bài học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="heroProgressFill" class="hero-bar-fill" style="width: 0%;"></div>
+          </div>
+          <span id="heroAccessSummary" style="font-size: 0.85rem;">Chưa đăng nhập</span>
+        </div>
+
+        <div class="hero-meta">
+          <span>★ 4 dịch vụ hỗ trợ TMĐT: <strong>VietQR • Video Signed URL • Chứng chỉ QR • Gợi ý theo điểm thi</strong></span>
+        </div>
+      </div>
+
+      <div class="hero-glass-card">
+        <div class="hero-glass-title">Phiên Truy Cập &amp; Tracking</div>
+        <div>Nguồn UTM: <strong id="heroUtmText">direct</strong></div>
+        <div class="mt-1">Mã giới thiệu CTV: <strong id="heroRefText">Không có</strong></div>
+        <div class="mt-1">Thiết bị: <strong id="heroDeviceText">desktop</strong></div>
+        <div class="mt-2 flex-row">
+          <a href="/mock-exam.html" class="btn btn-orange btn-sm">Làm đề thi thử miễn phí →</a>
+          <a href="/course.html" class="btn btn-light btn-sm">Vào phòng học</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container" id="catalogSection">
+    <div id="refBanner" class="alert alert-warning hidden" role="status">
+      <div>
+        <strong>Ưu đãi qua link Cộng tác viên:</strong> Đơn hàng của bạn đang được ghi nhận với mã giới thiệu <code id="activeRefCodeBadge">CTV01</code>.
+      </div>
+      <button type="button" id="btnClearRef" class="btn btn-outline btn-sm">Xóa mã CTV</button>
+    </div>
+
+    <!-- THANH CHUYỂN TAB NGHIỆP VỤ (GẠCH CHÂN CAM CHUẨN MẪU) -->
+    <div class="view-tabs" role="tablist" aria-label="Chế độ xem trang chủ">
+      <button type="button" class="tab-btn active" data-view="viewCatalog" role="tab" aria-selected="true">
+        Khóa học &amp; Gói Thành Viên
+      </button>
+      <button type="button" class="tab-btn" data-view="viewOrders" role="tab" aria-selected="false">
+        Theo dõi Đơn hàng <span id="ordersTabCount" class="badge badge-blue">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-view="viewAdmin" role="tab" aria-selected="false">
+        Quản trị Khóa học &amp; Đơn hàng (Admin)
+      </button>
+    </div>
+
+    <div class="workspace-grid">
+      <!-- CỘT CHÍNH BÊN TRÁI -->
+      <div>
+        <!-- ==================== VIEW 1: CATALOG & MEMBERSHIP ==================== -->
+        <section id="viewCatalog" aria-label="Danh mục gói thành viên và khóa học">
+          <div class="section-heading">
+            <div>
+              <h2>Gói Thành Viên Pro (All-Access Membership)</h2>
+              <div class="section-subtitle">Đăng ký 1 lần — Mở khóa không giới hạn toàn bộ khóa học &amp; tài liệu luyện thi</div>
+            </div>
+          </div>
+
+          <div id="membershipGrid" class="pricing-grid">
+            <!-- Render bởi app.js -->
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <h2>Danh sách Khóa học Trực tuyến &amp; Chuyên đề</h2>
+              <div id="courseCountText" class="section-subtitle">Đang tải danh sách khóa học...</div>
+            </div>
+            <button type="button" id="btnResetFilters" class="btn btn-peach btn-sm">Đặt lại bộ lọc</button>
+          </div>
+
+          <!-- BỘ TÌM KIẾM & LỌC ĐA TIÊU CHÍ (5 TIÊU CHÍ) -->
+          <div class="filter-bar" role="search" aria-label="Bộ lọc khóa học đa tiêu chí">
+            <div class="form-group">
+              <label class="form-label" for="searchKeyword">Tìm kiếm khóa học</label>
+              <input id="searchKeyword" type="text" class="form-control" placeholder="Nhập tên khóa, IELTS, TOEIC, Toán...">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="filterCategory">Danh mục</label>
+              <select id="filterCategory" class="form-control">
+                <option value="all">Tất cả danh mục</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="filterPrice">Khoảng giá</label>
+              <select id="filterPrice" class="form-control">
+                <option value="all">Tất cả mức giá</option>
+                <option value="under900">Dưới 900.000đ</option>
+                <option value="900to1100">900.000đ – 1.100.000đ</option>
+                <option value="over1100">Trên 1.100.000đ</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="filterInstructor">Giảng viên</label>
+              <select id="filterInstructor" class="form-control">
+                <option value="all">Tất cả giảng viên</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="sortOrder">Sắp xếp theo</label>
+              <select id="sortOrder" class="form-control">
+                <option value="default">Mặc định nổi bật</option>
+                <option value="price-asc">Học phí: Thấp → Cao</option>
+                <option value="price-desc">Học phí: Cao → Thấp</option>
+                <option value="lessons-desc">Số bài giảng nhiều nhất</option>
+                <option value="title-asc">Tên khóa học (A → Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="courseGrid" class="course-grid">
+            <!-- Render bởi app.js -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: THEO DÕI TRẠNG THÁI ĐƠN HÀNG ==================== -->
+        <section id="viewOrders" class="hidden" aria-label="Theo dõi trạng thái đơn hàng">
+          <div class="section-heading">
+            <div>
+              <h2>Theo dõi Trạng thái Đơn hàng &amp; Lịch sử Thanh toán</h2>
+              <div class="section-subtitle">Kiểm tra tiến trình thanh toán VietQR, mở lại mã QR hoặc vào học ngay</div>
+            </div>
+            <div class="flex-row">
+              <select id="userOrderStatusFilter" class="form-control" style="width: auto;" aria-label="Lọc trạng thái đơn hàng">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="pending">Chờ thanh toán (Pending)</option>
+                <option value="paid">Đã thanh toán (Paid)</option>
+                <option value="cancelled">Đã hủy (Cancelled)</option>
+              </select>
+              <button type="button" id="btnRefreshOrders" class="btn btn-outline btn-sm">Làm mới</button>
+            </div>
+          </div>
+
+          <div id="orderStatsRow" class="kpi-grid mb-2"></div>
+
+          <div class="card">
+            <div id="userOrdersContainer">
+              <p class="text-muted">Vui lòng đăng nhập để xem lịch sử đơn hàng của bạn.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: QUẢN TRỊ ADMIN (KHÓA HỌC & ĐƠN HÀNG) ==================== -->
+        <section id="viewAdmin" class="hidden" aria-label="Bảng điều khiển quản trị Admin">
+          <div id="adminGuardNotice" class="card hidden">
+            <span class="ribbon-tag">Khu vực Quản trị viên (Admin)</span>
+            <h3 class="mb-1" style="color: var(--primary-dark);">Bạn cần đăng nhập quyền Admin để thao tác</h3>
+            <p class="text-muted mb-2">
+              Tài khoản hiện tại không có quyền <code>admin</code>. Bạn có thể bấm nút bên dưới để đăng nhập nhanh bằng tài khoản mẫu <strong>admin@eduprep.vn</strong> nhằm kiểm thử CRUD khóa học &amp; duyệt đơn hàng.
+            </p>
+            <button type="button" id="btnQuickAdminLogin" class="btn btn-orange">
+              Đăng nhập nhanh Admin (admin@eduprep.vn)
+            </button>
+          </div>
+
+          <div id="adminWorkspace" class="hidden">
+            <!-- QUẢN LÝ KHÓA HỌC -->
+            <div class="section-heading">
+              <div>
+                <h2>Quản trị Danh mục Khóa học (CRUD)</h2>
+                <div class="section-subtitle">Thêm mới, chỉnh sửa học phí, giảng viên, danh sách bài giảng hoặc xóa khóa học</div>
+              </div>
+              <button type="button" id="btnAdminAddCourse" class="btn btn-orange">
+                + Thêm khóa học mới
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Mã</th>
+                      <th>Tên khóa học</th>
+                      <th>Danh mục</th>
+                      <th>Giảng viên</th>
+                      <th>Số bài</th>
+                      <th>Học phí</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminCoursesTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- QUẢN LÝ ĐƠN HÀNG TOÀN HỆ THỐNG -->
+            <div class="section-heading mt-3">
+              <div>
+                <span>Quản trị &amp; Đối soát Đơn hàng VietQR</span>
+                <div class="section-subtitle">Xem toàn bộ đơn hàng học viên, xác nhận đã nhận khoản (Paid) hoặc hủy đơn (Cancelled)</div>
+              </div>
+              <div class="flex-row">
+                <select id="adminOrderStatusFilter" class="form-control" style="width: auto;" aria-label="Lọc đơn hàng Admin">
+                  <option value="">Tất cả trạng thái</option>
+                  <option value="pending">Chờ duyệt (pending)</option>
+                  <option value="paid">Đã thanh toán (paid)</option>
+                  <option value="cancelled">Đã hủy (cancelled)</option>
+                </select>
+                <button type="button" id="btnAdminRefreshOrders" class="btn btn-outline btn-sm">Tải lại đơn</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Mã đơn</th>
+                      <th>Học viên</th>
+                      <th>Sản phẩm / Gói</th>
+                      <th>Số tiền</th>
+                      <th>CTV (Ref)</th>
+                      <th>Trạng thái</th>
+                      <th>Ngày tạo</th>
+                      <th>Duyệt trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminOrdersTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- CỘT PHẢI: SIDEBAR XANH HOÀNG GIA (PHONG CÁCH IELTSPEED) -->
+      <aside class="sidebar-blue-card" aria-label="Tổng quan tài khoản học tập">
+        <h3>
+          <span>Hồ sơ Học tập của bạn</span>
+          <span id="sidebarPlanBadge" class="badge badge-orange">Khách</span>
+        </h3>
+
+        <div class="stat-grid-2x2">
+          <div class="stat-tile">
+            <div class="stat-label">Gói thành viên</div>
+            <div id="sideStatPlan" class="stat-value">Chưa có</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Khóa đã mở</div>
+            <div id="sideStatCourses" class="stat-value">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Bài hoàn thành</div>
+            <div id="sideStatLessons" class="stat-value">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Chứng chỉ QR</div>
+            <div id="sideStatCerts" class="stat-value">0</div>
+          </div>
+        </div>
+
+        <div class="sidebar-callout">
+          <em>Chưa biết bắt đầu từ khóa học nào?</em> Hãy làm bài <strong>Thi thử chuẩn SEO miễn phí</strong> (3 phút) để hệ thống chấm điểm và gợi ý lộ trình sát năng lực nhất!
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <a href="/mock-exam.html" class="btn btn-orange btn-block">
+            Thi thử &amp; Nhận Gợi ý Khóa học →
+          </a>
+          <a href="/course.html" class="btn btn-light btn-block">
+            Mở Phòng học Video Bảo mật
+          </a>
+          <button type="button" id="btnSidebarCart" class="btn btn-light btn-block">
+            Thanh toán Giỏ hàng VietQR (<span id="sidebarCartCount">0</span>)
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL 1: CHI TIẾT KHÓA HỌC ==================== -->
+  <div id="courseDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="detailModalTitle">Chi tiết khóa học</h3>
+        <button type="button" class="modal-close" data-close-modal="courseDetailModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body" id="courseDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: GIỎ HÀNG & CHECKOUT VIETQR ĐỘNG ==================== -->
+  <div id="checkoutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3 id="checkoutModalTitle">Giỏ hàng &amp; Thanh toán VietQR Động</h3>
+        <button type="button" class="modal-close" data-close-modal="checkoutModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- BƯỚC 1: GIỎ HÀNG -->
+        <div id="cartStepView">
+          <div id="cartItemsList"></div>
+
+          <div class="peach-banner mt-2">
+            <div style="flex: 1; min-width: 200px;">
+              <label class="form-label" for="checkoutRefInput">Mã giới thiệu Cộng tác viên (Affiliate 20%)</label>
+              <input id="checkoutRefInput" type="text" class="form-control mt-1" placeholder="VD: CTV01 hoặc để trống">
+            </div>
+            <div style="text-align: right;">
+              <div class="text-muted" style="font-size: 0.82rem;">Tổng thanh toán</div>
+              <div id="cartTotalText" class="price-tag" style="font-size: 1.5rem;">0đ</div>
+            </div>
+          </div>
+
+          <div class="flex-between mt-2">
+            <button type="button" id="btnClearCart" class="btn btn-outline btn-sm">Xóa giỏ hàng</button>
+            <button type="button" id="btnGenerateVietQR" class="btn btn-orange btn-lg">
+              Tạo mã VietQR Thanh toán →
+            </button>
+          </div>
+        </div>
+
+        <!-- BƯỚC 2: HIỂN THỊ MÃ VIETQR ĐỘNG -->
+        <div id="vietqrStepView" class="hidden">
+          <div class="alert alert-info">
+            <span>Quét mã <strong>VietQR động</strong> bên dưới bằng ứng dụng Ngân hàng / Ví điện tử. Số tiền và nội dung chuyển khoản đã được điền tự động.</span>
+          </div>
+
+          <div class="vietqr-grid">
+            <div class="vietqr-frame">
+              <img id="vietqrImage" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'/%3E" width="220" height="220" alt="Mã thanh toán VietQR động EduPrep VN">
+              <div class="badge badge-orange mt-1">VietQR Napas 247</div>
+            </div>
+
+            <div class="peach-tech-box">
+              <div class="ribbon-tag">Thông tin chuyển khoản tự động</div>
+              <div class="mb-1">Ngân hàng: <strong id="qrBankName">MB Bank</strong></div>
+              <div class="mb-1">Số tài khoản: <code id="qrAccountNo">0388123456</code></div>
+              <div class="mb-1">Chủ tài khoản: <strong id="qrAccountName">EDUPREP VN</strong></div>
+              <div class="mb-1">Số tiền: <strong id="qrAmountText" class="text-orange" style="font-size: 1.2rem;">0đ</strong></div>
+              <div class="mb-1">
+                Nội dung CK: <code id="qrTransferContent" style="background:#ffedd5; padding:3px 8px; border-radius:6px; font-weight:800; color:#c2410c;">EDUPREP</code>
+              </div>
+              <div class="mb-1">Mã đơn: <strong id="qrOrderIdText">--</strong> • Trạng thái: <span id="qrOrderStatusBadge" class="badge badge-amber">Chờ thanh toán</span></div>
+            </div>
+          </div>
+
+          <div class="flex-between mt-3">
+            <button type="button" id="btnCancelPendingOrder" class="btn btn-outline">
+              Hủy đơn hàng này
+            </button>
+            <div class="flex-row">
+              <button type="button" id="btnBackToCart" class="btn btn-peach">← Quay lại</button>
+              <button type="button" id="btnConfirmVietQRPaid" class="btn btn-success btn-lg">
+                ✓ Tôi đã chuyển khoản (Xác nhận ngay)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ĐĂNG NHẬP / ĐĂNG KÝ ==================== -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Tài khoản Học viên EduPrep VN</h3>
+        <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="loggedInProfileBox" class="hidden">
+          <div class="peach-tech-box mb-2">
+            <div class="ribbon-tag">Đang đăng nhập</div>
+            <h4 id="profileBoxName" style="font-size: 1.12rem;">--</h4>
+            <p id="profileBoxEmail" class="text-muted" style="font-size: 0.88rem;">--</p>
+            <div class="mt-1">
+              Vai trò: <span id="profileBoxRole" class="badge badge-blue">student</span>
+              Gói: <span id="profileBoxPlan" class="badge badge-orange">none</span>
+            </div>
+          </div>
+          <div class="flex-between">
+            <a href="/course.html" class="btn btn-primary">Vào Phòng học</a>
+            <button type="button" id="btnLogout" class="btn btn-danger">Đăng xuất</button>
+          </div>
+        </div>
+
+        <div id="authFormsBox">
+          <div class="inner-tabs">
+            <button type="button" class="inner-tab active" data-auth-tab="loginForm">Đăng nhập</button>
+            <button type="button" class="inner-tab" data-auth-tab="registerForm">Đăng ký mới</button>
+          </div>
+
+          <form id="loginForm">
+            <div class="form-group mb-2">
+              <label class="form-label" for="loginEmail">Email học viên</label>
+              <input id="loginEmail" type="email" class="form-control" placeholder="an@eduprep.vn" required>
+            </div>
+            <div class="form-group mb-2">
+              <label class="form-label" for="loginPassword">Mật khẩu</label>
+              <input id="loginPassword" type="password" class="form-control" placeholder="Mật khẩu mẫu: 123456" value="123456" required>
+            </div>
+            <button type="submit" class="btn btn-orange btn-block btn-lg">Đăng nhập ngay</button>
+          </form>
+
+          <form id="registerForm" class="hidden">
+            <div class="form-group mb-2">
+              <label class="form-label" for="regName">Họ và tên</label>
+              <input id="regName" type="text" class="form-control" placeholder="Nguyễn Minh Tuấn" required>
+            </div>
+            <div class="form-group mb-2">
+              <label class="form-label" for="regEmail">Email</label>
+              <input id="regEmail" type="email" class="form-control" placeholder="tuan@gmail.com" required>
+            </div>
+            <div class="form-group mb-2">
+              <label class="form-label" for="regPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
+              <input id="regPassword" type="password" class="form-control" placeholder="Nhập mật khẩu" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Tạo tài khoản miễn phí</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: ADMIN THÊM / SỬA KHÓA HỌC ==================== -->
+  <div id="adminCourseModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminCourseModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="adminCourseModalTitle">Thêm / Cập nhật Khóa học</h3>
+        <button type="button" class="modal-close" data-close-modal="adminCourseModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="adminCourseForm">
+          <input type="hidden" id="adminCourseId">
+          <div class="form-group mb-2">
+            <label class="form-label" for="adminCourseTitle">Tên khóa học *</label>
+            <input id="adminCourseTitle" type="text" class="form-control" placeholder="VD: IELTS Writing & Speaking Masterclass 8.0" required>
+          </div>
+          <div class="grid-2 mb-2">
+            <div class="form-group">
+              <label class="form-label" for="adminCourseCategory">Danh mục *</label>
+              <input id="adminCourseCategory" type="text" class="form-control" placeholder="Ngoại ngữ / Luyện thi ĐH" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adminCoursePrice">Học phí (VNĐ) *</label>
+              <input id="adminCoursePrice" type="number" min="0" step="1000" class="form-control" placeholder="1190000" required>
+            </div>
+          </div>
+          <div class="form-group mb-2">
+            <label class="form-label" for="adminCourseInstructor">Giảng viên *</label>
+            <input id="adminCourseInstructor" type="text" class="form-control" placeholder="VD: ThS. Hoàng Minh" required>
+          </div>
+          <div class="form-group mb-2">
+            <label class="form-label" for="adminCourseDesc">Mô tả khóa học</label>
+            <textarea id="adminCourseDesc" rows="2" class="form-control" placeholder="Tóm tắt nội dung & đầu ra khóa học..."></textarea>
+          </div>
+          <div class="form-group mb-2">
+            <label class="form-label" for="adminCourseLessons">Danh sách bài học (mỗi dòng 1 bài theo mẫu: Tên bài | Thời lượng)</label>
+            <textarea id="adminCourseLessons" rows="4" class="form-control" placeholder="Bài 1: Chiến lược phân tích đề | 20:00&#10;Bài 2: Thực hành giải đề nâng cao | 25:30"></textarea>
+          </div>
+          <div class="flex-between mt-2">
+            <button type="button" class="btn btn-outline" data-close-modal="adminCourseModal">Hủy</button>
+            <button type="submit" class="btn btn-orange">Lưu khóa học</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>EduPrep VN</strong> — Nền tảng TMĐT Khóa học trực tuyến &amp; Tài liệu luyện thi theo gói thành viên.
+      </div>
+      <div class="footer-links">
+        <a href="/">Trang chủ</a>
+        <a href="/mock-exam.html">Đề thi thử SEO</a>
+        <a href="/affiliate.html">Cộng tác viên Affiliate</a>
+        <a href="/verify.html">Tra cứu Chứng chỉ QR</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
