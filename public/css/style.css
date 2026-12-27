@@ -477,7 +477,7 @@ code, .mono {
   color: var(--muted);
 }
 
-/* ==================== CARDS & TECH PEACH BOX (PHONG CÁCH IELTSPEED) ==================== */
+/* ==================== CARDS & TECH PEACH BOX (EDUPREP VN) ==================== */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -498,7 +498,7 @@ code, .mono {
   border-color: var(--orange-border);
 }
 
-/* Nhãn cam góc trên thẻ giống "Học với giáo viên" trên IELTSPEED */
+/* Nhãn cam góc trên thẻ nổi bật */
 .ribbon-tag {
   display: inline-flex;
   align-items: center;
@@ -518,7 +518,7 @@ code, .mono {
   box-shadow: 0 3px 8px rgba(14, 165, 233, 0.22);
 }
 
-/* Khung viền cam kem vát góc công nghệ giống khối bài học / tài liệu trên IELTSPEED */
+/* Khung viền cam kem vát góc cho khối bài học và tài liệu */
 .peach-tech-box {
   background: #ffffff;
   border: 1.5px solid var(--orange-border);
@@ -735,7 +735,7 @@ code, .mono {
   width: 100%;
 }
 
-/* Nút Cam CTA giống nút "Vào lớp" trên IELTSPEED */
+/* Nút Cam CTA nổi bật */
 .btn-orange,
 .btn-cta {
   background: linear-gradient(135deg, #ff6a00 0%, #fb923c 100%);
