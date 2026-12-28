@@ -241,8 +241,8 @@
         </div>
       </div>
 
-      <div class="hero-glass-card">
-        <div class="hero-glass-title">Bảo vệ phiên học thời gian thực</div>
+      <div id="adminHeroSecurityCard" class="hero-glass-card" style="display: none;">
+        <div class="hero-glass-title">Giám sát phiên học (Admin)</div>
         <div>Device ID: <code id="deviceIdText">...</code></div>
         <div>Trạng thái: <span id="lockStatusBadge" class="badge badge-blue">Chưa phát</span></div>
         <div>Heartbeat: <span id="heartbeatTimeText">Chưa chạy</span></div>
@@ -259,46 +259,26 @@
       <div>
         <div class="section-heading">
           <span>Phòng học trực tuyến</span>
-          <span class="section-subtitle">
+          <span id="adminTtlWrap" class="section-subtitle" style="display: none;">
             Signed URL TTL: <span id="ttlCountdown" class="badge badge-orange">--s</span>
           </span>
         </div>
 
         <div class="card">
-          <span class="ribbon-tag">Video bảo vệ Signed URL &amp; Khóa 1 thiết bị</span>
-
           <div id="videoStage" class="video-stage">
             <p style="font-size: 1.06rem; margin-bottom: 8px;">
-              Chọn một bài học trong <strong>Khung chương trình</strong> bên dưới để xin <strong>Signed URL</strong> và bắt đầu học
+              Chọn một bài học trong <strong>Khung chương trình</strong> bên dưới để bắt đầu học.
             </p>
             <span style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.72);">
-              Mở thêm 1 tab cùng tài khoản để kiểm thử cơ chế chống chia sẻ nhiều thiết bị đồng thời (HTTP 409).
+              Tiến độ học tập được lưu tự động vào tài khoản của bạn.
             </span>
           </div>
 
           <div class="inner-tabs mt-2">
-            <button type="button" class="inner-tab active" data-tab="tabSecurity">Bảo mật Signed URL &amp; Thiết bị</button>
-            <button type="button" class="inner-tab" data-tab="tabMaterials">Tài liệu ôn tập bài học</button>
+            <button type="button" class="inner-tab active" data-tab="tabMaterials">Tài liệu ôn tập bài học</button>
           </div>
 
-          <div id="tabSecurity" class="tab-pane active">
-            <div class="peach-tech-box">
-              <div class="peach-banner">
-                <span>Đường dẫn phát video ký bằng <code>HMAC-SHA256</code> (tự hết hạn sau 60 giây)</span>
-                <span class="badge badge-orange">JWT Protected</span>
-              </div>
-              <div id="signedUrlBox" class="code-box">Chưa cấp Signed URL</div>
-
-              <div class="action-bar">
-                <button id="btnTestTamper" class="btn btn-peach btn-sm" disabled>Test sửa chữ ký (403)</button>
-                <button id="btnTestExpired" class="btn btn-outline btn-sm" disabled>Test hết hạn (403)</button>
-                <button id="btnTakeover" class="btn btn-orange btn-sm" style="display: none;">Chiếm quyền trên thiết bị này</button>
-                <button id="btnStopVideo" class="btn btn-danger btn-sm" disabled>Dừng phát &amp; Giải phóng phiên</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="tabMaterials" class="tab-pane">
+          <div id="tabMaterials" class="tab-pane active">
             <div class="peach-tech-box">
               <div class="action-tile-grid">
                 <a href="#slide" class="action-tile" onclick="return false;">
@@ -316,6 +296,27 @@
               </div>
             </div>
           </div>
+
+          <!-- NGĂN THU GỌN KIỂM TRA BẢO MẬT: CHỈ HIỂN THỊ CHO TÀI KHOẢN ADMIN -->
+          <details id="adminSecurityDetails" class="mt-2" style="display: none; border: 1px dashed var(--orange-border); border-radius: 12px; padding: 12px 14px; background: #fffaf5;">
+            <summary style="cursor: pointer; font-weight: 700; color: var(--orange-dark); font-size: 0.9rem;">
+              Kiểm tra Bảo mật Signed URL &amp; Thiết bị (Chỉ Admin)
+            </summary>
+            <div class="peach-tech-box mt-1" style="margin-bottom: 0;">
+              <div class="peach-banner">
+                <span>Đường dẫn phát video ký bằng <code>HMAC-SHA256</code> (tự hết hạn sau 60 giây)</span>
+                <span class="badge badge-orange">JWT Protected</span>
+              </div>
+              <div id="signedUrlBox" class="code-box">Chưa cấp Signed URL</div>
+
+              <div class="action-bar">
+                <button id="btnTestTamper" class="btn btn-peach btn-sm" disabled>Test sửa chữ ký (403)</button>
+                <button id="btnTestExpired" class="btn btn-outline btn-sm" disabled>Test hết hạn (403)</button>
+                <button id="btnTakeover" class="btn btn-orange btn-sm" style="display: none;">Chiếm quyền trên thiết bị này</button>
+                <button id="btnStopVideo" class="btn btn-danger btn-sm" disabled>Dừng phát &amp; Giải phóng phiên</button>
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- KHUNG CHƯƠNG TRÌNH HỌC -->

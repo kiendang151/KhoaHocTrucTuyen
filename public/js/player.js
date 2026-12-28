@@ -162,8 +162,113 @@
               ? `Mua lẻ (${currentUser.purchasedCourses.length} khóa)`
               : 'Chưa mua';
 
-    userStatusBadge.textContent = `${currentUser.name} (${planShort}) • JWT`;
+    userStatusBadge.textContent = `${currentUser.name} (${planShort})`;
     statPlan.textContent = planShort;
+
+    // Ẩn toàn bộ phần kỹ thuật & nút test 403 khỏi học viên; chỉ hiện cho Admin
+    const isAdmin = currentUser.role === 'admin';
+    const adminHeroCard = document.getElementById('adminHeroSecurityCard');
+    const adminTtlWrap = document.getElementById('adminTtlWrap');
+    const adminSecDetails = document.getElementById('adminSecurityDetails');
+    if (adminHeroCard) adminHeroCard.style.display = isAdmin ? 'block' : 'none';
+    if (adminTtlWrap) adminTtlWrap.style.display = isAdmin ? 'inline-flex' : 'none';
+    if (adminSecDetails) adminSecDetails.style.display = isAdmin ? 'block' : 'none';
+  }
+
+  function updateAddressBarWithSignedUrl({ courseId, lessonId, userId, devId, expires, sig }) {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('courseId', courseId);
+    if (lessonId) nextUrl.searchParams.set('lessonId', lessonId);
+    if (userId) nextUrl.searchParams.set('userId', userId);
+    if (devId) nextUrl.searchParams.set('deviceId', devId);
+    if (expires) nextUrl.searchParams.set('expires', String(expires));
+    if (sig) nextUrl.searchParams.set('sig', sig);
+    window.history.replaceState({}, '', nextUrl.toString());
+  }
+
+  function resetAddressBarToCourse(courseId) {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.search = courseId ? `?courseId=${encodeURIComponent(courseId)}` : '';
+    window.history.replaceState({}, '', nextUrl.toString());
+  }
+
+  function renderStreamContent(streamRes, signedUrl) {
+    const contentType = streamRes.headers.get('content-type') || '';
+    if (contentType.includes('video/mp4')) {
+      videoStage.innerHTML = `
+        <video controls autoplay style="width:100%; max-height:320px; border-radius:8px;" src="${signedUrl}"></video>
+        <div class="watermark">${currentUser.name} • ${deviceId}</div>
+      `;
+      return Promise.resolve();
+    }
+    return streamRes.json().then(streamInfo => {
+      videoStage.innerHTML = `
+        <span class="badge badge-green" style="margin-bottom:12px;">ĐANG PHÁT BÀI GIẢNG</span>
+        <h3 style="font-size:1.22rem; margin-bottom:8px;">${streamInfo.lessonTitle}</h3>
+        <p style="color:#cbd5e1; font-size:0.9rem;">Khóa học: ${streamInfo.courseTitle} • Thời lượng: ${streamInfo.duration}</p>
+        <p style="color:#38bdf8; font-size:0.85rem; margin-top:14px;">
+          ▶ Bản quyền video được bảo vệ riêng cho tài khoản của bạn
+        </p>
+        <div class="watermark">${streamInfo.watermarkedUser}</div>
+      `;
+    });
+  }
+
+  function showSignedUrlWarning(status, errData, lesson) {
+    isPlaying = false;
+    stopTimers();
+    const errorCode = (errData && errData.error) || `HTTP_${status}`;
+    const message = (errData && errData.message) || 'Liên kết bài học không hợp lệ hoặc đã hết hạn.';
+
+    const titleMap = {
+      URL_EXPIRED: 'Liên kết bài học đã hết hạn (HTTP 403)',
+      INVALID_SIGNATURE: 'Chữ ký liên kết không hợp lệ (HTTP 403)',
+      ACCESS_DENIED: 'Bạn không có quyền truy cập bài học này (HTTP 403)'
+    };
+    const heading = titleMap[errorCode] || `Truy cập bị từ chối (HTTP ${status})`;
+
+    lockStatusBadge.className = 'badge badge-red';
+    lockStatusBadge.textContent = `Cảnh báo ${status}`;
+    statSession.textContent = `Lỗi ${status}`;
+
+    videoStage.innerHTML = `
+      <div style="max-width:520px; padding:6px 12px;">
+        <p style="color:#f87171; font-weight:800; font-size:1.05rem; margin-bottom:8px;">⚠️ ${heading}</p>
+        <p style="color:#e2e8f0; font-size:0.9rem; margin-bottom:14px;">${message}</p>
+        ${
+          lesson && errorCode !== 'ACCESS_DENIED'
+            ? `<button type="button" id="btnReloadFreshLesson" class="btn btn-orange btn-sm">Cấp lại link &amp; Học tiếp bài này →</button>`
+            : ''
+        }
+      </div>
+    `;
+    const btnReload = document.getElementById('btnReloadFreshLesson');
+    if (btnReload && lesson) {
+      btnReload.addEventListener('click', () => playLesson(lesson, false));
+    }
+
+    showAlert(`HTTP ${status} (${errorCode}): ${message}`, 'danger');
+  }
+
+  function showConflictWarning(message, lesson) {
+    isPlaying = false;
+    stopTimers();
+    lockStatusBadge.className = 'badge badge-red';
+    lockStatusBadge.textContent = 'Xung đột thiết bị (409)';
+    statSession.textContent = 'Xung đột 409';
+    videoStage.innerHTML = `
+      <p style="color:#fbbf24; font-weight:700; margin-bottom:8px;">⚠️ ${message}</p>
+      <p style="font-size:0.86rem; color:#cbd5e1; margin-bottom:14px;">
+        Mỗi tài khoản chỉ được xem trên 1 thiết bị tại một thời điểm.
+      </p>
+      <button type="button" id="btnInlineTakeover" class="btn btn-orange btn-sm">Chuyển sang xem trên thiết bị này</button>
+    `;
+    const inlineBtn = document.getElementById('btnInlineTakeover');
+    if (inlineBtn && lesson) {
+      inlineBtn.addEventListener('click', () => playLesson(lesson, true));
+    }
+    btnTakeover.style.display = 'inline-flex';
+    showAlert(`HTTP 409: ${message}`, 'danger');
   }
 
   function showLockedCourseStage() {
@@ -306,7 +411,7 @@
               <div class="lesson-num">${!unlocked ? '🔒' : isDone ? '✓' : idx + 1}</div>
               <div>
                 <div class="lesson-title">${lesson.title}</div>
-                <div class="lesson-sub">Thời lượng: ${lesson.duration} • ${unlocked ? 'Bảo vệ Signed URL' : 'Cần đăng ký khóa học để mở khóa'}</div>
+                <div class="lesson-sub">Thời lượng: ${lesson.duration} • ${unlocked ? 'Bài giảng video' : 'Cần đăng ký khóa học để mở khóa'}</div>
               </div>
             </div>
             <span class="badge ${!unlocked ? 'badge-red' : isActive ? 'badge-amber' : isDone ? 'badge-green' : 'badge-blue'}">
@@ -369,18 +474,7 @@
     }
 
     if (signRes.status === 409) {
-      isPlaying = false;
-      lockStatusBadge.className = 'badge badge-red';
-      lockStatusBadge.textContent = 'Xung đột thiết bị (409)';
-      statSession.textContent = 'Xung đột 409';
-      videoStage.innerHTML = `
-        <p style="color:#fbbf24; font-weight:600; margin-bottom:8px;">⚠️ ${signData.message}</p>
-        <span style="font-size:0.86rem; color:#cbd5e1;">
-          Nhấn "Chiếm quyền trên thiết bị này" để ngắt phiên đang phát ở thiết bị kia.
-        </span>
-      `;
-      btnTakeover.style.display = 'inline-flex';
-      return showAlert(`HTTP 409: ${signData.message}`, 'danger');
+      return showConflictWarning(signData.message, lesson);
     }
 
     if (!signRes.ok) {
@@ -395,33 +489,23 @@
     btnStopVideo.disabled = false;
     btnMarkComplete.disabled = false;
 
+    // Đồng bộ Signed URL lên thanh địa chỉ để F5 giữ nguyên bài học / dán lại khi hết hạn hiện cảnh báo 403
+    updateAddressBarWithSignedUrl({
+      courseId: currentCourse.id,
+      lessonId: lesson.id,
+      userId: currentUser.id,
+      devId: signData.deviceId || deviceId,
+      expires: signData.expires,
+      sig: signData.sig
+    });
+
     const streamRes = await fetch(currentSignedUrl);
     if (!streamRes.ok) {
-      const err = await streamRes.json();
-      isPlaying = false;
-      lockStatusBadge.className = 'badge badge-red';
-      lockStatusBadge.textContent = `Lỗi ${streamRes.status}`;
-      return showAlert(`HTTP ${streamRes.status}: ${err.message}`, 'danger');
+      const err = await streamRes.json().catch(() => ({}));
+      return showSignedUrlWarning(streamRes.status, err, lesson);
     }
 
-    const contentType = streamRes.headers.get('content-type') || '';
-    if (contentType.includes('video/mp4')) {
-      videoStage.innerHTML = `
-        <video controls autoplay style="width:100%; max-height:320px; border-radius:8px;" src="${currentSignedUrl}"></video>
-        <div class="watermark">${currentUser.name} • ${deviceId}</div>
-      `;
-    } else {
-      const streamInfo = await streamRes.json();
-      videoStage.innerHTML = `
-        <span class="badge badge-green" style="margin-bottom:12px;">STREAM_AUTHORIZED • SIGNED URL + JWT HỢP LỆ</span>
-        <h3 style="font-size:1.22rem; margin-bottom:8px;">${streamInfo.lessonTitle}</h3>
-        <p style="color:#cbd5e1; font-size:0.9rem;">Khóa học: ${streamInfo.courseTitle} • Thời lượng: ${streamInfo.duration}</p>
-        <p style="color:#38bdf8; font-size:0.85rem; margin-top:14px;">
-          ▶ Luồng video được bảo vệ bởi JWT, HMAC-SHA256 &amp; Khóa 1 thiết bị đồng thời
-        </p>
-        <div class="watermark">${streamInfo.watermarkedUser}</div>
-      `;
-    }
+    await renderStreamContent(streamRes, currentSignedUrl);
 
     isPlaying = true;
     lockStatusBadge.className = 'badge badge-green';
@@ -430,6 +514,74 @@
     heartbeatTimeText.textContent = new Date().toLocaleTimeString('vi-VN');
     hideAlert();
     startTimers();
+  }
+
+  async function verifySignedUrlFromAddressBar() {
+    const params = new URLSearchParams(window.location.search);
+    const hasSignedParams = params.has('expires') || params.has('sig');
+    if (!hasSignedParams || !currentCourse || !currentUser) return false;
+
+    const lessonId = params.get('lessonId') || (currentCourse.lessons[0] && currentCourse.lessons[0].id);
+    const userId = params.get('userId') || currentUser.id;
+    const urlDeviceId = params.get('deviceId') || deviceId;
+    const expires = params.get('expires') || '';
+    const sig = params.get('sig') || '';
+    const lesson = (currentCourse.lessons || []).find(l => l.id === lessonId) || currentCourse.lessons[0] || null;
+
+    if (!lesson) return false;
+    currentLesson = lesson;
+    renderLessons();
+
+    const streamUrl =
+      `/api/video/stream?userId=${encodeURIComponent(userId)}` +
+      `&courseId=${encodeURIComponent(currentCourse.id)}` +
+      `&lessonId=${encodeURIComponent(lesson.id)}` +
+      `&deviceId=${encodeURIComponent(urlDeviceId)}` +
+      `&expires=${encodeURIComponent(expires)}` +
+      `&sig=${encodeURIComponent(sig)}`;
+
+    currentSignedUrl = streamUrl;
+    expiresAt = Number(expires) || 0;
+    signedUrlBox.textContent = streamUrl;
+
+    const streamRes = await fetch(streamUrl);
+    if (streamRes.status === 403) {
+      const err = await streamRes.json().catch(() => ({}));
+      showSignedUrlWarning(403, err, lesson);
+      return true;
+    }
+
+    if (streamRes.status === 409) {
+      // Nếu là cùng 1 tab bấm F5 (beforeunload vừa giải phóng phiên) và link vẫn còn hạn -> cấp lại phiên mượt mà
+      if (urlDeviceId === deviceId && Date.now() <= Number(expires)) {
+        await playLesson(lesson, true);
+        return true;
+      }
+      const err = await streamRes.json().catch(() => ({}));
+      showConflictWarning(err.message || 'Tài khoản đang phát video trên thiết bị khác.', lesson);
+      return true;
+    }
+
+    if (!streamRes.ok) {
+      const err = await streamRes.json().catch(() => ({}));
+      showSignedUrlWarning(streamRes.status, err, lesson);
+      return true;
+    }
+
+    // Signed URL trên thanh địa chỉ vẫn còn hạn & hợp lệ -> tải lại bài học đó ngay
+    btnTestTamper.disabled = false;
+    btnTestExpired.disabled = false;
+    btnStopVideo.disabled = false;
+    btnMarkComplete.disabled = false;
+    await renderStreamContent(streamRes, streamUrl);
+    isPlaying = true;
+    lockStatusBadge.className = 'badge badge-green';
+    lockStatusBadge.textContent = 'Đang phát (1 thiết bị)';
+    statSession.textContent = 'Hợp lệ (1/1)';
+    heartbeatTimeText.textContent = new Date().toLocaleTimeString('vi-VN');
+    hideAlert();
+    startTimers();
+    return true;
   }
 
   function startTimers() {
@@ -498,6 +650,7 @@
     await releaseCurrentDeviceSession();
     currentCourse = courses.find(c => c.id === e.target.value) || null;
     currentLesson = null;
+    if (currentCourse) resetAddressBarToCourse(currentCourse.id);
     updateCourseHeader();
     resetPlayerUI('Đã chuyển khóa học. Chọn một bài học trong Khung chương trình bên dưới để phát.');
     await loadUserProgress();
@@ -581,6 +734,9 @@
   (async function init() {
     await loadCourses();
     await restoreSessionFromStorage();
-    if (currentCourse) trackPageView(currentCourse.id);
+    const handledFromUrl = await verifySignedUrlFromAddressBar();
+    if (!handledFromUrl && currentCourse) {
+      trackPageView(currentCourse.id);
+    }
   })();
 })();
