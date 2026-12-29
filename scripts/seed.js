@@ -79,10 +79,10 @@ function buildMemberships() {
     {
       id: 'monthly',
       name: 'Gói Thành Viên Pro (Tháng)',
-      price: 299000,
+      price: 790000,
       durationDays: 30,
       features: [
-        'Mở khóa toàn bộ khóa học trực tuyến',
+        'Mở khóa toàn bộ 5 khóa học IELTS trực tuyến',
         'Tải tài liệu luyện thi PDF không giới hạn',
         'Cấp chứng chỉ điện tử có mã QR xác thực'
       ]
@@ -90,11 +90,11 @@ function buildMemberships() {
     {
       id: 'yearly',
       name: 'Gói Thành Viên Pro (Năm)',
-      price: 1990000,
+      price: 5990000,
       durationDays: 365,
       features: [
-        'Tiết kiệm 45% so với gói tháng',
-        'Mở khóa toàn bộ khóa học & kho đề thi VIP',
+        'Tiết kiệm 37% so với gói tháng & >60% so với mua lẻ 5 khóa',
+        'Mở khóa toàn bộ khóa học & kho đề thi VIP trọn 12 tháng',
         'Ưu tiên chấm chữa bài thi thử & hỗ trợ 1-1'
       ]
     }

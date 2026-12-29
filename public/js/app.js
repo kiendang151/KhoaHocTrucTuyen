@@ -309,11 +309,11 @@
     state.courses = Array.isArray(data.courses) ? data.courses : [];
     state.memberships = Array.isArray(data.memberships) ? data.memberships : [];
 
-    // Đồng bộ lại giỏ hàng cũ theo đúng đơn giá trọn khóa mới nhất
+    // Đồng bộ lại giỏ hàng theo đúng đơn giá mới nhất (Gói Pro Tháng/Năm & Mua lẻ khóa học)
     if (Array.isArray(state.cart) && state.cart.length > 0) {
       state.cart = state.cart
-        .filter(item => item && item.type === 'course')
-        .map(item => resolveCartItem('course', item.itemId))
+        .filter(item => item && ['course', 'monthly', 'yearly'].includes(item.type))
+        .map(item => resolveCartItem(item.type, item.itemId))
         .filter(Boolean);
       saveCart();
     }
@@ -403,16 +403,16 @@
     const planMap = {
       yearly: 'Pro Năm',
       monthly: 'Pro Tháng',
-      none: 'Tài khoản Thường'
+      none: 'Gói Mua lẻ'
     };
-    const planLabel = planMap[state.user.membership] || 'Tài khoản Thường';
+    const planLabel = planMap[state.user.membership] || 'Gói Mua lẻ';
     heroRolePill.textContent = state.user.role === 'admin' ? 'Quản trị viên (Admin)' : planLabel;
     sidebarPlanBadge.textContent = state.user.role === 'admin' ? 'Admin' : planLabel;
     sideStatPlan.textContent = state.user.membership === 'yearly'
       ? 'Pro Năm'
       : state.user.membership === 'monthly'
         ? 'Pro Tháng'
-        : 'Mua lẻ';
+        : 'Gói Mua lẻ';
 
     const unlockedCount =
       state.user.membership === 'yearly' || state.user.membership === 'monthly' || state.user.role === 'admin'
@@ -490,7 +490,7 @@
           <article class="plan-card card-hover ${isYearly ? 'plan-featured' : ''}">
             <div>
               <span class="ribbon-tag ${isYearly ? '' : 'ribbon-blue'}">
-                ${isYearly ? '★ Tiết kiệm 45% • Đề xuất nhiều nhất' : 'Linh hoạt 30 ngày'}
+                ${isYearly ? '★ Tiết kiệm >60% so với mua lẻ • Đề xuất nhất' : 'Linh hoạt 30 ngày'}
               </span>
               <h3 style="font-size: 1.2rem; color: var(--primary-dark); font-weight: 800;">
                 ${escapeHtml(plan.name)}
@@ -758,6 +758,20 @@
   }
 
   function resolveCartItem(type, itemId) {
+    if (type === 'monthly' || type === 'yearly') {
+      const plan = state.memberships.find(m => m.id === type);
+      if (!plan) return null;
+      return {
+        key: `plan:${plan.id}`,
+        type: plan.id,
+        billingCycle: plan.id,
+        itemId: plan.id,
+        title: plan.name,
+        subtitle: `Gói Thành Viên Pro ${plan.durationDays} ngày • Mở toàn bộ khóa học`,
+        price: Number(plan.price) || 0
+      };
+    }
+
     if (type !== 'course') return null;
     const course = state.courses.find(c => c.id === itemId);
     if (!course) return null;
@@ -767,7 +781,7 @@
       billingCycle: 'one_time',
       itemId: course.id,
       title: course.title,
-      subtitle: `Thanh toán trọn khóa • GV: ${course.instructor}`,
+      subtitle: `Gói Mua lẻ trọn khóa • GV: ${course.instructor}`,
       price: Number(course.price) || 0
     };
   }
@@ -776,12 +790,17 @@
     const resolved = resolveCartItem(type, itemId);
     if (!resolved) return;
 
-    state.cart = state.cart.filter(i => !(i.type === 'course' && i.itemId === itemId));
+    if (type === 'monthly' || type === 'yearly') {
+      // Nếu chọn gói Pro mới, thay thế gói Pro cũ trong giỏ
+      state.cart = state.cart.filter(i => i.type === 'course');
+    } else {
+      state.cart = state.cart.filter(i => !(i.type === 'course' && i.itemId === itemId));
+    }
     state.cart.push(resolved);
     saveCart();
 
     trackEvent('add_to_cart', {
-      courseId: itemId,
+      courseId: type === 'course' ? itemId : null,
       amount: resolved.price
     });
 
@@ -817,7 +836,7 @@
     if (state.cart.length === 0) {
       listEl.innerHTML = `
         <div class="peach-tech-box" style="text-align: center; padding: 26px;">
-          <p class="text-muted">Giỏ hàng của bạn đang trống. Hãy chọn một Khóa học IELTS để đăng ký!</p>
+          <p class="text-muted">Giỏ hàng của bạn đang trống. Hãy chọn Gói Thành Viên Pro hoặc Khóa học mua lẻ để đăng ký!</p>
         </div>
       `;
       totalEl.textContent = '0đ';
@@ -897,7 +916,7 @@
             method: 'POST',
             body: JSON.stringify({
               userId: state.user.id,
-              type: 'course',
+              type: item.type,
               itemId: item.itemId,
               clientAmount: item.price,
               refCode: cleanRef || null,
@@ -1436,7 +1455,13 @@
       document.getElementById('profileBoxName').textContent = state.user.name;
       document.getElementById('profileBoxEmail').textContent = state.user.email;
       document.getElementById('profileBoxRole').textContent = state.user.role;
-      document.getElementById('profileBoxPlan').textContent = state.user.membership || 'none';
+      const profilePlanMap = {
+        yearly: 'Pro Năm',
+        monthly: 'Pro Tháng',
+        none: 'Gói Mua lẻ'
+      };
+      document.getElementById('profileBoxPlan').textContent =
+        profilePlanMap[state.user.membership] || 'Gói Mua lẻ';
     } else {
       profileBox.classList.add('hidden');
       formsBox.classList.remove('hidden');

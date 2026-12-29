@@ -160,7 +160,7 @@
             ? 'Pro Tháng'
             : (currentUser.purchasedCourses || []).length > 0
               ? `Mua lẻ (${currentUser.purchasedCourses.length} khóa)`
-              : 'Chưa mua';
+              : 'Gói Mua lẻ';
 
     userStatusBadge.textContent = `${currentUser.name} (${planShort})`;
     statPlan.textContent = planShort;

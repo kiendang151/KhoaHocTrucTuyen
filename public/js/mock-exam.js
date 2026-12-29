@@ -408,9 +408,29 @@
     document.getElementById('assessmentSummaryText').textContent = rec.assessmentSummary || '';
     document.getElementById('studyStrategyText').textContent = rec.studyStrategy || '';
 
-    // Ẩn khung gói tháng/năm — hệ thống thanh toán trọn gói theo từng khóa học
+    // Gói Thành viên Pro đề xuất
     const planBox = document.getElementById('recommendedPlanBox');
-    if (planBox) planBox.innerHTML = '';
+    if (planBox) {
+      if (rec.recommendedPlan) {
+        const p = rec.recommendedPlan;
+        planBox.innerHTML = `
+          <div class="peach-banner">
+            <div>
+              <span class="badge badge-orange mb-1">Gói Thành Viên Pro Tối Ưu Chi Phí</span>
+              <div style="font-size: 1.08rem; font-weight: 800; color: var(--primary-dark);">
+                ${escapeHtml(p.name)} — <span class="text-orange">${formatVND(p.price)}</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.86rem;">${escapeHtml(p.recommendReason || '')}</div>
+            </div>
+            <a href="/index.html?buyPlan=${encodeURIComponent(p.id)}" class="btn btn-orange">
+              Đăng ký Gói Pro bằng VietQR →
+            </a>
+          </div>
+        `;
+      } else {
+        planBox.innerHTML = '';
+      }
+    }
 
     // Các khóa học gợi ý theo điểm thi
     const coursesGrid = document.getElementById('recommendedCoursesGrid');

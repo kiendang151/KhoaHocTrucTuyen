@@ -109,11 +109,11 @@
     <div class="hero-inner">
       <div class="hero-main">
         <div class="hero-title-row">
-          <h1>KHÓA HỌC IELTS TRỰC TUYẾN CHUẨN LỘ TRÌNH</h1>
+          <h1>KHÓA HỌC IELTS TRỰC TUYẾN &amp; GÓI THÀNH VIÊN PRO</h1>
           <span id="heroRolePill" class="hero-pill">Tuyển sinh 2026</span>
         </div>
         <p class="hero-subtitle">
-          Đăng ký trọn gói từng khóa học IELTS từ Mất gốc đến 7.5+ cùng kho tài liệu luyện thi chuẩn cấu trúc. Thanh toán <strong>VietQR động</strong> tức thì, bảo vệ bản quyền video và cấp <strong>Chứng chỉ điện tử QR</strong>.
+          Chọn đăng ký <strong>Gói Thành Viên Pro (Tháng / Năm)</strong> mở khóa toàn bộ lộ trình IELTS hoặc <strong>mua lẻ trọn gói từng khóa học</strong>. Thanh toán <strong>VietQR động</strong> tức thì, bảo vệ bản quyền video và cấp <strong>Chứng chỉ điện tử QR</strong>.
         </p>
 
         <div class="hero-progress-wrap">
@@ -154,7 +154,7 @@
     <!-- THANH CHUYỂN TAB NGHIỆP VỤ (GẠCH CHÂN CAM CHUẨN MẪU) -->
     <div class="view-tabs" role="tablist" aria-label="Chế độ xem trang chủ">
       <button type="button" class="tab-btn active" data-view="viewCatalog" role="tab" aria-selected="true">
-        Danh sách Khóa học IELTS
+        Khóa học &amp; Gói Thành Viên
       </button>
       <button type="button" class="tab-btn" data-view="viewOrders" role="tab" aria-selected="false">
         Theo dõi Đơn hàng <span id="ordersTabCount" class="badge badge-blue">0</span>
@@ -167,11 +167,22 @@
     <div class="workspace-grid">
       <!-- CỘT CHÍNH BÊN TRÁI -->
       <div>
-        <!-- ==================== VIEW 1: DANH MỤC KHÓA HỌC ==================== -->
-        <section id="viewCatalog" aria-label="Danh mục khóa học IELTS">
+        <!-- ==================== VIEW 1: GÓI PRO & DANH MỤC KHÓA HỌC ==================== -->
+        <section id="viewCatalog" aria-label="Gói thành viên Pro và danh mục khóa học IELTS">
           <div class="section-heading">
             <div>
-              <h2>Danh sách Khóa học IELTS Trực tuyến (Thanh toán theo khóa)</h2>
+              <h2>Gói Thành Viên Pro (Tháng / Năm)</h2>
+              <div class="section-subtitle">Đăng ký 1 lần — Mở khóa toàn bộ 5 khóa học IELTS &amp; tài liệu luyện thi (không mua gói Pro mặc định là Gói Mua lẻ)</div>
+            </div>
+          </div>
+
+          <div id="membershipGrid" class="pricing-grid">
+            <!-- Render bởi app.js -->
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <h2>Danh sách Khóa học IELTS Trực tuyến (Gói Mua lẻ từng khóa)</h2>
               <div id="courseCountText" class="section-subtitle">Đang tải danh sách khóa học...</div>
             </div>
             <button type="button" id="btnResetFilters" class="btn btn-peach btn-sm">Đặt lại bộ lọc</button>

@@ -46,7 +46,7 @@ function buildVietQR({ orderId, amount }) {
 
 function createOrder({ type, itemId, refCode, clientAmount, utmSource }, authPayload, context = {}) {
   if (!type) {
-    throw new AppError(400, 'Thiếu loại đơn hàng (type: course).');
+    throw new AppError(400, 'Thiếu loại đơn hàng (type: course | monthly | yearly).');
   }
 
   const userId = authPayload.sub;
@@ -58,17 +58,27 @@ function createOrder({ type, itemId, refCode, clientAmount, utmSource }, authPay
   let serverAmount = 0;
   let resolvedItemId = itemId;
   let itemName = '';
-  const resolvedCycle = 'one_time';
+  let resolvedCycle = 'one_time';
 
-  if (type === 'course') {
+  if (type === 'monthly' || type === 'yearly') {
+    const plan = courseRepo.findMembershipById(type);
+    if (!plan) {
+      throw new AppError(400, 'Gói thành viên Pro không tồn tại.');
+    }
+    serverAmount = Number(plan.price) || 0;
+    resolvedItemId = plan.id;
+    itemName = plan.name;
+    resolvedCycle = type;
+  } else if (type === 'course') {
     const course = courseRepo.findCourseById(itemId);
     if (!course) {
       throw new AppError(400, 'Khóa học không tồn tại.');
     }
     serverAmount = Number(course.price) || 0;
     itemName = course.title;
+    resolvedCycle = 'one_time';
   } else {
-    throw new AppError(400, 'Hệ thống chỉ áp dụng thanh toán trọn gói theo từng khóa học (type: course).');
+    throw new AppError(400, 'Loại đơn hàng không hợp lệ (chỉ nhận course, monthly, yearly).');
   }
 
   // Kiểm tra tính toàn vẹn dữ liệu thanh toán (chống giả mạo số tiền từ client)
