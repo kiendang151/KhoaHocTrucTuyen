@@ -26,8 +26,11 @@
   let isPlaying = false;
   let heartbeatTimer = null;
   let countdownTimer = null;
+  let activeResourceTab = 'pdf'; // 'pdf' | 'vocab' | 'practice'
+  const lessonQuizState = {};
 
   const alertBox = document.getElementById('alertBox');
+  const lessonResourcePanel = document.getElementById('lessonResourcePanel');
   const userStatusBadge = document.getElementById('userStatusBadge');
   const courseSelect = document.getElementById('courseSelect');
   const currentCourseTitle = document.getElementById('currentCourseTitle');
@@ -440,6 +443,258 @@
     statLessons.textContent = `${doneCount} / ${total}`;
     courseStatusPill.textContent = percent === 100 && total > 0 ? 'Đã hoàn thành' : 'Đang học';
     btnIssueCert.disabled = doneCount < total || total === 0;
+    renderLessonResources();
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function speakEnglishWord(word) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      showAlert('Trình duyệt hiện tại không hỗ trợ phát âm tự động.', 'info');
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(word);
+      utter.lang = 'en-US';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Bỏ qua lỗi audio nếu trình duyệt chặn autoplay
+    }
+  }
+
+  function getActiveLessonForResources() {
+    if (!currentCourse || !Array.isArray(currentCourse.lessons) || !currentCourse.lessons.length) {
+      return { lesson: null, index: 0 };
+    }
+    const target = currentLesson || currentCourse.lessons[0];
+    const index = Math.max(0, currentCourse.lessons.findIndex(l => l.id === target.id));
+    return { lesson: target, index };
+  }
+
+  function renderLessonResources() {
+    if (!lessonResourcePanel) return;
+
+    document.querySelectorAll('[data-resource-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.resourceTab === activeResourceTab);
+    });
+
+    if (!currentCourse || !currentUser) {
+      lessonResourcePanel.innerHTML = `<p class="text-muted" style="font-size:0.9rem;">Đang tải tài liệu ôn tập...</p>`;
+      return;
+    }
+
+    if (!hasAccessToCourse(currentCourse.id)) {
+      lessonResourcePanel.innerHTML = `
+        <div style="text-align:center; padding: 14px 8px;">
+          <p style="font-weight:700; color: var(--danger); margin-bottom:6px;">
+            🔒 Tài liệu PDF, Bộ từ vựng &amp; Bài tập luyện thêm đang bị khóa
+          </p>
+          <p class="text-muted" style="font-size:0.86rem; margin-bottom:12px;">
+            Vui lòng đăng ký khóa <strong>${escapeHtml(currentCourse.title)}</strong> hoặc nâng cấp <strong>Gói Pro</strong> để mở khóa toàn bộ học liệu.
+          </p>
+          <a href="/index.html?buyCourse=${encodeURIComponent(currentCourse.id)}" class="btn btn-orange btn-sm">
+            Đăng ký mở khóa ngay →
+          </a>
+        </div>
+      `;
+      return;
+    }
+
+    const { lesson, index } = getActiveLessonForResources();
+    if (!lesson) {
+      lessonResourcePanel.innerHTML = `<p class="text-muted">Khóa học này chưa có bài giảng.</p>`;
+      return;
+    }
+
+    const contentApi = window.EDUPREP_CONTENT;
+    const content = contentApi
+      ? contentApi.getLessonContent(currentCourse, lesson, index)
+      : { summary: '', chapters: [], vocabulary: [], quiz: [] };
+
+    if (activeResourceTab === 'pdf') {
+      const pdfViewUrl = `/api/courses/${encodeURIComponent(currentCourse.id)}/lessons/${encodeURIComponent(lesson.id)}/pdf?token=${encodeURIComponent(authToken)}`;
+      const pdfDownloadUrl = `${pdfViewUrl}&download=1`;
+
+      lessonResourcePanel.innerHTML = `
+        <div class="resource-head">
+          <div>
+            <span class="badge badge-orange">Slide tóm tắt PDF • ${escapeHtml(lesson.id.toUpperCase())}</span>
+            <h4 style="margin-top:6px; color: var(--primary-dark);">${escapeHtml(lesson.title)}</h4>
+          </div>
+          <div class="flex-row">
+            <a href="${pdfViewUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+              👁️ Mở xem PDF ↗
+            </a>
+            <a href="${pdfDownloadUrl}" class="btn btn-orange btn-sm">
+              ⬇️ Tải file PDF
+            </a>
+          </div>
+        </div>
+        <p style="font-size:0.9rem; color: var(--text-secondary);">${escapeHtml(content.summary)}</p>
+        <div class="pdf-chapter-list">
+          ${(content.chapters || [])
+            .map(
+              ch => `
+            <div class="pdf-chapter-item">
+              <strong style="color: var(--primary);">${escapeHtml(ch.title)}</strong>
+              <div style="margin-top:4px; color: var(--text-secondary);">• ${(ch.bullets || []).map(escapeHtml).join('<br>• ')}</div>
+              <div style="margin-top:5px; font-size:0.83rem; color: var(--orange-dark);">💡 ${escapeHtml(ch.tip)}</div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+      return;
+    }
+
+    if (activeResourceTab === 'vocab') {
+      const vocab = content.vocabulary || [];
+      lessonResourcePanel.innerHTML = `
+        <div class="resource-head">
+          <div>
+            <span class="badge badge-blue">Bộ từ vựng trọng tâm • ${vocab.length} từ học thuật</span>
+            <h4 style="margin-top:6px; color: var(--primary-dark);">${escapeHtml(lesson.title)}</h4>
+          </div>
+          <span class="text-muted" style="font-size:0.82rem;">Bấm nút 🔊 để nghe phát âm tiếng Anh chuẩn</span>
+        </div>
+        <div class="vocab-grid">
+          ${vocab
+            .map(
+              v => `
+            <div class="vocab-card">
+              <div class="vocab-word-row">
+                <div>
+                  <span class="vocab-word">${escapeHtml(v.word)}</span>
+                  <span class="text-muted" style="font-size:0.8rem;">(${escapeHtml(v.pos)})</span>
+                </div>
+                <button type="button" class="btn btn-peach btn-sm" data-speak-word="${escapeHtml(v.word)}" title="Nghe phát âm">
+                  🔊 Nghe
+                </button>
+              </div>
+              <div class="vocab-ipa">${escapeHtml(v.ipa)}</div>
+              <div class="vocab-meaning">${escapeHtml(v.meaning)}</div>
+              <div class="vocab-example">“${escapeHtml(v.example)}”</div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      lessonResourcePanel.querySelectorAll('[data-speak-word]').forEach(btn => {
+        btn.addEventListener('click', () => speakEnglishWord(btn.dataset.speakWord));
+      });
+      return;
+    }
+
+    if (activeResourceTab === 'practice') {
+      const quiz = content.quiz || [];
+      const key = `${currentCourse.id}:${lesson.id}`;
+      if (!lessonQuizState[key]) {
+        lessonQuizState[key] = { picks: {}, submitted: false };
+      }
+      const qState = lessonQuizState[key];
+      const letters = ['A', 'B', 'C', 'D'];
+      const correctCount = qState.submitted
+        ? quiz.filter((q, idx) => qState.picks[idx] === q.answer).length
+        : 0;
+
+      lessonResourcePanel.innerHTML = `
+        <div class="resource-head">
+          <div>
+            <span class="badge badge-green">Bài tập luyện thêm • ${quiz.length} câu hỏi</span>
+            <h4 style="margin-top:6px; color: var(--primary-dark);">${escapeHtml(lesson.title)}</h4>
+          </div>
+          ${
+            qState.submitted
+              ? `<span class="badge ${correctCount === quiz.length ? 'badge-green' : 'badge-orange'}">Kết quả: ${correctCount} / ${quiz.length} câu đúng</span>`
+              : `<span class="text-muted" style="font-size:0.82rem;">Chọn đáp án rồi bấm Chấm điểm</span>`
+          }
+        </div>
+        <div class="quiz-list">
+          ${quiz
+            .map((q, qIdx) => {
+              const picked = qState.picks[qIdx];
+              return `
+              <div class="quiz-card">
+                <div class="quiz-q">Câu ${qIdx + 1}: ${escapeHtml(q.q)}</div>
+                <div class="quiz-options">
+                  ${(q.options || [])
+                    .map((opt, oIdx) => {
+                      let cls = 'quiz-opt-btn';
+                      if (qState.submitted) {
+                        if (oIdx === q.answer) cls += ' correct';
+                        else if (picked === oIdx && picked !== q.answer) cls += ' wrong';
+                      } else if (picked === oIdx) {
+                        cls += ' selected';
+                      }
+                      return `
+                        <button type="button" class="${cls}" data-quiz-q="${qIdx}" data-quiz-o="${oIdx}" ${qState.submitted ? 'disabled' : ''}>
+                          <strong>${letters[oIdx]}.</strong>
+                          <span>${escapeHtml(opt)}</span>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+                ${
+                  qState.submitted
+                    ? `<div class="quiz-explain"><strong>Giải thích:</strong> ${escapeHtml(q.explain)}</div>`
+                    : ''
+                }
+              </div>
+            `;
+            })
+            .join('')}
+        </div>
+        <div class="action-bar mt-2">
+          ${
+            qState.submitted
+              ? `<button type="button" id="btnResetLessonQuiz" class="btn btn-outline btn-sm">↺ Làm lại bài tập</button>`
+              : `<button type="button" id="btnSubmitLessonQuiz" class="btn btn-orange btn-sm">✓ Nộp bài &amp; Chấm điểm</button>`
+          }
+        </div>
+      `;
+
+      lessonResourcePanel.querySelectorAll('[data-quiz-q]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.quizQ);
+          const oi = Number(btn.dataset.quizO);
+          qState.picks[qi] = oi;
+          renderLessonResources();
+        });
+      });
+
+      const submitBtn = document.getElementById('btnSubmitLessonQuiz');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+          if (Object.keys(qState.picks).length < quiz.length) {
+            return showAlert('Vui lòng chọn đủ đáp án cho tất cả câu hỏi trước khi chấm điểm.', 'info');
+          }
+          qState.submitted = true;
+          hideAlert();
+          renderLessonResources();
+        });
+      }
+
+      const resetBtn = document.getElementById('btnResetLessonQuiz');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          lessonQuizState[key] = { picks: {}, submitted: false };
+          renderLessonResources();
+        });
+      }
+    }
   }
 
   async function playLesson(lesson, forceTakeover = false) {
@@ -632,6 +887,13 @@
       tabBtn.classList.add('active');
       const target = document.getElementById(tabBtn.dataset.tab);
       if (target) target.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('[data-resource-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeResourceTab = btn.dataset.resourceTab;
+      renderLessonResources();
     });
   });
 

@@ -192,6 +192,193 @@
       font-size: 0.86rem;
       border: 1.5px solid var(--orange-border);
     }
+
+    .resource-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .resource-tile {
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      transition: all 0.16s ease;
+    }
+
+    .resource-tile:hover {
+      border-color: var(--orange);
+      background: #fff7ed;
+    }
+
+    .resource-tile.active {
+      border-color: var(--orange-dark);
+      background: #fff7ed;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.14);
+      color: var(--orange-dark);
+      font-weight: 800;
+    }
+
+    .resource-panel {
+      margin-top: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .resource-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .pdf-chapter-list {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+
+    .pdf-chapter-item {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .vocab-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #f8fbff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vocab-word-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vocab-word {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .vocab-ipa {
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-family: 'Consolas', monospace;
+    }
+
+    .vocab-meaning {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--orange-dark);
+    }
+
+    .vocab-example {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fbff;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 7px;
+    }
+
+    .quiz-opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .quiz-opt-btn.selected {
+      border-color: var(--primary);
+      background: #dbeafe;
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .quiz-explain {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      background: #fff7ed;
+      border-left: 3px solid var(--orange);
+      color: var(--text);
+    }
+
+    @media (max-width: 720px) {
+      .resource-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -280,19 +467,19 @@
 
           <div id="tabMaterials" class="tab-pane active">
             <div class="peach-tech-box">
-              <div class="action-tile-grid">
-                <a href="#slide" class="action-tile" onclick="return false;">
-                  <span>Slide tóm tắt PDF</span><span class="arrow">→</span>
-                </a>
-                <a href="#vocab" class="action-tile" onclick="return false;">
-                  <span>Bộ từ vựng trọng tâm</span><span class="arrow">→</span>
-                </a>
-                <a href="#practice" class="action-tile" onclick="return false;">
-                  <span>Bài tập luyện thêm</span><span class="arrow">→</span>
-                </a>
-                <a href="/mock-exam.html" class="action-tile">
-                  <span>Làm đề thi thử SEO</span><span class="arrow">→</span>
-                </a>
+              <div class="resource-grid-3" id="resourceTileGrid">
+                <button type="button" class="action-tile resource-tile active" data-resource-tab="pdf">
+                  <span>📄 Slide tóm tắt PDF</span><span class="arrow">→</span>
+                </button>
+                <button type="button" class="action-tile resource-tile" data-resource-tab="vocab">
+                  <span>📚 Bộ từ vựng trọng tâm</span><span class="arrow">→</span>
+                </button>
+                <button type="button" class="action-tile resource-tile" data-resource-tab="practice">
+                  <span>✍️ Bài tập luyện thêm</span><span class="arrow">→</span>
+                </button>
+              </div>
+              <div id="lessonResourcePanel" class="resource-panel">
+                <p class="text-muted" style="font-size:0.9rem;">Đang tải tài liệu bài học...</p>
               </div>
             </div>
           </div>
@@ -382,6 +569,7 @@
     </div>
   </footer>
 
+  <script src="/js/course-content.js"></script>
   <script src="/js/player.js"></script>
 </body>
 </html>
