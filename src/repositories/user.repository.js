@@ -48,6 +48,17 @@ function addCompletedLesson(userId, courseId, lessonId) {
   return db.progress[userId][courseId];
 }
 
+function markTrialStarted(userId) {
+  const db = readDB();
+  const user = db.users.find(u => u.id === userId);
+  if (!user) return null;
+  if (!user.trialStarted) {
+    user.trialStarted = true;
+    writeDB(db);
+  }
+  return user;
+}
+
 function getCertificatesByUserId(userId) {
   return readDB().certificates.filter(c => c.userId === userId);
 }
@@ -59,5 +70,6 @@ module.exports = {
   updateDeviceSession,
   getProgressByUserId,
   addCompletedLesson,
+  markTrialStarted,
   getCertificatesByUserId
 };

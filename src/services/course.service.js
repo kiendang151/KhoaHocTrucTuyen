@@ -3,7 +3,7 @@ const path = require('path');
 const courseRepo = require('../repositories/course.repository');
 const userRepo = require('../repositories/user.repository');
 const securityRepo = require('../repositories/security.repository');
-const { hasCourseAccess } = require('./video.service');
+const { hasCourseAccess, hasLessonAccess } = require('./video.service');
 const { AppError } = require('../utils/http');
 
 const MATERIALS_DIR = path.resolve(__dirname, '..', '..', 'materials');
@@ -69,7 +69,7 @@ function getLessonPdfInfo({ courseId, lessonId }, authPayload, context = {}) {
     throw new AppError(404, 'Bài học không tồn tại trong khóa học này.');
   }
 
-  if (!hasCourseAccess(user, courseId)) {
+  if (!hasLessonAccess(user, course, lessonId)) {
     securityRepo.addLog({
       type: 'PDF_ACCESS_DENIED',
       severity: 'medium',
@@ -81,7 +81,7 @@ function getLessonPdfInfo({ courseId, lessonId }, authPayload, context = {}) {
     });
     throw new AppError(
       403,
-      'Bạn chưa đăng ký khóa học này hoặc gói Pro nên không thể xem/tải tài liệu PDF.',
+      'Bạn chưa đăng ký khóa học này hoặc gói Pro nên không thể xem/tải tài liệu PDF bài này.',
       'ACCESS_DENIED'
     );
   }

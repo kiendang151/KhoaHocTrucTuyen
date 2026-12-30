@@ -33,7 +33,8 @@ async function ensureDatabaseAndTables() {
     port: cfg.port,
     user: cfg.user,
     password: cfg.password,
-    multipleStatements: true
+    multipleStatements: true,
+    allowPublicKeyRetrieval: true
   });
 
   try {
@@ -51,7 +52,8 @@ async function ensureDatabaseAndTables() {
       password: cfg.password,
       database: cfg.database,
       waitForConnections: true,
-      connectionLimit: 10
+      connectionLimit: 10,
+      allowPublicKeyRetrieval: true
     });
   }
   return pool;

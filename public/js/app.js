@@ -351,6 +351,12 @@
     renderCourses();
   }
 
+  const FREE_TRIAL_COURSE_IDS = ['c1', 'c2']; // Miễn phí học thử 2 bài đầu của khóa Mất gốc & IELTS 4.0
+
+  function hasFreeTrial(courseId) {
+    return FREE_TRIAL_COURSE_IDS.includes(courseId);
+  }
+
   function hasAccessToCourse(courseId) {
     if (!state.user) return false;
     if (state.user.role === 'admin') return true;
@@ -598,7 +604,9 @@
                 ${
                   unlocked
                     ? `<span class="badge badge-green">Đã mở khóa (${doneList.length}/${lessons.length} bài)</span>`
-                    : `<span class="badge badge-slate">${lessons.length} bài giảng</span>`
+                    : hasFreeTrial(course.id)
+                      ? `<span class="badge badge-green">🎁 Học thử 2 bài đầu</span>`
+                      : `<span class="badge badge-slate">${lessons.length} bài giảng</span>`
                 }
               </div>
 
@@ -645,6 +653,11 @@
                   unlocked
                     ? `<a href="/course.html?courseId=${encodeURIComponent(course.id)}" class="btn btn-orange btn-sm">Vào lớp →</a>`
                     : `
+                      ${
+                        hasFreeTrial(course.id)
+                          ? `<a href="/course.html?courseId=${encodeURIComponent(course.id)}" class="btn btn-success btn-sm">Học thử</a>`
+                          : ''
+                      }
                       <button type="button" class="btn btn-peach btn-sm" data-add-cart-type="course" data-add-cart-id="${escapeHtml(course.id)}">
                         + Giỏ
                       </button>
@@ -713,7 +726,10 @@
               (l, idx) => `
               <div class="action-tile">
                 <span><strong>#${idx + 1}.</strong> ${escapeHtml(l.title)}</span>
-                <span class="badge badge-orange">${escapeHtml(l.duration || '20:00')}</span>
+                <div class="flex-row" style="gap:6px;">
+                  ${!unlocked && hasFreeTrial(course.id) && idx < 2 ? `<span class="badge badge-green">Học thử miễn phí</span>` : ''}
+                  <span class="badge badge-orange">${escapeHtml(l.duration || '20:00')}</span>
+                </div>
               </div>
             `
             )
@@ -731,6 +747,11 @@
             unlocked
               ? `<a href="/course.html?courseId=${encodeURIComponent(course.id)}" class="btn btn-orange btn-lg">Vào Phòng học ngay →</a>`
               : `
+                ${
+                  hasFreeTrial(course.id)
+                    ? `<a href="/course.html?courseId=${encodeURIComponent(course.id)}" class="btn btn-success">Học thử 2 bài đầu →</a>`
+                    : ''
+                }
                 <button type="button" class="btn btn-peach" id="modalBtnAddCart">Thêm vào giỏ</button>
                 <button type="button" class="btn btn-orange btn-lg" id="modalBtnBuyNow">Thanh toán VietQR →</button>
               `

@@ -11,12 +11,28 @@ const MEDIA_DIR = path.resolve(__dirname, '..', '..', 'media');
 const HMAC_SECRET = process.env.HMAC_SECRET || 'eduprep-hmac-secret-2026-v1';
 const DEVICE_LOCK_TIMEOUT_MS = 15000;
 const SIGNED_URL_TTL_MS = 60000;
+const FREE_TRIAL_COURSE_IDS = ['c1', 'c2']; // Khóa IELTS Mất Gốc & Khóa IELTS 4.0
+const FREE_TRIAL_LESSON_COUNT = 2; // Miễn phí học thử 2 bài đầu (l1, l2)
 
 function hasCourseAccess(user, courseId) {
   if (!user) return false;
   if (user.role === 'admin') return true;
   if (user.membership === 'monthly' || user.membership === 'yearly') return true;
   return Array.isArray(user.purchasedCourses) && user.purchasedCourses.includes(courseId);
+}
+
+function isFreeTrialLesson(course, lessonId) {
+  if (!course || !lessonId) return false;
+  if (!FREE_TRIAL_COURSE_IDS.includes(course.id)) return false;
+  const lessons = Array.isArray(course.lessons) ? course.lessons : [];
+  const idx = lessons.findIndex(l => l.id === lessonId);
+  return idx >= 0 && idx < FREE_TRIAL_LESSON_COUNT;
+}
+
+function hasLessonAccess(user, course, lessonId) {
+  if (!user || !course) return false;
+  if (hasCourseAccess(user, course.id)) return true;
+  return isFreeTrialLesson(course, lessonId);
 }
 
 function signVideoPayload(userId, courseId, lessonId, deviceId, expires) {
@@ -53,7 +69,10 @@ function createSignedUrl({ courseId, lessonId, deviceId, forceTakeover }, authPa
     throw new AppError(404, 'Bài học không tồn tại.', 'LESSON_NOT_FOUND');
   }
 
-  if (!hasCourseAccess(user, courseId)) {
+  const hasFullCourseAccess = hasCourseAccess(user, courseId);
+  const isTrialAccess = !hasFullCourseAccess && isFreeTrialLesson(course, lessonId);
+
+  if (!hasFullCourseAccess && !isTrialAccess) {
     securityRepo.addLog({
       type: 'VIDEO_ACCESS_DENIED',
       severity: 'medium',
@@ -61,11 +80,13 @@ function createSignedUrl({ courseId, lessonId, deviceId, forceTakeover }, authPa
       email: user.email,
       ip: context.ip,
       path: '/api/video/sign',
-      detail: `Tài khoản ${user.email} chưa mua khóa ${courseId} nhưng cố xin Signed URL.`
+      detail: `Tài khoản ${user.email} chưa mua khóa ${courseId} nhưng cố xin Signed URL bài ${lessonId}.`
     });
     throw new AppError(
       403,
-      'Bạn chưa mua khóa học này hoặc chưa đăng ký gói thành viên.',
+      FREE_TRIAL_COURSE_IDS.includes(courseId)
+        ? 'Bạn chỉ được học thử miễn phí 2 bài đầu của khóa này. Vui lòng đăng ký khóa học hoặc Gói Pro để mở các bài tiếp theo.'
+        : 'Bạn chưa mua khóa học này hoặc chưa đăng ký Gói Pro.',
       'ACCESS_DENIED'
     );
   }
@@ -96,6 +117,18 @@ function createSignedUrl({ courseId, lessonId, deviceId, forceTakeover }, authPa
 
   userRepo.updateDeviceSession(userId, deviceId, now);
 
+  if (isTrialAccess) {
+    userRepo.markTrialStarted(userId);
+    eventRepo.addEvent({
+      eventName: 'trial_start',
+      userId,
+      courseId,
+      utmSource: user.source || 'direct',
+      deviceType: context.deviceType || 'desktop',
+      path: `/course.html?courseId=${courseId}&lessonId=${lessonId}`
+    });
+  }
+
   eventRepo.addEvent({
     eventName: 'video_play',
     userId,
@@ -120,7 +153,8 @@ function createSignedUrl({ courseId, lessonId, deviceId, forceTakeover }, authPa
     expires,
     ttlSeconds: SIGNED_URL_TTL_MS / 1000,
     sig,
-    deviceId
+    deviceId,
+    isTrial: isTrialAccess
   };
 }
 
@@ -160,7 +194,8 @@ function authorizeStream({ userId, courseId, lessonId, deviceId, expires, sig },
   }
 
   const user = userRepo.findById(userId);
-  if (!user || !hasCourseAccess(user, courseId)) {
+  const course = courseRepo.findCourseById(courseId);
+  if (!user || !course || !hasLessonAccess(user, course, lessonId)) {
     throw new AppError(403, 'Tài khoản không có quyền truy cập nội dung này.', 'ACCESS_DENIED');
   }
 
@@ -177,8 +212,8 @@ function authorizeStream({ userId, courseId, lessonId, deviceId, expires, sig },
     throw new AppError(409, 'Phiên phát video đã bị thiết bị khác chiếm quyền.', 'SESSION_REVOKED');
   }
 
-  const course = courseRepo.findCourseById(courseId);
-  const lesson = course ? (course.lessons || []).find(l => l.id === lessonId) : null;
+  const lesson = (course.lessons || []).find(l => l.id === lessonId) || null;
+  const isTrialStream = !hasCourseAccess(user, courseId) && isFreeTrialLesson(course, lessonId);
   const mp4Path = path.join(MEDIA_DIR, 'sample-lesson.mp4');
   const hasMp4 = fs.existsSync(mp4Path) && fs.statSync(mp4Path).size > 0;
 
@@ -186,6 +221,7 @@ function authorizeStream({ userId, courseId, lessonId, deviceId, expires, sig },
     mp4Path: hasMp4 ? mp4Path : null,
     streamInfo: {
       status: 'STREAM_AUTHORIZED',
+      isTrial: isTrialStream,
       courseId,
       lessonId,
       courseTitle: course ? course.title : courseId,
@@ -245,7 +281,11 @@ function stopPlayback({ deviceId }, authPayload) {
 }
 
 module.exports = {
+  FREE_TRIAL_COURSE_IDS,
+  FREE_TRIAL_LESSON_COUNT,
   hasCourseAccess,
+  isFreeTrialLesson,
+  hasLessonAccess,
   createSignedUrl,
   authorizeStream,
   heartbeat,

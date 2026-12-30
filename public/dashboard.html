@@ -375,9 +375,9 @@
     </div>
 
     <div class="nav-right">
-      <span class="user-pill" title="Kết nối trực tiếp /api/analytics từ data/db.json">
+      <span class="user-pill" title="Kết nối trực tiếp /api/analytics từ MySQL 8.0 (eduprep_db)">
         <span class="live-dot"></span>
-        <span>Live BI • DB Thực</span>
+        <span>Live BI • MySQL 8.0</span>
       </span>
       <button id="btnRefreshData" class="btn btn-light btn-sm" type="button">↻ Làm mới</button>
     </div>
@@ -392,7 +392,7 @@
           <span class="hero-pill">5 Biểu đồ tương tác • ECharts</span>
         </div>
         <p class="hero-subtitle">
-          Phân tích chuỗi dữ liệu 6 tháng (07/2026 – 12/2026) nối trực tiếp <code>GET /api/analytics</code> từ <code>data/db.json</code>.
+          Phân tích chuỗi dữ liệu 6 tháng (07/2026 – 12/2026) nối trực tiếp <code>GET /api/analytics</code> từ cơ sở dữ liệu <code>MySQL 8.0 (eduprep_db)</code>.
           Hỗ trợ <strong>Bộ lọc động</strong>, <strong>Cross-filtering</strong> giữa các biểu đồ, <strong>Drill-down</strong> chi tiết và <strong>Tooltip đa chiều</strong>.
         </p>
         <div class="bi-hero-badges">
@@ -403,7 +403,7 @@
       </div>
 
       <div class="hero-glass-card">
-        <div class="hero-glass-title">Quy mô dữ liệu 6 tháng (db.json)</div>
+        <div class="hero-glass-title">Quy mô dữ liệu 6 tháng (MySQL 8.0)</div>
         <div>Sản phẩm (Khóa + Tài liệu): <strong id="metaProducts">--</strong></div>
         <div>Đơn hàng (Đang lọc / Tổng): <strong id="metaOrders">--</strong></div>
         <div>Nhật ký sự kiện (eventLogs): <strong id="metaEvents">--</strong></div>
@@ -750,7 +750,7 @@
     <div class="footer-inner">
       <div><strong>EduPrep VN</strong> — Nền tảng TMĐT Khóa học trực tuyến &amp; Tài liệu luyện thi • Dashboard BI (Thành viên 3)</div>
       <div class="footer-links">
-        <a href="/">Trang chủ</a>
+        <a href="/index.html">Trang chủ</a>
         <a href="/course.html">Phòng học</a>
         <a href="/verify.html">Xác thực QR</a>
         <a href="/api/analytics" target="_blank" rel="noopener">API /api/analytics</a>

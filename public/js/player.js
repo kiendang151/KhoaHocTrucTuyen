@@ -141,11 +141,30 @@
     }
   }
 
+  const FREE_TRIAL_COURSE_IDS = ['c1', 'c2']; // Khóa IELTS Mất Gốc & Khóa IELTS 4.0
+  const FREE_TRIAL_LESSON_COUNT = 2; // Miễn phí học thử 2 bài đầu
+
   function hasAccessToCourse(courseId) {
     if (!currentUser || !courseId) return false;
     if (currentUser.role === 'admin') return true;
     if (currentUser.membership === 'monthly' || currentUser.membership === 'yearly') return true;
     return Array.isArray(currentUser.purchasedCourses) && currentUser.purchasedCourses.includes(courseId);
+  }
+
+  function isFreeTrialCourse(courseId) {
+    return FREE_TRIAL_COURSE_IDS.includes(courseId);
+  }
+
+  function isFreeTrialLesson(course, lessonId) {
+    if (!course || !lessonId || !isFreeTrialCourse(course.id)) return false;
+    const idx = (course.lessons || []).findIndex(l => l.id === lessonId);
+    return idx >= 0 && idx < FREE_TRIAL_LESSON_COUNT;
+  }
+
+  function hasLessonAccess(course, lessonId) {
+    if (!course || !currentUser) return false;
+    if (hasAccessToCourse(course.id)) return true;
+    return isFreeTrialLesson(course, lessonId);
   }
 
   function updateUserUI() {
@@ -205,12 +224,13 @@
       return Promise.resolve();
     }
     return streamRes.json().then(streamInfo => {
+      const badgeLabel = streamInfo.isTrial ? '🎁 HỌC THỬ MIỄN PHÍ (2 BÀI ĐẦU)' : 'ĐANG PHÁT BÀI GIẢNG';
       videoStage.innerHTML = `
-        <span class="badge badge-green" style="margin-bottom:12px;">ĐANG PHÁT BÀI GIẢNG</span>
+        <span class="badge badge-green" style="margin-bottom:12px;">${badgeLabel}</span>
         <h3 style="font-size:1.22rem; margin-bottom:8px;">${streamInfo.lessonTitle}</h3>
         <p style="color:#cbd5e1; font-size:0.9rem;">Khóa học: ${streamInfo.courseTitle} • Thời lượng: ${streamInfo.duration}</p>
         <p style="color:#38bdf8; font-size:0.85rem; margin-top:14px;">
-          ▶ Bản quyền video được bảo vệ riêng cho tài khoản của bạn
+          ▶ ${streamInfo.isTrial ? 'Bạn đang trải nghiệm học thử miễn phí — đăng ký khóa hoặc Gói Pro để mở toàn bộ lộ trình' : 'Bản quyền video được bảo vệ riêng cho tài khoản của bạn'}
         </p>
         <div class="watermark">${streamInfo.watermarkedUser}</div>
       `;
@@ -290,6 +310,23 @@
       return;
     }
     if (!hasAccessToCourse(currentCourse.id)) {
+      if (isFreeTrialCourse(currentCourse.id)) {
+        lockStatusBadge.className = 'badge badge-green';
+        lockStatusBadge.textContent = 'Học thử 2 bài đầu';
+        statSession.textContent = 'Học thử';
+        videoStage.innerHTML = `
+          <span class="badge badge-green" style="margin-bottom:10px;">🎁 MIỄN PHÍ HỌC THỬ 2 BÀI ĐẦU</span>
+          <p style="color:#ffffff; font-weight:700; font-size:1.05rem; margin-bottom:8px;">
+            Chọn Bài 1 hoặc Bài 2 bên dưới để học thử miễn phí ngay!
+          </p>
+          <p style="color:#cbd5e1; font-size:0.88rem; margin-bottom:14px; max-width:520px;">
+            Khóa <strong>${escapeHtml(currentCourse.title)}</strong> mở miễn phí 2 bài đầu kèm Slide PDF, Bộ từ vựng và Bài tập luyện thêm. Đăng ký trọn khóa (${Number(currentCourse.price || 0).toLocaleString('vi-VN')}đ) hoặc Gói Pro để mở toàn bộ bài học &amp; Chứng chỉ QR.
+          </p>
+          <a href="/index.html?buyCourse=${encodeURIComponent(currentCourse.id)}" class="btn btn-orange btn-sm">Đăng ký trọn khóa ngay →</a>
+        `;
+        return;
+      }
+
       lockStatusBadge.className = 'badge badge-red';
       lockStatusBadge.textContent = 'Chưa mua khóa';
       statSession.textContent = 'Bị khóa';
@@ -406,19 +443,21 @@
     const unlocked = hasAccessToCourse(currentCourse.id);
     lessonList.innerHTML = currentCourse.lessons
       .map((lesson, idx) => {
+        const isTrial = !unlocked && isFreeTrialLesson(currentCourse, lesson.id);
+        const lessonUnlocked = unlocked || isTrial;
         const isDone = completedLessons.includes(lesson.id);
         const isActive = currentLesson && currentLesson.id === lesson.id;
         return `
           <div class="lesson-card ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" data-lesson-id="${lesson.id}">
             <div class="lesson-left">
-              <div class="lesson-num">${!unlocked ? '🔒' : isDone ? '✓' : idx + 1}</div>
+              <div class="lesson-num">${!lessonUnlocked ? '🔒' : isDone ? '✓' : idx + 1}</div>
               <div>
                 <div class="lesson-title">${lesson.title}</div>
-                <div class="lesson-sub">Thời lượng: ${lesson.duration} • ${unlocked ? 'Bài giảng video' : 'Cần đăng ký khóa học để mở khóa'}</div>
+                <div class="lesson-sub">Thời lượng: ${lesson.duration} • ${unlocked ? 'Bài giảng video' : isTrial ? 'Học thử miễn phí (Video + PDF + Từ vựng + Bài tập)' : 'Cần đăng ký khóa học để mở khóa'}</div>
               </div>
             </div>
-            <span class="badge ${!unlocked ? 'badge-red' : isActive ? 'badge-amber' : isDone ? 'badge-green' : 'badge-blue'}">
-              ${!unlocked ? 'Chưa mua' : isActive ? 'Đang phát' : isDone ? 'Hoàn thành' : 'Vào học'}
+            <span class="badge ${!lessonUnlocked ? 'badge-red' : isActive ? 'badge-amber' : isDone ? 'badge-green' : isTrial ? 'badge-green' : 'badge-blue'}">
+              ${!lessonUnlocked ? 'Chưa mua' : isActive ? (isTrial ? 'Đang học thử' : 'Đang phát') : isDone ? 'Hoàn thành' : isTrial ? 'Học thử miễn phí' : 'Vào học'}
             </span>
           </div>
         `;
@@ -492,26 +531,30 @@
       return;
     }
 
-    if (!hasAccessToCourse(currentCourse.id)) {
+    const { lesson, index } = getActiveLessonForResources();
+    if (!lesson) {
+      lessonResourcePanel.innerHTML = `<p class="text-muted">Khóa học này chưa có bài giảng.</p>`;
+      return;
+    }
+
+    if (!hasLessonAccess(currentCourse, lesson.id)) {
       lessonResourcePanel.innerHTML = `
         <div style="text-align:center; padding: 14px 8px;">
           <p style="font-weight:700; color: var(--danger); margin-bottom:6px;">
-            🔒 Tài liệu PDF, Bộ từ vựng &amp; Bài tập luyện thêm đang bị khóa
+            🔒 Tài liệu PDF, Bộ từ vựng &amp; Bài tập luyện thêm của bài này đang bị khóa
           </p>
           <p class="text-muted" style="font-size:0.86rem; margin-bottom:12px;">
-            Vui lòng đăng ký khóa <strong>${escapeHtml(currentCourse.title)}</strong> hoặc nâng cấp <strong>Gói Pro</strong> để mở khóa toàn bộ học liệu.
+            ${
+              isFreeTrialCourse(currentCourse.id)
+                ? `Khóa <strong>${escapeHtml(currentCourse.title)}</strong> chỉ miễn phí học thử <strong>2 bài đầu (Bài 1 &amp; Bài 2)</strong>. Đăng ký khóa học hoặc <strong>Gói Pro</strong> để mở các bài còn lại.`
+                : `Vui lòng đăng ký khóa <strong>${escapeHtml(currentCourse.title)}</strong> hoặc nâng cấp <strong>Gói Pro</strong> để mở khóa toàn bộ học liệu.`
+            }
           </p>
           <a href="/index.html?buyCourse=${encodeURIComponent(currentCourse.id)}" class="btn btn-orange btn-sm">
             Đăng ký mở khóa ngay →
           </a>
         </div>
       `;
-      return;
-    }
-
-    const { lesson, index } = getActiveLessonForResources();
-    if (!lesson) {
-      lessonResourcePanel.innerHTML = `<p class="text-muted">Khóa học này chưa có bài giảng.</p>`;
       return;
     }
 
@@ -742,7 +785,7 @@
     btnTestTamper.disabled = false;
     btnTestExpired.disabled = false;
     btnStopVideo.disabled = false;
-    btnMarkComplete.disabled = false;
+    btnMarkComplete.disabled = !hasAccessToCourse(currentCourse.id);
 
     // Đồng bộ Signed URL lên thanh địa chỉ để F5 giữ nguyên bài học / dán lại khi hết hạn hiện cảnh báo 403
     updateAddressBarWithSignedUrl({
@@ -827,7 +870,7 @@
     btnTestTamper.disabled = false;
     btnTestExpired.disabled = false;
     btnStopVideo.disabled = false;
-    btnMarkComplete.disabled = false;
+    btnMarkComplete.disabled = !hasAccessToCourse(currentCourse.id);
     await renderStreamContent(streamRes, streamUrl);
     isPlaying = true;
     lockStatusBadge.className = 'badge badge-green';

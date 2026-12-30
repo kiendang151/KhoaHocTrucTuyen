@@ -174,7 +174,7 @@ function getDashboardData(filters = {}) {
   // ==================== BIỂU ĐỒ 2: PHỄU HỌC TẬP & PHỄU SỰ KIỆN TMĐT ====================
   const eventTrialUsers = new Set(
     eventLogs
-      .filter(e => e.userId && ['video_play', 'mock_exam_start', 'mock_exam_submit'].includes(e.eventName))
+      .filter(e => e.userId && ['trial_start', 'video_play', 'mock_exam_start', 'mock_exam_submit'].includes(e.eventName))
       .map(e => e.userId)
   );
   const certUserIds = new Set(certificates.map(c => c.userId));
