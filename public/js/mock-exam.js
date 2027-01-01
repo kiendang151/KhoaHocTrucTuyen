@@ -457,9 +457,16 @@
 
           <div class="course-price-row">
             <div class="price-tag">${formatVND(course.price)}</div>
-            <a href="/index.html?buyCourse=${encodeURIComponent(course.id)}" class="btn ${idx === 0 ? 'btn-orange' : 'btn-primary'} btn-sm">
-              Đăng ký ngay →
-            </a>
+            <div class="flex-row" style="gap:6px;">
+              ${
+                ['c1', 'c2'].includes(course.id)
+                  ? `<a href="/course.html?courseId=${encodeURIComponent(course.id)}" class="btn btn-success btn-sm">Học thử</a>`
+                  : ''
+              }
+              <a href="/index.html?buyCourse=${encodeURIComponent(course.id)}" class="btn ${idx === 0 ? 'btn-orange' : 'btn-primary'} btn-sm">
+                Đăng ký ngay →
+              </a>
+            </div>
           </div>
         </article>
       `

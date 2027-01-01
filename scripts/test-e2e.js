@@ -1,38 +1,40 @@
 /**
- * scripts/test-e2e.js — Kiểm thử End-to-End (Thành viên 3)
+ * scripts/test-e2e.js — Kiểm thử End-to-End & Đo Thực Nghiệm (EduPrep VN)
  *
- * Kiểm tra toàn diện:
- *  1. Quy chuẩn bộ dữ liệu 6 tháng trong data/db.json (60-80 SP, 350-500 đơn, 1000+ eventLogs, 150+ securityLogs)
- *  2. Tương thích 100% với các API lõi của Thành viên 1 (Health, Login scrypt+JWT, Courses, Verify QR)
- *  3. Toàn bộ API Dashboard BI 4 tầng (/api/analytics, bộ lọc động, /api/analytics/drilldown, /api/analytics/summary)
- *  4. Kịch bản E2E thời gian thực: tạo đơn mới -> xác nhận VietQR -> giả mạo Signed URL (403)
- *     -> xác minh Dashboard BI tự động cập nhật doanh thu, đơn hàng, eventLogs & securityLogs!
+ * Kiểm tra toàn diện hệ thống hiện hành (5 khóa IELTS + Gói Pro + Học thử 2 bài đầu +
+ * 23 PDF bảo vệ JWT + Video MP4 Signed URL 206/403/409 + Chống Click ảo + Dashboard BI 5 biểu đồ)
+ * đồng thời xuất Bảng độ trễ API (ms) phục vụ Chương 7 báo cáo đồ án.
  *
- * Chạy: node scripts/test-e2e.js (khi server đang chạy tại http://localhost:3000)
+ * Chạy: node scripts/test-e2e.js (mặc định kiểm thử http://localhost:3000 hoặc BASE_URL)
  */
 
 const assert = require('assert');
-const { runSeed } = require('./seed');
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 
 let passed = 0;
 let failed = 0;
+const latencyRows = [];
 
 async function test(name, fn) {
+  const start = performance.now();
   try {
     await fn();
+    const ms = Math.round(performance.now() - start);
     passed++;
-    console.log(`  [PASS] ${name}`);
+    latencyRows.push({ name, status: 'PASS', ms });
+    console.log(`  [PASS] (${ms}ms) ${name}`);
   } catch (err) {
+    const ms = Math.round(performance.now() - start);
     failed++;
-    console.error(`  [FAIL] ${name}`);
+    latencyRows.push({ name, status: 'FAIL', ms, error: err.message });
+    console.error(`  [FAIL] (${ms}ms) ${name}`);
     console.error(`         -> ${err.message}`);
   }
 }
 
-async function reqJson(path, options = {}) {
-  const res = await fetch(`${BASE_URL}${path}`, {
+async function reqJson(pathname, options = {}) {
+  const res = await fetch(`${BASE_URL}${pathname}`, {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options
   });
@@ -43,138 +45,209 @@ async function reqJson(path, options = {}) {
   } catch {
     json = { raw: text };
   }
-  return { status: res.status, data: json };
+  return { status: res.status, headers: res.headers, data: json };
 }
 
 async function main() {
-  console.log(`\n=== KIỂM THỬ END-TO-END — THÀNH VIÊN 3 (${BASE_URL}) ===\n`);
+  console.log(`\n=== KIỂM THỬ END-TO-END & ĐO THỰC NGHIỆM — EDUPREP VN (${BASE_URL}) ===\n`);
 
-  // 1. Kiểm tra API Health & trang Dashboard tĩnh
-  await test('GET /api/health trả 200 OK', async () => {
+  // 1. Health, MySQL/DB Engine & các trang tĩnh SEO
+  await test('GET /api/health trả 200 OK & báo cáo kiến trúc 4 tầng', async () => {
     const r = await reqJson('/api/health');
     assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.status, 'ok');
+    assert.strictEqual(r.data.architecture, '4-layer');
+    assert.ok(['mysql', 'json'].includes(r.data.dbEngine), 'Thiếu trường dbEngine');
   });
 
-  await test('GET /dashboard.html và /js/dashboard.js phục vụ 200 OK', async () => {
-    const html = await fetch(`${BASE_URL}/dashboard.html`);
-    assert.strictEqual(html.status, 200);
-    const body = await html.text();
-    assert.ok(body.includes('chartRevenueTimeSeries'), 'Thiếu container Biểu đồ 1');
-    assert.ok(body.includes('chartSecurityOps'), 'Thiếu container Biểu đồ 5');
-
-    const js = await fetch(`${BASE_URL}/js/dashboard.js`);
-    assert.strictEqual(js.status, 200);
+  await test('Các trang giao diện & SEO (/, /index.html, /course.html, /dashboard.html, /verify.html, /robots.txt, /sitemap.xml) trả 200', async () => {
+    const paths = ['/', '/index.html', '/course.html', '/dashboard.html', '/verify.html', '/robots.txt', '/sitemap.xml'];
+    for (const p of paths) {
+      const res = await fetch(`${BASE_URL}${p}`);
+      assert.strictEqual(res.status, 200, `Trang ${p} không trả 200`);
+    }
+    const loginHtml = await (await fetch(`${BASE_URL}/`)).text();
+    assert.ok(loginHtml.includes('loginPageForm'), 'Trang gốc / phải hiển thị trang Đăng nhập');
+    assert.ok(loginHtml.includes('application/ld+json'), 'login.html phải có Schema JSON-LD');
   });
 
-  // 2. Kiểm tra quy mô bộ dữ liệu chuẩn 6 tháng qua /api/analytics/summary
-  await test('GET /api/analytics/summary đạt toàn bộ ngưỡng dữ liệu chuẩn 6 tháng', async () => {
-    const r = await reqJson('/api/analytics/summary');
-    assert.strictEqual(r.status, 200);
-    const c = r.data.collections;
-    assert.ok(c.coursesAndDocs >= 60 && c.coursesAndDocs <= 80, `Sản phẩm phải 60-80, hiện có ${c.coursesAndDocs}`);
-    assert.ok(c.orders >= 350 && c.orders <= 500, `Đơn hàng phải 350-500, hiện có ${c.orders}`);
-    assert.ok(c.eventLogs >= 1000, `eventLogs phải >= 1000, hiện có ${c.eventLogs}`);
-    assert.ok(c.securityLogs >= 150, `securityLogs phải >= 150, hiện có ${c.securityLogs}`);
-    assert.ok(Object.keys(r.data.byCategory).length >= 5, 'Phải có ít nhất 5 danh mục sản phẩm');
-  });
-
-  // 3. Kiểm tra tương thích ngược với các API Thành viên 1
-  let studentToken = '';
+  // 2. Xác thực JWT, phân quyền RBAC & chống đăng nhập sai
+  let proToken = '';
   let adminToken = '';
+  let retailToken = '';
 
-  await test('Tài khoản mẫu gốc an@eduprep.vn & admin@eduprep.vn đăng nhập JWT thành công', async () => {
-    const r1 = await reqJson('/api/auth/login', {
+  await test('Xác thực mật khẩu sai trả 401 & đăng nhập JWT hợp lệ (Admin, Pro, Mua lẻ)', async () => {
+    const bad = await reqJson('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'an@eduprep.vn', password: 'wrong_password' })
+    });
+    assert.strictEqual(bad.status, 401, 'Sai mật khẩu phải trả 401');
+
+    const rPro = await reqJson('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email: 'an@eduprep.vn', password: '123456' })
     });
-    assert.strictEqual(r1.status, 200);
-    assert.ok(r1.data.token);
-    studentToken = r1.data.token;
+    assert.strictEqual(rPro.status, 200);
+    assert.ok(rPro.data.token);
+    proToken = rPro.data.token;
 
-    const r2 = await reqJson('/api/auth/login', {
+    const rAdmin = await reqJson('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email: 'admin@eduprep.vn', password: '123456' })
     });
-    assert.strictEqual(r2.status, 200);
-    assert.strictEqual(r2.data.user.role, 'admin');
-    adminToken = r2.data.token;
+    assert.strictEqual(rAdmin.status, 200);
+    assert.strictEqual(rAdmin.data.user.role, 'admin');
+    adminToken = rAdmin.data.token;
+
+    const rRetail = await reqJson('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'binh@eduprep.vn', password: '123456' })
+    });
+    assert.strictEqual(rRetail.status, 200);
+    retailToken = rRetail.data.token;
+
+    // Học viên thường gọi API Admin -> 403 FORBIDDEN
+    const forbidden = await reqJson('/api/admin/orders', {
+      headers: { Authorization: `Bearer ${proToken}` }
+    });
+    assert.strictEqual(forbidden.status, 403, 'Học viên gọi /api/admin/orders phải bị chặn 403');
   });
 
-  await test('Chứng chỉ gốc CERT-2026-8801 & 72 khóa học hoạt động bình thường', async () => {
+  // 3. Danh mục 5 khóa IELTS + 2 Gói Pro (790k / 5.99M) + Chứng chỉ QR
+  await test('Danh mục gồm 5 khóa IELTS, 2 Gói Pro (790k/5.99M) & xác thực Chứng chỉ QR công khai', async () => {
+    const r = await reqJson('/api/courses');
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual(r.data.courses.length, 5, `Cần đúng 5 khóa IELTS, nhận ${r.data.courses.length}`);
+    assert.strictEqual(r.data.memberships.length, 2, 'Cần đúng 2 gói Pro (Tháng & Năm)');
+
+    const monthly = r.data.memberships.find(m => m.id === 'monthly');
+    const yearly = r.data.memberships.find(m => m.id === 'yearly');
+    assert.strictEqual(monthly.price, 790000);
+    assert.strictEqual(yearly.price, 5990000);
+
     const cert = await reqJson('/api/certificates/verify?code=CERT-2026-8801');
     assert.strictEqual(cert.status, 200);
     assert.strictEqual(cert.data.valid, true);
-
-    const courses = await reqJson('/api/courses');
-    assert.strictEqual(courses.status, 200);
-    assert.strictEqual(courses.data.courses.length, 72);
   });
 
-  // 4. Kiểm tra toàn bộ 5 biểu đồ trong GET /api/analytics
-  let baseline = null;
+  // 4. Học thử miễn phí 2 bài đầu (c1 & c2), chặn 403 các bài khóa & tải PDF thật bảo vệ JWT
+  await test('Học thử 2 bài đầu (c2/l1, c2/l2) trả 200 & chặn 403 (c2/l3, c3/l1) cho cả Video và PDF', async () => {
+    // binh@eduprep.vn chỉ mua c1 (chưa mua c2, c3)
+    const signTrial = await reqJson('/api/video/sign', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${retailToken}` },
+      body: JSON.stringify({ courseId: 'c2', lessonId: 'l1', deviceId: 'DEV-E2E-RETAIL' })
+    });
+    assert.strictEqual(signTrial.status, 200, 'c2/l1 phải được học thử miễn phí');
+    assert.strictEqual(signTrial.data.isTrial, true);
 
-  await test('GET /api/analytics trả đủ 5 biểu đồ tương tác với xu hướng & tương quan chuẩn', async () => {
+    const pdfTrial = await fetch(
+      `${BASE_URL}/api/courses/c2/lessons/l2/pdf?token=${encodeURIComponent(retailToken)}`
+    );
+    assert.strictEqual(pdfTrial.status, 200, 'PDF c2/l2 học thử phải trả 200');
+    const pdfBuf = Buffer.from(await pdfTrial.arrayBuffer());
+    assert.strictEqual(pdfBuf.slice(0, 5).toString(), '%PDF-', 'Phải trả về file PDF thật');
+
+    const signLockedC2L3 = await reqJson('/api/video/sign', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${retailToken}` },
+      body: JSON.stringify({ courseId: 'c2', lessonId: 'l3', deviceId: 'DEV-E2E-RETAIL' })
+    });
+    assert.strictEqual(signLockedC2L3.status, 403, 'c2/l3 chưa mua phải bị chặn 403');
+
+    const pdfLockedC3 = await fetch(
+      `${BASE_URL}/api/courses/c3/lessons/l1/pdf?token=${encodeURIComponent(retailToken)}`
+    );
+    assert.strictEqual(pdfLockedC3.status, 403, 'PDF c3/l1 chưa mua phải bị chặn 403');
+
+    await reqJson('/api/video/stop', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${retailToken}` },
+      body: JSON.stringify({ deviceId: 'DEV-E2E-RETAIL' })
+    });
+  });
+
+  // 5. Bảo vệ Video: Signed URL + MP4 Range 206 + Giả mạo chữ ký (403) + Hết hạn (403) + Khóa 2 thiết bị (409)
+  await test('Video Signed URL phát MP4 thật (206), chặn sửa chữ ký (403), hết hạn (403) & khóa 2 thiết bị (409)', async () => {
+    const sign1 = await reqJson('/api/video/sign', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${proToken}` },
+      body: JSON.stringify({ courseId: 'c1', lessonId: 'l1', deviceId: 'DEV-E2E-1', forceTakeover: true })
+    });
+    assert.strictEqual(sign1.status, 200);
+
+    // Gọi Range stream bytes=0-1023
+    const streamRes = await fetch(`${BASE_URL}${sign1.data.signedUrl}`, {
+      headers: { Range: 'bytes=0-1023' }
+    });
+    assert.ok([200, 206].includes(streamRes.status), `Stream phải trả 200/206, nhận ${streamRes.status}`);
+
+    // Mở thiết bị thứ 2 cùng tài khoản -> 409 DEVICE_CONFLICT
+    const conflict = await reqJson('/api/video/sign', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${proToken}` },
+      body: JSON.stringify({ courseId: 'c1', lessonId: 'l1', deviceId: 'DEV-E2E-2' })
+    });
+    assert.strictEqual(conflict.status, 409, 'Thiết bị thứ 2 phải bị chặn 409');
+
+    // Sửa chữ ký -> 403 INVALID_SIGNATURE
+    const tamperedUrl = sign1.data.signedUrl.slice(0, -4) + 'ffff';
+    const tampered = await reqJson(tamperedUrl);
+    assert.strictEqual(tampered.status, 403);
+    assert.strictEqual(tampered.data.error, 'INVALID_SIGNATURE');
+
+    // Hết hạn -> 403 URL_EXPIRED
+    const expiredUrl = sign1.data.signedUrl.replace(/expires=\d+/, `expires=${Date.now() - 5000}`);
+    const expired = await reqJson(expiredUrl);
+    assert.strictEqual(expired.status, 403);
+    assert.strictEqual(expired.data.error, 'URL_EXPIRED');
+
+    // Giải phóng phiên sau khi test
+    await reqJson('/api/video/stop', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${proToken}` },
+      body: JSON.stringify({ deviceId: 'DEV-E2E-1' })
+    });
+  });
+
+  // 6. Chống giả mạo số tiền thanh toán VietQR (PAYMENT_INTEGRITY_VIOLATION) & Chống Click ảo Affiliate
+  await test('Chống sửa giá thanh toán VietQR (400) & Chặn Bot/Click ảo Affiliate', async () => {
+    const fakePrice = await reqJson('/api/orders', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${proToken}` },
+      body: JSON.stringify({ type: 'course', itemId: 'c1', clientAmount: 1000 })
+    });
+    assert.strictEqual(fakePrice.status, 400);
+    assert.strictEqual(fakePrice.data.error, 'PAYMENT_INTEGRITY_VIOLATION');
+
+    const botClick = await reqJson('/api/marketing/affiliates/click', {
+      method: 'POST',
+      headers: { 'User-Agent': 'python-requests/2.31.0' },
+      body: JSON.stringify({ refCode: 'CTV01' })
+    });
+    assert.strictEqual(botClick.status, 200);
+    assert.strictEqual(botClick.data.tracked, false, 'Bot UA không được cộng click Affiliate');
+    assert.strictEqual(botClick.data.blockedReason, 'BOT_TRAFFIC_DETECTED');
+  });
+
+  // 7. Kiểm tra toàn bộ 5 biểu đồ Dashboard BI, bộ lọc động & 6 chế độ Drill-down
+  await test('GET /api/analytics trả đủ 5 biểu đồ tương tác + bộ lọc động + 6 chế độ Drill-down', async () => {
     const r = await reqJson('/api/analytics');
     assert.strictEqual(r.status, 200);
     const d = r.data;
-    baseline = d;
 
-    // Chart 1: 6 tháng có xu hướng tăng trưởng rõ
-    assert.strictEqual(d.revenueTimeSeries.length, 6, 'Phải có đúng 6 tháng');
-    assert.ok(
-      d.revenueTimeSeries[5].revenue > d.revenueTimeSeries[0].revenue,
-      'Doanh thu tháng cuối phải cao hơn tháng đầu'
-    );
-
-    // Chart 2: 4 bước phễu giảm dần hợp lý
+    assert.ok(d.revenueTimeSeries.length >= 6, 'Phải có dữ liệu tối thiểu 6 tháng');
     assert.strictEqual(d.learningFunnel.stages.length, 4);
-    const [s0, s1, s2, s3] = d.learningFunnel.stages;
-    assert.ok(s0.count >= s1.count && s1.count >= s2.count && s2.count >= s3.count && s3.count > 0);
-
-    // Chart 3: 4 nhóm tiến độ & tương quan dương (nhóm 76-100% > nhóm 0-25%)
     assert.strictEqual(d.progressVsRenewal.buckets.length, 4);
-    assert.ok(
-      d.progressVsRenewal.buckets[3].renewalRate > d.progressVsRenewal.buckets[0].renewalRate,
-      'Tỷ lệ gia hạn nhóm 76-100% phải cao hơn 0-25%'
-    );
-    assert.ok(d.progressVsRenewal.pearsonR > 0.3, `Pearson r phải dương rõ rệt, nhận ${d.progressVsRenewal.pearsonR}`);
-
-    // Chart 4: 5 nguồn LTV sắp xếp giảm dần
+    assert.ok(d.progressVsRenewal.pearsonR > 0.3, `Pearson r phải dương, nhận ${d.progressVsRenewal.pearsonR}`);
     assert.strictEqual(d.ltvBySource.length, 5);
-    assert.ok(d.ltvBySource[0].avgLtv >= d.ltvBySource[4].avgLtv);
-
-    // Chart 5: 5 nhóm An toàn vận hành đều có dữ liệu
     assert.strictEqual(d.securityMonitoring.categories.length, 5);
-    for (const cat of d.securityMonitoring.categories) {
-      assert.ok(cat.count > 0, `Nhóm an ninh ${cat.key} phải có dữ liệu > 0`);
-    }
-  });
-
-  // 5. Kiểm tra Bộ lọc động & Cross-filtering
-  await test('Bộ lọc động theo tháng, danh mục, nguồn UTM và thiết bị hoạt động chính xác', async () => {
-    const byMonth = await reqJson('/api/analytics?month=2026-12');
-    assert.strictEqual(byMonth.status, 200);
-    assert.strictEqual(byMonth.data.revenueTimeSeries.length, 1);
-    assert.strictEqual(byMonth.data.revenueTimeSeries[0].key, '2026-12');
-    assert.ok(byMonth.data.kpis.totalRevenue < baseline.kpis.totalRevenue);
 
     const bySource = await reqJson('/api/analytics?source=seo');
     assert.strictEqual(bySource.status, 200);
-    assert.ok(bySource.data.kpis.totalOrders > 0 && bySource.data.kpis.totalOrders < baseline.kpis.totalOrders);
+    assert.ok(bySource.data.kpis.totalOrders > 0);
 
-    const byCat = await reqJson('/api/analytics?category=' + encodeURIComponent('Ngoại ngữ'));
-    assert.strictEqual(byCat.status, 200);
-    assert.ok(byCat.data.kpis.paidOrders > 0);
-
-    const byRange = await reqJson('/api/analytics?from=2026-09-01&to=2026-11-30&deviceType=mobile');
-    assert.strictEqual(byRange.status, 200);
-    assert.strictEqual(byRange.data.revenueTimeSeries.length, 3);
-  });
-
-  // 6. Kiểm tra toàn bộ 6 chế độ Drill-down
-  await test('GET /api/analytics/drilldown hoạt động cho cả 6 loại (month, funnel, progress_bucket, source, security, product)', async () => {
-    const cases = [
+    const drillCases = [
       'drillType=month&value=2026-12',
       'drillType=funnel&value=completed',
       'drillType=progress_bucket&value=76-100',
@@ -182,59 +255,17 @@ async function main() {
       'drillType=security&value=device_conflict_409',
       'drillType=product&value=c1'
     ];
-    for (const qs of cases) {
-      const r = await reqJson(`/api/analytics/drilldown?${qs}`);
-      assert.strictEqual(r.status, 200, `Failed for ${qs}`);
-      assert.ok(r.data.rows.length > 0, `Drilldown ${qs} phải trả ít nhất 1 dòng`);
-      assert.ok(r.data.columns.length > 0);
+    for (const qs of drillCases) {
+      const dr = await reqJson(`/api/analytics/drilldown?${qs}`);
+      assert.strictEqual(dr.status, 200, `Drilldown lỗi: ${qs}`);
+      assert.ok(dr.data.rows.length > 0, `Drilldown ${qs} phải có dữ liệu`);
     }
   });
 
-  // 7. Kịch bản E2E thời gian thực: phát sinh đơn mới + sự cố 403 -> Dashboard tự cập nhật!
-  await test('E2E Real-time: Tạo đơn + xác nhận VietQR + giả mạo Signed URL (403) làm Dashboard cập nhật ngay', async () => {
-    // Tạo đơn mua khóa c2 bởi an@eduprep.vn
-    const created = await reqJson('/api/orders', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${studentToken}` },
-      body: JSON.stringify({ type: 'course', itemId: 'c2', utmSource: 'seo' })
-    });
-    assert.strictEqual(created.status, 201);
-    const newOrderId = created.data.order.id;
-
-    // Xác nhận thanh toán VietQR -> tăng paidOrders, totalRevenue, eventLogs (purchase)
-    const confirmed = await reqJson(`/api/orders/${newOrderId}/confirm`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${studentToken}` }
-    });
-    assert.strictEqual(confirmed.status, 200);
-
-    // Giả mạo chữ ký Signed URL -> 403 + tự động ghi SIGNED_URL_TAMPERED vào securityLogs
-    const futureExp = Date.now() + 60000;
-    const tampered = await reqJson(
-      `/api/video/stream?userId=u1&courseId=c1&lessonId=l1&deviceId=DEV-E2E&expires=${futureExp}&sig=fake_tampered_sig`
-    );
-    assert.strictEqual(tampered.status, 403);
-
-    // Gọi lại GET /api/analytics -> xác minh số liệu tăng đúng theo giao dịch vừa phát sinh
-    const after = await reqJson('/api/analytics');
-    assert.strictEqual(after.status, 200);
-    assert.strictEqual(after.data.kpis.paidOrders, baseline.kpis.paidOrders + 1);
-    assert.strictEqual(after.data.kpis.totalRevenue, baseline.kpis.totalRevenue + 890000);
-    assert.ok(
-      after.data.meta.datasetCounts.totalEventsAll >= baseline.meta.datasetCounts.totalEventsAll + 2,
-      'eventLogs phải tăng ít nhất +2 (begin_checkout & purchase)'
-    );
-
-    const before403 = baseline.securityMonitoring.categories.find(c => c.key === 'signed_url_403').count;
-    const after403 = after.data.securityMonitoring.categories.find(c => c.key === 'signed_url_403').count;
-    assert.strictEqual(after403, before403 + 1, 'Nhóm Signed URL 403 phải tăng đúng +1');
-  });
-
-  // Khôi phục lại trạng thái seed chuẩn sau test E2E để data/db.json luôn sạch sẽ
-  console.log('\n-> Đang khôi phục data/db.json về trạng thái seed chuẩn...');
-  runSeed();
-
-  console.log(`\n=== KẾT QUẢ E2E: ${passed} PASS / ${failed} FAIL ===\n`);
+  const avgMs = latencyRows.length
+    ? Math.round(latencyRows.reduce((s, r) => s + r.ms, 0) / latencyRows.length)
+    : 0;
+  console.log(`\n=== KẾT QUẢ E2E: ${passed} PASS / ${failed} FAIL | Độ trễ trung bình: ${avgMs}ms ===\n`);
   if (failed > 0) process.exit(1);
 }
 

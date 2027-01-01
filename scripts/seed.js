@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { writeDB } = require('../src/repositories/db.repository');
 const { hashPassword } = require('../src/utils/security');
+const { IELTS_PLACEMENT_EXAMS } = require('../src/utils/placement-exams');
 
 const PAYMENT_HMAC_SECRET = process.env.PAYMENT_HMAC_SECRET || 'eduprep-payment-integrity-2026';
 
@@ -243,66 +244,7 @@ function buildAffiliates() {
 }
 
 function buildMockExams() {
-  return [
-    {
-      id: 'exam-ielts-01',
-      title: 'Đề thi thử IELTS Reading & Grammar Mini-Test 2026',
-      slug: 'de-thi-thu-ielts-2026',
-      seoDescription: 'Làm đề thi thử IELTS miễn phí có đáp án chi tiết và chấm điểm tức thì.',
-      questions: [
-        {
-          id: 'q1',
-          question: 'Despite ____ hard, he could not finish the test on time.',
-          options: ['work', 'working', 'to work', 'worked'],
-          answerIndex: 1,
-          explanation: "Sau giới từ 'Despite' ta dùng danh từ hoặc V-ing."
-        },
-        {
-          id: 'q2',
-          question: 'The number of students enrolling in online courses ____ increased significantly.',
-          options: ['have', 'has', 'are', 'were'],
-          answerIndex: 1,
-          explanation: "Cụm 'The number of + N số nhiều' đi với động từ chia số ít ('has')."
-        },
-        {
-          id: 'q3',
-          question: 'Had she studied earlier, she ____ the scholarship.',
-          options: ['will win', 'would win', 'would have won', 'won'],
-          answerIndex: 2,
-          explanation: 'Đảo ngữ câu điều kiện loại 3 diễn tả giả thiết trái với quá khứ.'
-        }
-      ]
-    },
-    {
-      id: 'exam-toeic-01',
-      title: 'Đề thi thử TOEIC Part 5 Ngữ Pháp Công Sở 2026',
-      slug: 'de-thi-thu-toeic-2026',
-      seoDescription: 'Kiểm tra nhanh trình độ TOEIC Part 5 với lời giải chi tiết và gợi ý lộ trình.',
-      questions: [
-        {
-          id: 'q1',
-          question: 'All quarterly financial reports must be submitted ____ Friday afternoon.',
-          options: ['by', 'until', 'since', 'during'],
-          answerIndex: 0,
-          explanation: "'by + mốc thời gian' mang nghĩa trước hoặc chậm nhất vào thời điểm đó."
-        },
-        {
-          id: 'q2',
-          question: 'Ms. Linh was promoted because of her ____ performance throughout the year.',
-          options: ['exception', 'exceptional', 'exceptionally', 'except'],
-          answerIndex: 1,
-          explanation: "Trước danh từ 'performance' cần tính từ 'exceptional'."
-        },
-        {
-          id: 'q3',
-          question: 'The marketing team will launch the new campaign ____ the budget is approved.',
-          options: ['as soon as', 'despite', 'because of', 'whereas'],
-          answerIndex: 0,
-          explanation: "'as soon as' nối mệnh đề thời gian chỉ hành động diễn ra ngay khi ngân sách được duyệt."
-        }
-      ]
-    }
-  ];
+  return JSON.parse(JSON.stringify(IELTS_PLACEMENT_EXAMS));
 }
 
 // ==================== 3. SINH DỮ LIỆU 6 THÁNG (USERS, ORDERS, PROGRESS, LOGS) ====================

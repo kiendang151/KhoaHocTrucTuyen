@@ -217,9 +217,16 @@
   function renderStreamContent(streamRes, signedUrl) {
     const contentType = streamRes.headers.get('content-type') || '';
     if (contentType.includes('video/mp4')) {
+      const isTrial = currentCourse && currentLesson && !hasAccessToCourse(currentCourse.id) && isFreeTrialLesson(currentCourse, currentLesson.id);
       videoStage.innerHTML = `
-        <video controls autoplay style="width:100%; max-height:320px; border-radius:8px;" src="${signedUrl}"></video>
-        <div class="watermark">${currentUser.name} • ${deviceId}</div>
+        <div style="width:100%;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; text-align:left;">
+            <strong style="font-size:0.95rem; color:#ffffff;">${escapeHtml(currentLesson ? currentLesson.title : 'Bài giảng video')}</strong>
+            <span class="badge badge-green">${isTrial ? '🎁 Học thử miễn phí' : 'HD Video • Signed URL'}</span>
+          </div>
+          <video controls autoplay playsinline controlsList="nodownload" style="width:100%; max-height:380px; border-radius:10px; background:#000;" src="${signedUrl}"></video>
+        </div>
+        <div class="watermark">${escapeHtml(currentUser.name)} • ${escapeHtml(deviceId)}</div>
       `;
       return Promise.resolve();
     }
@@ -797,7 +804,7 @@
       sig: signData.sig
     });
 
-    const streamRes = await fetch(currentSignedUrl);
+    const streamRes = await fetch(currentSignedUrl, { headers: { Range: 'bytes=0-1' } });
     if (!streamRes.ok) {
       const err = await streamRes.json().catch(() => ({}));
       return showSignedUrlWarning(streamRes.status, err, lesson);
@@ -842,7 +849,7 @@
     expiresAt = Number(expires) || 0;
     signedUrlBox.textContent = streamUrl;
 
-    const streamRes = await fetch(streamUrl);
+    const streamRes = await fetch(streamUrl, { headers: { Range: 'bytes=0-1' } });
     if (streamRes.status === 403) {
       const err = await streamRes.json().catch(() => ({}));
       showSignedUrlWarning(403, err, lesson);

@@ -1,5 +1,11 @@
 const marketingRepo = require('../repositories/marketing.repository');
+const securityRepo = require('../repositories/security.repository');
 const { AppError } = require('../utils/http');
+
+// Bộ nhớ đệm theo dõi tần suất click Affiliate theo (IP + refCode) trong cửa sổ 60 giây để phát hiện Click ảo / Traffic bẩn
+const recentAffiliateClicks = new Map();
+const CLICK_WINDOW_MS = 60 * 1000;
+const BOT_UA_PATTERN = /(bot|crawler|spider|scrapy|curl|wget|python-requests|httpclient|headless|phantom|selenium|puppeteer)/i;
 
 function cleanText(val) {
   return String(val || '')
@@ -8,108 +14,104 @@ function cleanText(val) {
 }
 
 function inferExamCategory(exam) {
-  if (exam.category) return exam.category;
-  const t = String(exam.title || '').toLowerCase();
-  if (t.includes('toán') || t.includes('thpt') || t.includes('vật lý') || t.includes('hóa')) {
-    return 'Luyện thi ĐH';
-  }
-  return 'Ngoại ngữ';
+  return (exam && exam.category) || 'IELTS Placement Test';
 }
 
 function inferExamKeyword(exam) {
-  if (exam.targetKeyword) return exam.targetKeyword;
-  const t = String(exam.title || '').toUpperCase();
-  if (t.includes('IELTS')) return 'IELTS';
-  if (t.includes('TOEIC')) return 'TOEIC';
-  if (t.includes('TOÁN')) return 'Toán';
-  return '';
+  return (exam && exam.targetKeyword) || 'IELTS';
 }
 
-// ==================== DỊCH VỤ GỢI Ý KHÓA HỌC THÔNG MINH DỰA TRÊN ĐIỂM THI THỬ ====================
+// ==================== DỊCH VỤ XẾP BAND & GỢI Ý KHÓA HỌC IELTS THEO ĐIỂM THI THỬ ====================
 
 function buildSmartRecommendations(exam, scorePercent) {
   const { courses, memberships } = marketingRepo.findAllCoursesAndMemberships();
-  const examCategory = inferExamCategory(exam);
-  const keyword = inferExamKeyword(exam).toLowerCase();
 
   let levelTier = 'foundation';
+  let estimatedBand = '0 → 3.0 (Mất gốc)';
+  let primaryCourseIds = ['c1', 'c2', 'c3'];
   let assessmentSummary = '';
   let studyStrategy = '';
 
-  if (scorePercent < 50) {
-    levelTier = 'foundation';
-    assessmentSummary = 'Cần củng cố nền tảng ngữ pháp & phương pháp làm bài cốt lõi';
+  if (scorePercent <= 25) {
+    levelTier = 'c1_foundation';
+    estimatedBand = '0 → 3.0 (Mất gốc)';
+    primaryCourseIds = ['c1', 'c2', 'c3'];
+    assessmentSummary = `Trình độ ước lượng: ${estimatedBand} — Cần xây lại gốc Phát âm IPA, 6 thì cơ bản & Từ vựng nền`;
     studyStrategy =
-      'Điểm số cho thấy bạn đang mất điểm ở các bẫy cơ bản. Nên bắt đầu với khóa học hệ thống hóa kiến thức từ gốc hoặc Gói Thành Viên Tháng để ôn chắc từng chuyên đề.';
-  } else if (scorePercent < 80) {
-    levelTier = 'intensive';
-    assessmentSummary = 'Nền tảng Khá — Sẵn sàng bứt phá điểm mục tiêu với lộ trình thực chiến';
+      'Bạn nên bắt đầu từ Khóa IELTS Mất Gốc (được học thử miễn phí 2 bài đầu) để lấy lại nền tảng chắc chắn trước khi chuyển sang luyện đề 4 kỹ năng.';
+  } else if (scorePercent <= 45) {
+    levelTier = 'c2_starter';
+    estimatedBand = '3.0 → 4.0 (Khởi động)';
+    primaryCourseIds = ['c2', 'c1', 'c3'];
+    assessmentSummary = `Trình độ ước lượng: ${estimatedBand} — Sẵn sàng làm quen chuẩn cấu trúc 4 kỹ năng IELTS`;
     studyStrategy =
-      'Bạn đã nắm được kiến thức nền nhưng cần tối ưu tốc độ và chiến thuật xử lý câu hỏi vận dụng. Khóa luyện thi chuyên sâu kết hợp kho đề VIP sẽ giúp tăng band nhanh nhất.';
+      'Bạn đã có nền tảng cơ bản. Hãy bắt đầu với Khóa IELTS 4.0 (miễn phí học thử 2 bài đầu) để nắm chắc dạng bài Listening/Reading cơ bản và Speaking Part 1.';
+  } else if (scorePercent <= 65) {
+    levelTier = 'c3_intermediate';
+    estimatedBand = '4.5 → 5.5 (Tiền trung cấp)';
+    primaryCourseIds = ['c3', 'c2', 'c4'];
+    assessmentSummary = `Trình độ ước lượng: ${estimatedBand} — Giai đoạn vàng tăng tốc bứt phá lên Band 6.5`;
+    studyStrategy =
+      'Nền tảng ngữ pháp của bạn khá ổn, cần tối ưu kỹ thuật Skimming/Scanning, Paraphrase và công thức Writing Task 1–2 trong Khóa IELTS 4.0 – 6.5.';
+  } else if (scorePercent <= 85) {
+    levelTier = 'c4_advanced';
+    estimatedBand = '6.0 → 6.5 (Khá tốt)';
+    primaryCourseIds = ['c4', 'c3', 'c5'];
+    assessmentSummary = `Trình độ ước lượng: ${estimatedBand} — Phù hợp luyện chuyên sâu bứt phá Band 7.0 – 7.5`;
+    studyStrategy =
+      'Bạn làm tốt phần kiến thức cốt lõi! Hãy học Khóa IELTS 6.5 – 7.5 để xử lý triệt để bẫy True/False/Not Given, nâng cấp lập luận Writing & phản xạ Speaking Part 3.';
   } else {
-    levelTier = 'mastery';
-    assessmentSummary = 'Xuất sắc — Phù hợp luyện đề nâng cao & chinh phục mục tiêu Top đầu';
+    levelTier = 'c5_mastery';
+    estimatedBand = '7.5+ (Nâng cao / Mastery)';
+    primaryCourseIds = ['c5', 'c4', 'c3'];
+    assessmentSummary = `Trình độ ước lượng: ${estimatedBand} — Xuất sắc, sẵn sàng chinh phục Band 8.0–8.5+`;
     studyStrategy =
-      'Nền tảng rất vững! Bạn nên đăng ký Gói Thành Viên Pro Năm (tiết kiệm 45%) để mở khóa toàn bộ kho đề dự đoán sát thật và nhận chứng chỉ điện tử xác thực QR.';
+      'Nền tảng học thuật của bạn rất vững! Khóa IELTS 7.5+ Mastery hoặc Gói Thành Viên Pro Năm sẽ giúp tinh chỉnh Collocations C1–C2 và thực chiến đề khó.';
   }
 
-  const scoredCourses = courses.map(course => {
-    let relevance = 10;
-    const titleLower = String(course.title || '').toLowerCase();
-    const descLower = String(course.description || '').toLowerCase();
-
-    if (keyword && (titleLower.includes(keyword) || descLower.includes(keyword))) {
-      relevance += 60;
-    }
-    if (course.category && course.category === examCategory) {
-      relevance += 30;
-    }
-
-    // Điều chỉnh độ ưu tiên theo phân khúc điểm
-    if (levelTier === 'foundation' && course.price <= 1000000) {
-      relevance += 12;
-    } else if (levelTier === 'intensive' && course.price >= 890000) {
-      relevance += 15;
-    } else if (levelTier === 'mastery') {
-      relevance += (course.lessons ? course.lessons.length : 0) * 4;
-    }
-
-    let matchReason = 'Khóa học nổi bật cùng lộ trình luyện thi tại EduPrep VN';
-    let matchBadge = 'Đề xuất bổ trợ';
-
-    if (keyword && titleLower.includes(keyword)) {
-      if (levelTier === 'foundation') {
-        matchBadge = 'Ưu tiên số 1 • Lấy lại gốc';
-        matchReason = `Khớp trực tiếp đề thi ${inferExamKeyword(exam)} — hệ thống bài giảng từ cơ bản giúp khắc phục ngay các câu bạn làm sai.`;
-      } else if (levelTier === 'intensive') {
-        matchBadge = 'Khớp 98% năng lực hiện tại';
-        matchReason = `Thiết kế riêng để tăng tốc điểm ${inferExamKeyword(exam)} từ mức Khá (${scorePercent}%) lên mục tiêu cao trong 6–8 tuần.`;
-      } else {
-        matchBadge = 'Bứt phá Band đỉnh cao';
-        matchReason = `Bộ chiến thuật giải đề ${inferExamKeyword(exam)} chuyên sâu giúp bạn chạm mốc điểm tối đa và lấy chứng chỉ QR.`;
+  const courseById = new Map(courses.map(c => [c.id, c]));
+  const recommendedCourses = primaryCourseIds
+    .map(id => courseById.get(id))
+    .filter(Boolean)
+    .map((course, idx) => {
+      let matchBadge = 'Lộ trình bổ trợ tiếp theo';
+      let matchReason = `Học nối tiếp sau khi hoàn thành chặng chính để mở rộng toàn diện 4 kỹ năng IELTS.`;
+      if (idx === 0) {
+        matchBadge = `★ Khớp nhất trình độ ${estimatedBand}`;
+        matchReason =
+          ['c1', 'c2'].includes(course.id)
+            ? `Khóa học sát năng lực hiện tại (${scorePercent}% điểm test) — hỗ trợ học thử miễn phí 2 bài đầu ngay hôm nay.`
+            : `Khóa học phù hợp nhất với kết quả ${scorePercent}% điểm test đầu vào để tăng tốc lên band mục tiêu.`;
+      } else if (idx === 1) {
+        matchBadge = 'Đề xuất học nối tiếp';
+        matchReason = 'Giúp củng cố hoặc bứt phá tiếp sang chặng band điểm liền kề.';
       }
-    } else if (course.category === examCategory) {
-      matchBadge = `Cùng nhóm ${examCategory}`;
-      matchReason = `Mở rộng kỹ năng trong mảng ${examCategory}, phù hợp học song song để tối ưu điểm tổng hợp.`;
+      return {
+        ...course,
+        matchBadge,
+        matchReason
+      };
+    });
+
+  // Nếu hệ thống có khóa khác được Admin thêm mới mà chưa đủ 3 gợi ý thì bổ sung thêm
+  for (const c of courses) {
+    if (recommendedCourses.length >= 3) break;
+    if (!recommendedCourses.some(r => r.id === c.id)) {
+      recommendedCourses.push({
+        ...c,
+        matchBadge: 'Khóa học IELTS nổi bật',
+        matchReason: c.description || 'Lộ trình luyện thi IELTS bài bản tại EduPrep VN.'
+      });
     }
+  }
 
-    return {
-      ...course,
-      relevanceScore: relevance,
-      matchBadge,
-      matchReason
-    };
-  });
-
-  scoredCourses.sort((a, b) => b.relevanceScore - a.relevanceScore);
-  const recommendedCourses = scoredCourses.slice(0, 3);
-
-  const preferredPlanId = scorePercent >= 50 ? 'yearly' : 'monthly';
+  const preferredPlanId = scorePercent <= 65 ? 'yearly' : 'monthly';
   const recommendedPlan =
     memberships.find(m => m.id === preferredPlanId) || memberships[0] || null;
 
   return {
     levelTier,
+    estimatedBand,
     assessmentSummary,
     studyStrategy,
     recommendedCourses,
@@ -118,8 +120,8 @@ function buildSmartRecommendations(exam, scorePercent) {
           ...recommendedPlan,
           recommendReason:
             preferredPlanId === 'yearly'
-              ? 'Mở khóa toàn bộ khóa học + kho đề thi VIP cả năm, tiết kiệm 45% chi phí.'
-              : 'Linh hoạt trải nghiệm toàn bộ bài giảng & tài liệu PDF trong 30 ngày để lấy lại nền tảng.'
+              ? 'Mở khóa trọn bộ cả 5 lộ trình IELTS trong 12 tháng — tiết kiệm >60% so với mua lẻ từng khóa.'
+              : 'Linh hoạt ôn tập tốc độ cao toàn bộ 5 khóa IELTS & kho tài liệu PDF trong 30 ngày.'
         }
       : null
   };
@@ -466,16 +468,65 @@ function getAffiliateDashboard({ refCode = null } = {}) {
   };
 }
 
-function trackAffiliateClick(payload = {}) {
+function trackAffiliateClick(payload = {}, context = {}) {
   const refCode = cleanText(payload.refCode).toUpperCase();
   if (!refCode) {
     throw new AppError(400, 'Thiếu mã cộng tác viên (refCode).');
   }
 
-  const updated = marketingRepo.incrementAffiliateClick(refCode);
-  if (!updated) {
+  const existingAffiliate = marketingRepo.findAffiliateByCode(refCode);
+  if (!existingAffiliate) {
     throw new AppError(404, `Mã cộng tác viên "${refCode}" không tồn tại.`);
   }
+
+  const ip = cleanText(context.ip) || 'unknown';
+  const userAgent = String(context.userAgent || '');
+  const now = Date.now();
+
+  // 1. Phát hiện Bot / Tool tự động qua User-Agent (chống traffic bẩn)
+  if (BOT_UA_PATTERN.test(userAgent)) {
+    securityRepo.addLog({
+      type: 'AFFILIATE_CLICK_FRAUD',
+      severity: 'high',
+      ip,
+      path: '/api/marketing/affiliates/click',
+      detail: `Chặn traffic bot/tool (UA: ${userAgent.slice(0, 60)}) bấm link Affiliate ${refCode}.`
+    });
+    return {
+      tracked: false,
+      blockedReason: 'BOT_TRAFFIC_DETECTED',
+      message: 'Phát hiện lưu lượng tự động (Bot/Tool) — không tính lượt click.',
+      affiliate: formatAffiliateStats(existingAffiliate)
+    };
+  }
+
+  // 2. Chống trùng click & spam click theo (IP + refCode) trong cửa sổ 60 giây
+  const key = `${ip}:${refCode}`;
+  const history = (recentAffiliateClicks.get(key) || []).filter(ts => now - ts < CLICK_WINDOW_MS);
+  history.push(now);
+  recentAffiliateClicks.set(key, history);
+
+  if (history.length > 1) {
+    // Từ lượt click thứ 3 liên tiếp trong 60 giây từ cùng IP -> ghi cảnh báo Click ảo (AFFILIATE_CLICK_FRAUD)
+    if (history.length >= 3) {
+      securityRepo.addLog({
+        type: 'AFFILIATE_CLICK_FRAUD',
+        severity: 'high',
+        ip,
+        path: '/api/marketing/affiliates/click',
+        detail: `Phát hiện click ảo Affiliate: IP ${ip} bắn ${history.length} lượt click vào ${refCode} trong 60 giây.`
+      });
+    }
+    return {
+      tracked: false,
+      deduplicated: true,
+      fraudFlagged: history.length >= 3,
+      message: 'Lượt click lặp từ cùng IP trong 60 giây đã được lọc bỏ để chống click ảo.',
+      affiliate: formatAffiliateStats(existingAffiliate)
+    };
+  }
+
+  const updated = marketingRepo.incrementAffiliateClick(refCode);
 
   marketingRepo.addEventLog({
     eventName: 'page_view',

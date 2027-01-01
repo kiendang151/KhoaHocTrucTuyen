@@ -2,50 +2,56 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>http://localhost:3000/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>http://localhost:3000/mock-exam.html</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>http://localhost:3000/index.html</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>http://localhost:3000/mock-exam.html?slug=de-thi-thu-ielts-2026</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>http://localhost:3000/mock-exam.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>http://localhost:3000/mock-exam.html?slug=de-thi-thu-ielts-dau-vao-2026</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>http://localhost:3000/mock-exam.html?slug=de-thi-thu-ielts-reading-2026</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>http://localhost:3000/mock-exam.html?slug=de-thi-thu-toeic-ets-2026</loc>
-    <lastmod>2026-12-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>http://localhost:3000/mock-exam.html?slug=de-thi-thu-toan-thpt-quoc-gia-2026</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>http://localhost:3000/mock-exam.html?slug=de-thi-thu-ielts-grammar-vocab-2026</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>http://localhost:3000/affiliate.html</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>http://localhost:3000/course.html</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>http://localhost:3000/verify.html</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.75</priority>
   </url>
 </urlset>

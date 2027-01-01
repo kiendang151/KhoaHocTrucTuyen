@@ -1,5 +1,6 @@
 const marketingService = require('../services/marketing.service');
 const { parseBody, sendJSON } = require('../utils/http');
+const { getClientIp } = require('../utils/security');
 
 // ==================== MOCK EXAMS & GỢI Ý KHÓA HỌC ====================
 
@@ -49,7 +50,10 @@ async function getAffiliates(req, res, parsedUrl) {
 
 async function trackAffiliateClick(req, res) {
   const body = await parseBody(req);
-  const data = marketingService.trackAffiliateClick(body);
+  const data = marketingService.trackAffiliateClick(body, {
+    ip: getClientIp(req),
+    userAgent: (req.headers && req.headers['user-agent']) || ''
+  });
   return sendJSON(res, 200, data);
 }
 

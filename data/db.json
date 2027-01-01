@@ -5367,7 +5367,7 @@
       "email": "kiendang151@gmail.com",
       "password": "scrypt:82a64814d4ecd7079bfee6be9249cb48:f7894c4812a0faf8cc4bd5f279bc022d8a4fbbcf385502e302da4cd251acfb7e9e5b3e415295eb976332bd2767cb739d7b97fd524a6dd45665786cca70b792af",
       "role": "student",
-      "membership": "none",
+      "membership": "yearly",
       "purchasedCourses": [
         "c1",
         "c2",
@@ -5390,7 +5390,8 @@
       "activeDeviceId": null,
       "lastHeartbeat": 0,
       "source": "affiliate",
-      "createdAt": "2026-12-28T06:33:34.877Z"
+      "createdAt": "2026-12-28T06:33:34.877Z",
+      "trialStarted": true
     }
   ],
   "memberships": [
@@ -19493,6 +19494,29 @@
       "createdAt": "2026-12-27T19:12:51.988Z",
       "integrityHash": "54e98714b117760eaf4561c07162378d8eb80aa4deb72559400f154ff41ed96a",
       "paidAt": "2026-12-27T19:12:53.627Z"
+    },
+    {
+      "id": "ORD-1459",
+      "userId": "u305",
+      "type": "yearly",
+      "billingCycle": "yearly",
+      "itemId": "yearly",
+      "itemName": "Gói Thành Viên Pro (Năm)",
+      "amount": 5990000,
+      "status": "paid",
+      "paymentMethod": "vietqr",
+      "refCode": "CTV02",
+      "vietqr": {
+        "bankId": "MB",
+        "accountNo": "0388123456",
+        "accountName": "EDUPREP VN",
+        "amount": 5990000,
+        "transferContent": "EDUPREP ORD-1459",
+        "vietqrUrl": "https://img.vietqr.io/image/MB-0388123456-compact2.png?amount=5990000&addInfo=EDUPREP%20ORD-1459&accountName=EDUPREP%20VN"
+      },
+      "createdAt": "2026-12-30T06:38:49.003Z",
+      "integrityHash": "6a5891208c0dc8740ffc045c74126269c8fb3a225613588cc827c8071692e3a6",
+      "paidAt": "2026-12-30T06:38:50.434Z"
     }
   ],
   "certificates": [
@@ -19987,26 +20011,77 @@
   ],
   "mockExams": [
     {
-      "id": "exam-ielts-01",
-      "title": "Đề thi thử IELTS Reading & Grammar Mini-Test 2026",
-      "slug": "de-thi-thu-ielts-2026",
-      "seoDescription": "Làm đề thi thử IELTS miễn phí có đáp án chi tiết và chấm điểm tức thì.",
+      "id": "exam-ielts-placement-01",
+      "title": "Bài Test Trình Độ IELTS Đầu Vào Tổng Hợp 2026",
+      "slug": "de-thi-thu-ielts-dau-vao-2026",
+      "category": "IELTS Placement Test",
+      "targetKeyword": "IELTS",
+      "durationMinutes": 12,
+      "seoDescription": "Làm bài test trình độ IELTS đầu vào miễn phí (8 câu từ cơ bản đến nâng cao), chấm điểm tức thì và tự động xếp Band gợi ý đúng lộ trình trong 5 khóa IELTS.",
       "questions": [
         {
-          "id": "q1",
-          "question": "Despite ____ hard, he could not finish the test on time.",
+          "id": "pq1",
+          "question": "[Nền tảng] She ____ to the library every Saturday morning to practice English.",
           "options": [
-            "work",
-            "working",
-            "to work",
-            "worked"
+            "go",
+            "goes",
+            "going",
+            "is go"
           ],
           "answerIndex": 1,
-          "explanation": "Sau giới từ 'Despite' ta dùng danh từ hoặc V-ing."
+          "explanation": "Chủ ngữ số ít 'She' ở thì Hiện tại đơn (every Saturday) cần thêm '-es' -> 'goes'."
         },
         {
-          "id": "q2",
-          "question": "The number of students enrolling in online courses ____ increased significantly.",
+          "id": "pq2",
+          "question": "[Nền tảng] Cặp từ nào sau đây có nguyên âm dài /iː/ và nguyên âm ngắn /ɪ/?",
+          "options": [
+            "cat / cut",
+            "sheep / ship",
+            "book / boot",
+            "pen / pan"
+          ],
+          "answerIndex": 1,
+          "explanation": "'sheep' /ʃiːp/ là nguyên âm dài còn 'ship' /ʃɪp/ là nguyên âm ngắn — kiến thức IPA cốt lõi."
+        },
+        {
+          "id": "pq3",
+          "question": "[IELTS 4.0] Yesterday, while I ____ my homework, my friend called me.",
+          "options": [
+            "do",
+            "did",
+            "was doing",
+            "have done"
+          ],
+          "answerIndex": 2,
+          "explanation": "Hành động đang diễn ra trong quá khứ ('was doing') thì một hành động khác xen vào ('called')."
+        },
+        {
+          "id": "pq4",
+          "question": "[IELTS 4.0] The new public park is located ____ the city museum and the main station.",
+          "options": [
+            "between",
+            "among",
+            "during",
+            "through"
+          ],
+          "answerIndex": 0,
+          "explanation": "Dùng 'between A and B' khi nói về vị trí nằm giữa 2 địa điểm cụ thể."
+        },
+        {
+          "id": "pq5",
+          "question": "[IELTS 4.0–6.5] Despite ____ extensively for the presentation, he still felt nervous.",
+          "options": [
+            "prepare",
+            "preparing",
+            "to prepare",
+            "prepared"
+          ],
+          "answerIndex": 1,
+          "explanation": "Sau giới từ nhượng bộ 'Despite' bắt buộc dùng Danh từ hoặc V-ing ('preparing')."
+        },
+        {
+          "id": "pq6",
+          "question": "[IELTS 4.0–6.5] The number of students choosing online IELTS courses ____ risen sharply since 2024.",
           "options": [
             "have",
             "has",
@@ -20014,63 +20089,245 @@
             "were"
           ],
           "answerIndex": 1,
-          "explanation": "Cụm 'The number of + N số nhiều' đi với động từ chia số ít ('has')."
+          "explanation": "Cấu trúc 'The number of + N số nhiều' luôn đi với động từ chia số ít -> 'has'."
         },
         {
-          "id": "q3",
-          "question": "Had she studied earlier, she ____ the scholarship.",
+          "id": "pq7",
+          "question": "[IELTS 6.5–7.5] Read: \"Although early solar panels were costly, recent breakthroughs have made them economically viable.\" Ý chính tác giả muốn nhấn mạnh là gì?",
           "options": [
-            "will win",
-            "would win",
-            "would have won",
-            "won"
+            "Pin mặt trời hiện nay vẫn quá đắt đỏ",
+            "Các đột phá gần đây giúp pin mặt trời có tính khả thi về kinh tế",
+            "Năng lượng mặt trời không thay thế được nhiên liệu hóa thạch",
+            "Chính phủ nên dừng trợ giá pin mặt trời"
           ],
-          "answerIndex": 2,
-          "explanation": "Đảo ngữ câu điều kiện loại 3 diễn tả giả thiết trái với quá khứ."
+          "answerIndex": 1,
+          "explanation": "Mệnh đề sau 'Although' chỉ là thông tin nhượng bộ; trọng tâm nằm ở mệnh đề chính phía sau."
+        },
+        {
+          "id": "pq8",
+          "question": "[IELTS 7.5+] Hardly ____ the new policy when public debate intensified across the nation.",
+          "options": [
+            "the government had announced",
+            "had the government announced",
+            "did the government announced",
+            "was the government announcing"
+          ],
+          "answerIndex": 1,
+          "explanation": "Đảo ngữ cấu trúc 'Hardly + had + S + V3/ed + when + S + V2/ed' (Vừa mới... thì...)."
         }
       ]
     },
     {
-      "id": "exam-toeic-01",
-      "title": "Đề thi thử TOEIC Part 5 Ngữ Pháp Công Sở 2026",
-      "slug": "de-thi-thu-toeic-2026",
-      "seoDescription": "Kiểm tra nhanh trình độ TOEIC Part 5 với lời giải chi tiết và gợi ý lộ trình.",
+      "id": "exam-ielts-reading-01",
+      "title": "Bài Test Trình Độ IELTS Reading & Paraphrase 2026",
+      "slug": "de-thi-thu-ielts-reading-2026",
+      "category": "IELTS Reading Test",
+      "targetKeyword": "IELTS",
+      "durationMinutes": 12,
+      "seoDescription": "Đánh giá nhanh năng lực IELTS Reading qua 8 câu hỏi phân cấp từ cơ bản đến Passage 3: Skimming, Scanning, Paraphrase và bẫy True/False/Not Given.",
       "questions": [
         {
-          "id": "q1",
-          "question": "All quarterly financial reports must be submitted ____ Friday afternoon.",
+          "id": "rq1",
+          "question": "[Nền tảng] Trong câu \"The library opens at 8 a.m. and closes at 9 p.m. on weekdays\", thư viện mở cửa lúc mấy giờ vào các ngày trong tuần?",
           "options": [
-            "by",
-            "until",
-            "since",
-            "during"
-          ],
-          "answerIndex": 0,
-          "explanation": "'by + mốc thời gian' mang nghĩa trước hoặc chậm nhất vào thời điểm đó."
-        },
-        {
-          "id": "q2",
-          "question": "Ms. Linh was promoted because of her ____ performance throughout the year.",
-          "options": [
-            "exception",
-            "exceptional",
-            "exceptionally",
-            "except"
+            "7:00 sáng",
+            "8:00 sáng",
+            "9:00 sáng",
+            "9:00 tối"
           ],
           "answerIndex": 1,
-          "explanation": "Trước danh từ 'performance' cần tính từ 'exceptional'."
+          "explanation": "Chi tiết trực tiếp 'opens at 8 a.m.' (mở cửa lúc 8 giờ sáng)."
         },
         {
-          "id": "q3",
-          "question": "The marketing team will launch the new campaign ____ the budget is approved.",
+          "id": "rq2",
+          "question": "[Nền tảng] Từ nào đồng nghĩa (Paraphrase) gần nhất với \"very big\" trong văn bản học thuật?",
           "options": [
-            "as soon as",
-            "despite",
-            "because of",
-            "whereas"
+            "tiny",
+            "enormous",
+            "narrow",
+            "brief"
+          ],
+          "answerIndex": 1,
+          "explanation": "'enormous' mang nghĩa rất lớn, khổng lồ — từ đồng nghĩa trực tiếp của 'very big'."
+        },
+        {
+          "id": "rq3",
+          "question": "[IELTS 4.0] Kỹ thuật đọc quét nhanh để tìm năm sinh, tên riêng hoặc con số cụ thể trong bài đọc gọi là gì?",
+          "options": [
+            "Skimming",
+            "Scanning",
+            "Summarizing",
+            "Translating"
+          ],
+          "answerIndex": 1,
+          "explanation": "Scanning là đọc quét tìm chi tiết cụ thể (tên riêng, số liệu, mốc năm); Skimming là đọc lướt lấy ý chính."
+        },
+        {
+          "id": "rq4",
+          "question": "[IELTS 4.0] Đoạn văn: \"Cycling to work reduces traffic congestion and improves cardiovascular health.\" Câu nào ĐÚNG theo đoạn văn?",
+          "options": [
+            "Đạp xe đi làm tốn nhiều chi phí bảo dưỡng",
+            "Đạp xe đi làm giúp giảm ùn tắc và tốt cho sức khỏe tim mạch",
+            "Chỉ người trẻ mới nên đạp xe đi làm",
+            "Đạp xe không ảnh hưởng tới giao thông"
+          ],
+          "answerIndex": 1,
+          "explanation": "Đoạn văn nêu rõ 2 lợi ích: 'reduces traffic congestion' (giảm ùn tắc) và 'improves cardiovascular health'."
+        },
+        {
+          "id": "rq5",
+          "question": "[IELTS 4.0–6.5] Cụm \"accelerated urban growth\" là cách Paraphrase của câu nào sau đây?",
+          "options": [
+            "Cities are expanding at a much faster pace",
+            "Rural populations are steadily increasing",
+            "Urban transport systems are outdated",
+            "City housing prices have remained stable"
           ],
           "answerIndex": 0,
-          "explanation": "'as soon as' nối mệnh đề thời gian chỉ hành động diễn ra ngay khi ngân sách được duyệt."
+          "explanation": "'accelerated' = at a much faster pace; 'urban growth' = cities are expanding."
+        },
+        {
+          "id": "rq6",
+          "question": "[IELTS 4.0–6.5] Trong dạng True / False / Not Given, khi nào thí sinh phải chọn NOT GIVEN?",
+          "options": [
+            "Khi bài đọc nói hoàn toàn trái ngược với câu hỏi",
+            "Khi câu hỏi dùng từ đồng nghĩa với bài đọc",
+            "Khi bài đọc không chứa đủ thông tin để xác nhận câu hỏi đúng hay sai",
+            "Khi câu hỏi có chứa con số phần trăm"
+          ],
+          "answerIndex": 2,
+          "explanation": "Chọn FALSE chỉ khi thông tin mâu thuẫn trực tiếp; chọn NOT GIVEN khi văn bản không đề cập hoặc không thể kiểm chứng."
+        },
+        {
+          "id": "rq7",
+          "question": "[IELTS 6.5–7.5] Văn bản: \"While few historians dispute the economic impact of the railway, its cultural legacy remains a subject of intense debate.\" Nhận định: \"Tất cả nhà sử học đều đồng thuận về di sản văn hóa của đường sắt.\" -> Đáp án:",
+          "options": [
+            "TRUE",
+            "FALSE",
+            "NOT GIVEN",
+            "Không xác định được"
+          ],
+          "answerIndex": 1,
+          "explanation": "Văn bản nói di sản văn hóa 'remains a subject of intense debate' (vẫn gây tranh cãi gay gắt) -> trái ngược hoàn toàn -> FALSE."
+        },
+        {
+          "id": "rq8",
+          "question": "[IELTS 7.5+] Văn bản: \"The study’s sample size was restricted to coastal towns, casting doubt on whether the findings can be extrapolated to inland regions.\" Từ \"extrapolated\" gần nghĩa nhất với:",
+          "options": [
+            "discarded",
+            "generalized",
+            "contradicted",
+            "concealed"
+          ],
+          "answerIndex": 1,
+          "explanation": "'extrapolate findings to...' nghĩa là suy rộng / khái quát hóa kết quả nghiên cứu sang khu vực khác (= generalized)."
+        }
+      ]
+    },
+    {
+      "id": "exam-ielts-grammar-01",
+      "title": "Bài Test Trình Độ IELTS Grammar & Academic Vocabulary 2026",
+      "slug": "de-thi-thu-ielts-grammar-vocab-2026",
+      "category": "IELTS Grammar & Vocab Test",
+      "targetKeyword": "IELTS",
+      "durationMinutes": 12,
+      "seoDescription": "Kiểm tra nhanh nền tảng Ngữ pháp & Từ vựng học thuật IELTS từ mức Mất gốc đến Band 8.0+ (thì, mệnh đề quan hệ, câu điều kiện, Collocations C1–C2).",
+      "questions": [
+        {
+          "id": "gq1",
+          "question": "[Nền tảng] There ____ many useful books in our school library.",
+          "options": [
+            "is",
+            "are",
+            "am",
+            "be"
+          ],
+          "answerIndex": 1,
+          "explanation": "'many useful books' là danh từ đếm được số nhiều nên đi với 'There are'."
+        },
+        {
+          "id": "gq2",
+          "question": "[Nền tảng] My brother is interested ____ learning English for his future career.",
+          "options": [
+            "on",
+            "at",
+            "in",
+            "with"
+          ],
+          "answerIndex": 2,
+          "explanation": "Cấu trúc cố định: 'be interested in + N / V-ing' (hứng thú với việc gì)."
+        },
+        {
+          "id": "gq3",
+          "question": "[IELTS 4.0] This is the university ____ I studied for four years.",
+          "options": [
+            "which",
+            "where",
+            "who",
+            "whose"
+          ],
+          "answerIndex": 1,
+          "explanation": "'where' (= in which) thay cho trạng từ chỉ nơi chốn phía sau ('studied in this university')."
+        },
+        {
+          "id": "gq4",
+          "question": "[IELTS 4.0] Students should spend less time on social media ____ they can focus better on exams.",
+          "options": [
+            "so that",
+            "because of",
+            "despite",
+            "unless"
+          ],
+          "answerIndex": 0,
+          "explanation": "'so that + mệnh đề' diễn tả mục đích (để mà họ có thể tập trung tốt hơn)."
+        },
+        {
+          "id": "gq5",
+          "question": "[IELTS 4.0–6.5] Between 2015 and 2025, the percentage of online learners ____ dramatically.",
+          "options": [
+            "fluctuate",
+            "fluctuated",
+            "fluctuating",
+            "has been fluctuate"
+          ],
+          "answerIndex": 1,
+          "explanation": "Mốc thời gian quá khứ xác định 'Between 2015 and 2025' chia thì Quá khứ đơn -> 'fluctuated'."
+        },
+        {
+          "id": "gq6",
+          "question": "[IELTS 4.0–6.5] Had she reviewed the essay outline carefully, she ____ a higher Writing band.",
+          "options": [
+            "will achieve",
+            "would achieve",
+            "would have achieved",
+            "achieved"
+          ],
+          "answerIndex": 2,
+          "explanation": "Đảo ngữ câu điều kiện loại 3 (giả thiết trái quá khứ): Had + S + V3/ed, S + would have + V3/ed."
+        },
+        {
+          "id": "gq7",
+          "question": "[IELTS 6.5–7.5] Chọn cụm Collocation học thuật tự nhiên nhất: \"Governments must ____ effective measures to curb air pollution.\"",
+          "options": [
+            "do",
+            "make",
+            "implement",
+            "say"
+          ],
+          "answerIndex": 2,
+          "explanation": "Collocation chuẩn Writing Task 2 Band 7.0+: 'implement / adopt effective measures' (triển khai các biện pháp hiệu quả)."
+        },
+        {
+          "id": "gq8",
+          "question": "[IELTS 7.5+] ____ the mounting evidence of climate risks, several industries remain reluctant to transition away from fossil fuels.",
+          "options": [
+            "Notwithstanding",
+            "Albeit",
+            "Provided that",
+            "Inasmuch as"
+          ],
+          "answerIndex": 0,
+          "explanation": "'Notwithstanding + Noun phrase' (= In spite of / Despite) mang sắc thái học thuật C1–C2 rất được đánh giá cao ở Band 8.0."
         }
       ]
     }
@@ -21491,9 +21748,9 @@
       "refCode": "CTV02",
       "partnerName": "Nhóm Ôn Thi ĐH 247",
       "clicks": 355,
-      "conversions": 16,
+      "conversions": 17,
       "commissionRate": 0.2,
-      "totalEarned": 4577000
+      "totalEarned": 5775000
     },
     {
       "refCode": "CTV03",
@@ -51572,6 +51829,244 @@
       "deviceType": "desktop",
       "path": "/index.html",
       "createdAt": "2026-12-29T07:09:45.485Z"
+    },
+    {
+      "id": "EVT-02147",
+      "eventName": "page_view",
+      "userId": "u305",
+      "courseId": null,
+      "orderId": null,
+      "amount": null,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": "CTV01",
+      "deviceType": "desktop",
+      "path": "/index.html",
+      "createdAt": "2026-12-30T06:36:11.582Z"
+    },
+    {
+      "id": "EVT-02148",
+      "eventName": "begin_checkout",
+      "userId": "u305",
+      "courseId": null,
+      "orderId": null,
+      "amount": 5990000,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": "CTV02",
+      "deviceType": "desktop",
+      "path": "/index.html",
+      "createdAt": "2026-12-30T06:38:48.966Z"
+    },
+    {
+      "id": "EVT-02149",
+      "eventName": "begin_checkout",
+      "userId": "u305",
+      "courseId": null,
+      "orderId": "ORD-1459",
+      "amount": 5990000,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": "CTV02",
+      "deviceType": "desktop",
+      "path": "/api/orders",
+      "createdAt": "2026-12-30T06:38:49.030Z"
+    },
+    {
+      "id": "EVT-02150",
+      "eventName": "purchase",
+      "userId": "u305",
+      "courseId": null,
+      "orderId": "ORD-1459",
+      "amount": 5990000,
+      "utmSource": "affiliate",
+      "utmCampaign": null,
+      "refCode": "CTV02",
+      "deviceType": "desktop",
+      "path": "/api/orders/ORD-1459/confirm",
+      "createdAt": "2026-12-30T06:38:50.451Z"
+    },
+    {
+      "id": "EVT-02151",
+      "eventName": "page_view",
+      "userId": "u305",
+      "courseId": "c1",
+      "orderId": null,
+      "amount": null,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": null,
+      "deviceType": "desktop",
+      "path": "/course.html",
+      "createdAt": "2026-12-30T06:39:23.035Z"
+    },
+    {
+      "id": "EVT-02152",
+      "eventName": "page_view",
+      "userId": "u305",
+      "courseId": null,
+      "orderId": null,
+      "amount": null,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": "CTV02",
+      "deviceType": "desktop",
+      "path": "/index.html",
+      "createdAt": "2026-12-30T06:39:25.363Z"
+    },
+    {
+      "id": "EVT-02153",
+      "eventName": "page_view",
+      "userId": "u305",
+      "courseId": null,
+      "orderId": null,
+      "amount": null,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": "CTV02",
+      "deviceType": "desktop",
+      "path": "/index.html",
+      "createdAt": "2026-12-30T06:44:00.498Z"
+    },
+    {
+      "id": "EVT-02154",
+      "eventName": "page_view",
+      "userId": "u306",
+      "courseId": null,
+      "orderId": null,
+      "amount": null,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": "CTV02",
+      "deviceType": "desktop",
+      "path": "/index.html",
+      "createdAt": "2026-12-30T06:44:11.632Z"
+    },
+    {
+      "id": "EVT-02155",
+      "eventName": "page_view",
+      "userId": "u306",
+      "courseId": "c1",
+      "orderId": null,
+      "amount": null,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": null,
+      "deviceType": "desktop",
+      "path": "/course.html?courseId=c1",
+      "createdAt": "2026-12-30T06:44:20.906Z"
+    },
+    {
+      "id": "EVT-02156",
+      "eventName": "trial_start",
+      "userId": "u306",
+      "courseId": "c1",
+      "orderId": null,
+      "amount": null,
+      "utmSource": "affiliate",
+      "utmCampaign": null,
+      "refCode": null,
+      "deviceType": "desktop",
+      "path": "/course.html?courseId=c1&lessonId=l1",
+      "createdAt": "2026-12-30T06:44:27.727Z"
+    },
+    {
+      "id": "EVT-02157",
+      "eventName": "video_play",
+      "userId": "u306",
+      "courseId": "c1",
+      "orderId": null,
+      "amount": null,
+      "utmSource": "affiliate",
+      "utmCampaign": null,
+      "refCode": null,
+      "deviceType": "desktop",
+      "path": "/course.html?courseId=c1",
+      "createdAt": "2026-12-30T06:44:27.743Z"
+    },
+    {
+      "id": "EVT-02158",
+      "eventName": "trial_start",
+      "userId": "u306",
+      "courseId": "c1",
+      "orderId": null,
+      "amount": null,
+      "utmSource": "affiliate",
+      "utmCampaign": null,
+      "refCode": null,
+      "deviceType": "desktop",
+      "path": "/course.html?courseId=c1&lessonId=l1",
+      "createdAt": "2026-12-30T06:44:27.802Z"
+    },
+    {
+      "id": "EVT-02159",
+      "eventName": "video_play",
+      "userId": "u306",
+      "courseId": "c1",
+      "orderId": null,
+      "amount": null,
+      "utmSource": "affiliate",
+      "utmCampaign": null,
+      "refCode": null,
+      "deviceType": "desktop",
+      "path": "/course.html?courseId=c1",
+      "createdAt": "2026-12-30T06:44:27.820Z"
+    },
+    {
+      "id": "EVT-02160",
+      "eventName": "page_view",
+      "userId": "u306",
+      "courseId": null,
+      "orderId": null,
+      "amount": null,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": "CTV02",
+      "deviceType": "desktop",
+      "path": "/index.html",
+      "createdAt": "2026-12-30T06:45:05.430Z"
+    },
+    {
+      "id": "EVT-02161",
+      "eventName": "page_view",
+      "userId": "u306",
+      "courseId": "c1",
+      "orderId": null,
+      "amount": null,
+      "utmSource": "direct",
+      "utmCampaign": null,
+      "refCode": null,
+      "deviceType": "desktop",
+      "path": "/course.html",
+      "createdAt": "2026-12-30T06:45:06.293Z"
+    },
+    {
+      "id": "EVT-02162",
+      "eventName": "page_view",
+      "userId": "u306",
+      "courseId": null,
+      "orderId": null,
+      "amount": null,
+      "utmSource": "seo",
+      "utmCampaign": "mock-exam",
+      "refCode": "CTV02",
+      "deviceType": "desktop",
+      "path": "/mock-exam.html",
+      "createdAt": "2026-12-30T06:45:06.840Z"
+    },
+    {
+      "id": "EVT-02163",
+      "eventName": "mock_exam_start",
+      "userId": "u306",
+      "courseId": null,
+      "orderId": null,
+      "amount": null,
+      "utmSource": "affiliate",
+      "utmCampaign": "de-thi-thu-ielts-2026",
+      "refCode": "CTV02",
+      "deviceType": "desktop",
+      "path": "/mock-exam.html",
+      "createdAt": "2026-12-30T06:45:06.905Z"
     }
   ],
   "securityLogs": [
@@ -54060,6 +54555,39 @@
       "path": "/api/video/stream",
       "detail": "Thiết bị DEV-NZI7AG bị từ chối phát do phiên đã chuyển sang null.",
       "createdAt": "2026-12-28T06:55:36.899Z"
+    },
+    {
+      "id": "SEC-0227",
+      "type": "PDF_ACCESS_DENIED",
+      "severity": "medium",
+      "userId": "u2",
+      "email": "binh@eduprep.vn",
+      "ip": "::1",
+      "path": "/api/courses/c2/lessons/l1/pdf",
+      "detail": "Tài khoản binh@eduprep.vn chưa mua khóa c2 nhưng cố tải tài liệu PDF bài l1.",
+      "createdAt": "2026-12-29T07:27:37.743Z"
+    },
+    {
+      "id": "SEC-0228",
+      "type": "VIDEO_ACCESS_DENIED",
+      "severity": "medium",
+      "userId": "u306",
+      "email": "kiendang@gmail.com",
+      "ip": "::1",
+      "path": "/api/video/sign",
+      "detail": "Tài khoản kiendang@gmail.com chưa mua khóa c1 nhưng cố xin Signed URL bài l3.",
+      "createdAt": "2026-12-30T06:44:26.530Z"
+    },
+    {
+      "id": "SEC-0229",
+      "type": "VIDEO_ACCESS_DENIED",
+      "severity": "medium",
+      "userId": "u306",
+      "email": "kiendang@gmail.com",
+      "ip": "::1",
+      "path": "/api/video/sign",
+      "detail": "Tài khoản kiendang@gmail.com chưa mua khóa c1 nhưng cố xin Signed URL bài l4.",
+      "createdAt": "2026-12-30T06:44:26.580Z"
     }
   ],
   "analyticsSeed": {

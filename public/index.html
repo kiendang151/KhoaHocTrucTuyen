@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduPrep VN — Khóa Học Trực Tuyến &amp; Tài Liệu Luyện Thi Gói Thành Viên Pro</title>
-  <meta name="description" content="Nền tảng TMĐT khóa học trực tuyến IELTS, TOEIC, Luyện thi THPT Quốc Gia và kho đề thi thử miễn phí theo gói thành viên Pro. Thanh toán VietQR tự động, cấp chứng chỉ điện tử QR.">
-  <meta name="keywords" content="khóa học trực tuyến, luyện thi IELTS, luyện thi TOEIC, ôn thi THPT quốc gia, gói thành viên EduPrep, đề thi thử miễn phí">
+  <title>EduPrep VN — Khóa Học IELTS Trực Tuyến &amp; Gói Thành Viên Pro</title>
+  <meta name="description" content="Nền tảng TMĐT khóa học IELTS trực tuyến từ Mất gốc đến 7.5+ theo Gói Thành Viên Pro và mua lẻ trọn khóa. Học thử miễn phí 2 bài đầu, thanh toán VietQR tự động, cấp chứng chỉ điện tử QR.">
+  <meta name="keywords" content="khóa học IELTS trực tuyến, luyện thi IELTS mất gốc, khóa IELTS 4.0, khóa IELTS 6.5, khóa IELTS 7.5, gói thành viên Pro EduPrep, đề thi thử IELTS miễn phí">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="http://localhost:3000/">
 
@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="EduPrep VN">
   <meta property="og:locale" content="vi_VN">
-  <meta property="og:title" content="EduPrep VN — Khóa Học Trực Tuyến &amp; Tài Liệu Luyện Thi Gói Thành Viên">
-  <meta property="og:description" content="Học không giới hạn IELTS, TOEIC &amp; THPT Quốc Gia với Gói Thành Viên Pro. Thi thử gợi ý lộ trình thông minh, thanh toán VietQR động &amp; chứng chỉ QR.">
+  <meta property="og:title" content="EduPrep VN — Khóa Học IELTS Trực Tuyến &amp; Gói Thành Viên Pro">
+  <meta property="og:description" content="Học trọn bộ 5 lộ trình IELTS từ Mất gốc đến 7.5+ với Gói Thành Viên Pro hoặc mua lẻ từng khóa. Học thử 2 bài đầu, thanh toán VietQR động &amp; chứng chỉ QR.">
   <meta property="og:url" content="http://localhost:3000/">
 
   <!-- Twitter Card -->
@@ -192,7 +192,7 @@
           <div class="filter-bar" role="search" aria-label="Bộ lọc khóa học đa tiêu chí">
             <div class="form-group">
               <label class="form-label" for="searchKeyword">Tìm kiếm khóa học</label>
-              <input id="searchKeyword" type="text" class="form-control" placeholder="Nhập tên khóa, IELTS, TOEIC, Toán...">
+              <input id="searchKeyword" type="text" class="form-control" placeholder="Nhập tên khóa, IELTS Mất gốc, 4.0, 6.5, 7.5...">
             </div>
 
             <div class="form-group">
@@ -278,11 +278,30 @@
             <div class="section-heading">
               <div>
                 <h2>Quản trị Danh mục Khóa học (CRUD)</h2>
-                <div class="section-subtitle">Thêm mới, chỉnh sửa học phí, giảng viên, danh sách bài giảng hoặc xóa khóa học</div>
+                <div id="adminCourseFilterSummary" class="section-subtitle">Thêm mới, chỉnh sửa học phí, giảng viên, danh sách bài giảng hoặc xóa khóa học</div>
               </div>
               <button type="button" id="btnAdminAddCourse" class="btn btn-orange">
                 + Thêm khóa học mới
               </button>
+            </div>
+
+            <!-- BỘ LỌC KHÓA HỌC (ADMIN) -->
+            <div class="filter-bar mb-2" style="grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end;" role="search" aria-label="Bộ lọc khóa học Admin">
+              <div class="form-group">
+                <label class="form-label" for="adminCourseFilterCourse">Lọc theo khóa học</label>
+                <select id="adminCourseFilterCourse" class="form-control">
+                  <option value="all">Tất cả khóa học</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adminCourseFilterInstructor">Lọc theo giảng viên</label>
+                <select id="adminCourseFilterInstructor" class="form-control">
+                  <option value="all">Tất cả giảng viên</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <button type="button" id="btnAdminResetCourseFilters" class="btn btn-peach btn-block">Đặt lại lọc khóa học</button>
+              </div>
             </div>
 
             <div class="card">
@@ -308,16 +327,50 @@
             <div class="section-heading mt-3">
               <div>
                 <span>Quản trị &amp; Đối soát Đơn hàng VietQR</span>
-                <div class="section-subtitle">Xem toàn bộ đơn hàng học viên, xác nhận đã nhận khoản (Paid) hoặc hủy đơn (Cancelled)</div>
+                <div id="adminOrderFilterSummary" class="section-subtitle">Xem toàn bộ đơn hàng học viên, xác nhận đã nhận khoản (Paid) hoặc hủy đơn (Cancelled)</div>
               </div>
               <div class="flex-row">
-                <select id="adminOrderStatusFilter" class="form-control" style="width: auto;" aria-label="Lọc đơn hàng Admin">
+                <button type="button" id="btnAdminResetOrderFilters" class="btn btn-peach btn-sm">Đặt lại bộ lọc</button>
+                <button type="button" id="btnAdminRefreshOrders" class="btn btn-outline btn-sm">Tải lại đơn</button>
+              </div>
+            </div>
+
+            <!-- BỘ LỌC ĐƠN HÀNG 5 TIÊU CHÍ (ADMIN) -->
+            <div class="filter-bar mb-2" style="grid-template-columns: repeat(3, minmax(0, 1fr));" role="search" aria-label="Bộ lọc đơn hàng Admin">
+              <div class="form-group">
+                <label class="form-label" for="adminOrderCourseFilter">Lọc theo khóa học / gói</label>
+                <select id="adminOrderCourseFilter" class="form-control">
+                  <option value="all">Tất cả khóa học &amp; gói</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adminOrderInstructorFilter">Lọc theo giảng viên</label>
+                <select id="adminOrderInstructorFilter" class="form-control">
+                  <option value="all">Tất cả giảng viên</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adminOrderRefFilter">Lọc theo cộng tác viên</label>
+                <select id="adminOrderRefFilter" class="form-control">
+                  <option value="all">Tất cả cộng tác viên</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adminOrderDateFrom">Từ ngày</label>
+                <input id="adminOrderDateFrom" type="date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adminOrderDateTo">Đến ngày</label>
+                <input id="adminOrderDateTo" type="date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adminOrderStatusFilter">Lọc theo trạng thái</label>
+                <select id="adminOrderStatusFilter" class="form-control" aria-label="Lọc trạng thái đơn hàng Admin">
                   <option value="">Tất cả trạng thái</option>
                   <option value="pending">Chờ duyệt (pending)</option>
                   <option value="paid">Đã thanh toán (paid)</option>
                   <option value="cancelled">Đã hủy (cancelled)</option>
                 </select>
-                <button type="button" id="btnAdminRefreshOrders" class="btn btn-outline btn-sm">Tải lại đơn</button>
               </div>
             </div>
 

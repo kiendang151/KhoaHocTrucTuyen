@@ -1254,6 +1254,61 @@
 
   // ==================== VIEW 3: QUẢN TRỊ ADMIN (KHÓA HỌC & ĐƠN HÀNG) ====================
 
+  function populateAdminFilterOptions() {
+    const courseFilterEl = document.getElementById('adminCourseFilterCourse');
+    const instFilterEl = document.getElementById('adminCourseFilterInstructor');
+    const orderCourseEl = document.getElementById('adminOrderCourseFilter');
+    const orderInstEl = document.getElementById('adminOrderInstructorFilter');
+    const orderRefEl = document.getElementById('adminOrderRefFilter');
+
+    const instructors = [...new Set(state.courses.map(c => c.instructor).filter(Boolean))].sort();
+
+    if (courseFilterEl) {
+      const prev = courseFilterEl.value;
+      courseFilterEl.innerHTML =
+        '<option value="all">Tất cả khóa học</option>' +
+        state.courses.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.id.toUpperCase())} — ${escapeHtml(c.title)}</option>`).join('');
+      if ([...courseFilterEl.options].some(o => o.value === prev)) courseFilterEl.value = prev;
+    }
+
+    if (instFilterEl) {
+      const prev = instFilterEl.value;
+      instFilterEl.innerHTML =
+        '<option value="all">Tất cả giảng viên</option>' +
+        instructors.map(i => `<option value="${escapeHtml(i)}">${escapeHtml(i)}</option>`).join('');
+      if ([...instFilterEl.options].some(o => o.value === prev)) instFilterEl.value = prev;
+    }
+
+    if (orderCourseEl) {
+      const prev = orderCourseEl.value;
+      orderCourseEl.innerHTML =
+        '<option value="all">Tất cả khóa học &amp; gói</option>' +
+        '<option value="__plan_monthly">Gói Thành Viên Pro (Tháng)</option>' +
+        '<option value="__plan_yearly">Gói Thành Viên Pro (Năm)</option>' +
+        state.courses.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.id.toUpperCase())} — ${escapeHtml(c.title)}</option>`).join('');
+      if ([...orderCourseEl.options].some(o => o.value === prev)) orderCourseEl.value = prev;
+    }
+
+    if (orderInstEl) {
+      const prev = orderInstEl.value;
+      orderInstEl.innerHTML =
+        '<option value="all">Tất cả giảng viên</option>' +
+        instructors.map(i => `<option value="${escapeHtml(i)}">${escapeHtml(i)}</option>`).join('');
+      if ([...orderInstEl.options].some(o => o.value === prev)) orderInstEl.value = prev;
+    }
+
+    if (orderRefEl) {
+      const prev = orderRefEl.value;
+      const refs = [...new Set(state.adminOrders.map(o => o.refCode).filter(Boolean))].sort();
+      orderRefEl.innerHTML =
+        '<option value="all">Tất cả cộng tác viên</option>' +
+        '<option value="__has_ref">Có mã CTV (Bất kỳ)</option>' +
+        '<option value="__no_ref">Không có CTV (Trực tiếp)</option>' +
+        refs.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+      if ([...orderRefEl.options].some(o => o.value === prev)) orderRefEl.value = prev;
+    }
+  }
+
   function updateAdminVisibility() {
     const isAdmin = state.user && state.user.role === 'admin';
     const guardBox = document.getElementById('adminGuardNotice');
@@ -1262,6 +1317,7 @@
     if (isAdmin) {
       guardBox.classList.add('hidden');
       workspace.classList.remove('hidden');
+      populateAdminFilterOptions();
       renderAdminCoursesTable();
     } else {
       guardBox.classList.remove('hidden');
@@ -1271,9 +1327,28 @@
 
   function renderAdminCoursesTable() {
     const tbody = document.getElementById('adminCoursesTbody');
+    const summaryEl = document.getElementById('adminCourseFilterSummary');
     if (!tbody) return;
 
-    tbody.innerHTML = state.courses
+    const filterCourse = (document.getElementById('adminCourseFilterCourse') || {}).value || 'all';
+    const filterInst = (document.getElementById('adminCourseFilterInstructor') || {}).value || 'all';
+
+    const filteredCourses = state.courses.filter(c => {
+      if (filterCourse !== 'all' && c.id !== filterCourse) return false;
+      if (filterInst !== 'all' && c.instructor !== filterInst) return false;
+      return true;
+    });
+
+    if (summaryEl) {
+      summaryEl.textContent = `Hiển thị ${filteredCourses.length} / ${state.courses.length} khóa học — Thêm mới, chỉnh sửa học phí, giảng viên hoặc xóa khóa học`;
+    }
+
+    if (filteredCourses.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-muted">Không có khóa học nào khớp bộ lọc.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filteredCourses
       .map(
         c => `
         <tr>
@@ -1297,11 +1372,10 @@
 
   async function loadAdminOrders() {
     if (!state.user || state.user.role !== 'admin') return;
-    const status = document.getElementById('adminOrderStatusFilter').value;
-    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
     try {
-      const data = await apiFetch(`/api/admin/orders${qs}`);
+      const data = await apiFetch('/api/admin/orders');
       state.adminOrders = Array.isArray(data.orders) ? data.orders : [];
+      populateAdminFilterOptions();
       renderAdminOrdersTable();
     } catch (err) {
       showToast(err.message, 'error');
@@ -1310,14 +1384,66 @@
 
   function renderAdminOrdersTable() {
     const tbody = document.getElementById('adminOrdersTbody');
+    const summaryEl = document.getElementById('adminOrderFilterSummary');
     if (!tbody) return;
 
-    if (state.adminOrders.length === 0) {
+    const filterCourse = (document.getElementById('adminOrderCourseFilter') || {}).value || 'all';
+    const filterInst = (document.getElementById('adminOrderInstructorFilter') || {}).value || 'all';
+    const filterRef = (document.getElementById('adminOrderRefFilter') || {}).value || 'all';
+    const dateFrom = (document.getElementById('adminOrderDateFrom') || {}).value || '';
+    const dateTo = (document.getElementById('adminOrderDateTo') || {}).value || '';
+    const filterStatus = (document.getElementById('adminOrderStatusFilter') || {}).value || '';
+
+    const courseMap = new Map(state.courses.map(c => [c.id, c]));
+
+    const filteredOrders = state.adminOrders
+      .filter(order => {
+        if (filterStatus && order.status !== filterStatus) return false;
+
+        if (filterCourse !== 'all') {
+          if (filterCourse === '__plan_monthly' && order.type !== 'monthly') return false;
+          if (filterCourse === '__plan_yearly' && order.type !== 'yearly') return false;
+          if (!filterCourse.startsWith('__plan_') && !(order.type === 'course' && order.itemId === filterCourse)) {
+            return false;
+          }
+        }
+
+        if (filterInst !== 'all') {
+          const course = order.type === 'course' ? courseMap.get(order.itemId) : null;
+          if (!course || course.instructor !== filterInst) return false;
+        }
+
+        if (filterRef !== 'all') {
+          if (filterRef === '__has_ref' && !order.refCode) return false;
+          if (filterRef === '__no_ref' && order.refCode) return false;
+          if (!filterRef.startsWith('__') && order.refCode !== filterRef) return false;
+        }
+
+        if (dateFrom || dateTo) {
+          const orderDay = String(order.createdAt || '').slice(0, 10);
+          if (!orderDay) return false;
+          if (dateFrom && orderDay < dateFrom) return false;
+          if (dateTo && orderDay > dateTo) return false;
+        }
+
+        return true;
+      })
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+    const paidTotal = filteredOrders
+      .filter(o => o.status === 'paid')
+      .reduce((sum, o) => sum + (Number(o.amount) || 0), 0);
+
+    if (summaryEl) {
+      summaryEl.textContent = `Hiển thị ${filteredOrders.length} / ${state.adminOrders.length} đơn hàng • Tổng thực thu (Paid): ${formatVND(paidTotal)}`;
+    }
+
+    if (filteredOrders.length === 0) {
       tbody.innerHTML = `<tr><td colspan="8" class="text-muted">Không có đơn hàng nào khớp bộ lọc.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = state.adminOrders
+    tbody.innerHTML = filteredOrders
       .map(
         order => `
         <tr>
@@ -1698,10 +1824,39 @@
       window.location.replace('/login.html');
     });
 
-    // Admin actions
+    // Admin actions & Bộ lọc 5 tiêu chí
     document.getElementById('btnAdminAddCourse').addEventListener('click', () => openAdminCourseForm(null));
     document.getElementById('adminCourseForm').addEventListener('submit', saveAdminCourse);
-    document.getElementById('adminOrderStatusFilter').addEventListener('change', loadAdminOrders);
+
+    document.getElementById('adminCourseFilterCourse').addEventListener('change', renderAdminCoursesTable);
+    document.getElementById('adminCourseFilterInstructor').addEventListener('change', renderAdminCoursesTable);
+    document.getElementById('btnAdminResetCourseFilters').addEventListener('click', () => {
+      document.getElementById('adminCourseFilterCourse').value = 'all';
+      document.getElementById('adminCourseFilterInstructor').value = 'all';
+      renderAdminCoursesTable();
+    });
+
+    [
+      'adminOrderCourseFilter',
+      'adminOrderInstructorFilter',
+      'adminOrderRefFilter',
+      'adminOrderDateFrom',
+      'adminOrderDateTo',
+      'adminOrderStatusFilter'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', renderAdminOrdersTable);
+    });
+
+    document.getElementById('btnAdminResetOrderFilters').addEventListener('click', () => {
+      document.getElementById('adminOrderCourseFilter').value = 'all';
+      document.getElementById('adminOrderInstructorFilter').value = 'all';
+      document.getElementById('adminOrderRefFilter').value = 'all';
+      document.getElementById('adminOrderDateFrom').value = '';
+      document.getElementById('adminOrderDateTo').value = '';
+      document.getElementById('adminOrderStatusFilter').value = '';
+      renderAdminOrdersTable();
+    });
     document.getElementById('btnAdminRefreshOrders').addEventListener('click', loadAdminOrders);
   }
 

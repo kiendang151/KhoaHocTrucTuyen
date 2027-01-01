@@ -41,15 +41,15 @@ const SECURITY_GROUPS = {
   },
   signed_url_403: {
     key: 'signed_url_403',
-    label: 'Giả mạo / Hết hạn Signed URL (403)',
-    shortLabel: 'Signed URL 403',
-    types: ['SIGNED_URL_TAMPERED', 'SIGNED_URL_EXPIRED', 'VIDEO_ACCESS_DENIED']
+    label: 'Giả mạo / Hết hạn Signed URL & PDF (403)',
+    shortLabel: 'Signed URL/PDF 403',
+    types: ['SIGNED_URL_TAMPERED', 'SIGNED_URL_EXPIRED', 'VIDEO_ACCESS_DENIED', 'PDF_ACCESS_DENIED']
   },
   abnormal_cancel: {
     key: 'abnormal_cancel',
-    label: 'Đơn hủy bất thường',
-    shortLabel: 'Đơn hủy bất thường',
-    types: ['ABNORMAL_ORDER_CANCELLATION', 'ORDER_CANCELLED']
+    label: 'Đơn hủy bất thường & Click ảo',
+    shortLabel: 'Hủy đơn & Click ảo',
+    types: ['ABNORMAL_ORDER_CANCELLATION', 'ORDER_CANCELLED', 'AFFILIATE_CLICK_FRAUD']
   }
 };
 
