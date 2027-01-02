@@ -4,7 +4,9 @@
  */
 
 const analyticsService = require('../services/analytics.service');
-const { sendJSON } = require('../utils/http');
+const securityRepo = require('../repositories/security.repository');
+const { AppError, sendJSON } = require('../utils/http');
+const { requireAdmin } = require('../utils/security');
 
 function extractCommonFilters(searchParams) {
   return {
@@ -18,12 +20,14 @@ function extractCommonFilters(searchParams) {
 }
 
 async function getAnalytics(req, res, parsedUrl) {
+  requireAdmin(req, { AppError, securityRepo, pathname: parsedUrl.pathname });
   const filters = extractCommonFilters(parsedUrl.searchParams);
   const data = analyticsService.getDashboardData(filters);
   return sendJSON(res, 200, data);
 }
 
 async function getDrilldown(req, res, parsedUrl) {
+  requireAdmin(req, { AppError, securityRepo, pathname: parsedUrl.pathname });
   const filters = extractCommonFilters(parsedUrl.searchParams);
   const drillType = parsedUrl.searchParams.get('drillType') || parsedUrl.searchParams.get('type') || 'month';
   const value = parsedUrl.searchParams.get('value') || '';
@@ -38,7 +42,8 @@ async function getDrilldown(req, res, parsedUrl) {
   return sendJSON(res, 200, data);
 }
 
-async function getSummary(req, res) {
+async function getSummary(req, res, parsedUrl) {
+  requireAdmin(req, { AppError, securityRepo, pathname: (parsedUrl && parsedUrl.pathname) || '/api/analytics/summary' });
   const summary = analyticsService.getDatasetSummary();
   return sendJSON(res, 200, summary);
 }

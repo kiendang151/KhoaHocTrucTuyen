@@ -64,6 +64,28 @@ CREATE TABLE IF NOT EXISTS user_purchased_courses (
   CONSTRAINT fk_upc_course FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS study_materials (
+  id VARCHAR(32) PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  category VARCHAR(100) NOT NULL,
+  level VARCHAR(64) NULL,
+  format VARCHAR(64) NOT NULL DEFAULT 'Ebook PDF',
+  pages INT NOT NULL DEFAULT 80,
+  price INT NOT NULL,
+  author VARCHAR(150) NOT NULL,
+  description TEXT NULL,
+  sample_pdf_key VARCHAR(32) NULL,
+  INDEX idx_materials_category (category)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_purchased_materials (
+  user_id VARCHAR(32) NOT NULL,
+  material_id VARCHAR(32) NOT NULL,
+  PRIMARY KEY (user_id, material_id),
+  CONSTRAINT fk_upm_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_upm_material FOREIGN KEY (material_id) REFERENCES study_materials(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS user_progress (
   user_id VARCHAR(32) NOT NULL,
   course_id VARCHAR(32) NOT NULL,

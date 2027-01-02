@@ -11,9 +11,51 @@
 (() => {
   localStorage.removeItem('eduprep_jwt');
   localStorage.removeItem('eduprep_user');
-  if (!sessionStorage.getItem('eduprep_jwt')) {
+  const authToken = sessionStorage.getItem('eduprep_jwt') || '';
+  if (!authToken) {
     const redirectTarget = encodeURIComponent(window.location.pathname + window.location.search);
     window.location.replace(`/login.html?redirect=${redirectTarget}`);
+    return;
+  }
+
+  function renderAdminForbiddenView(detailMessage) {
+    const main = document.querySelector('main.container');
+    if (main) {
+      main.innerHTML = `
+        <section class="card" style="max-width:640px; margin:36px auto; text-align:center; padding:34px 28px;">
+          <span class="ribbon-tag">HTTP 403 • Khu vực Quản trị viên (Admin)</span>
+          <h2 style="color: var(--primary-dark); margin: 12px 0 10px;">Bạn không có quyền truy cập Dashboard BI</h2>
+          <p class="text-muted" style="margin-bottom:20px;">
+            ${escapeHtml(detailMessage || 'Dashboard BI chứa dữ liệu doanh thu, đơn hàng và nhật ký an ninh nội bộ nên chỉ dành riêng cho tài khoản Quản trị viên (Admin).')}
+          </p>
+          <div class="flex-row" style="justify-content:center;">
+            <a href="/index.html" class="btn btn-primary">← Quay về Trang chủ</a>
+            <button type="button" id="btnSwitchToAdminLogin" class="btn btn-orange">Đăng xuất để đăng nhập Admin</button>
+          </div>
+        </section>
+      `;
+      const btn = document.getElementById('btnSwitchToAdminLogin');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          sessionStorage.removeItem('eduprep_jwt');
+          sessionStorage.removeItem('eduprep_user');
+          window.location.replace('/login.html?redirect=%2Fdashboard.html');
+        });
+      }
+    }
+  }
+
+  const savedUser = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('eduprep_user') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+  if (!savedUser || savedUser.role !== 'admin') {
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAdminForbiddenView();
+    });
     return;
   }
 
@@ -135,10 +177,21 @@
     showError('');
     try {
       const qs = buildQueryString();
-      const token = sessionStorage.getItem('eduprep_jwt') || localStorage.getItem('eduprep_jwt') || '';
+      const token = sessionStorage.getItem('eduprep_jwt') || '';
       const res = await fetch(`/api/analytics${qs ? '?' + qs : ''}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       });
+      if (res.status === 403) {
+        const errBody = await res.json().catch(() => ({}));
+        renderAdminForbiddenView(errBody.message || 'Chỉ tài khoản Admin mới được phép truy cập Dashboard BI.');
+        return;
+      }
+      if (res.status === 401) {
+        sessionStorage.removeItem('eduprep_jwt');
+        sessionStorage.removeItem('eduprep_user');
+        window.location.replace('/login.html?redirect=%2Fdashboard.html');
+        return;
+      }
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
         throw new Error(errBody.message || errBody.error || `HTTP ${res.status}`);
@@ -1115,7 +1168,10 @@
 
     try {
       const qs = buildQueryString({ drillType, value, limit: 120 });
-      const res = await fetch(`/api/analytics/drilldown?${qs}`);
+      const token = sessionStorage.getItem('eduprep_jwt') || '';
+      const res = await fetch(`/api/analytics/drilldown?${qs}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const payload = await res.json();
 

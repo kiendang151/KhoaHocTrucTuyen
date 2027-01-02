@@ -50,9 +50,21 @@ async function listOrders(req, res, parsedUrl) {
   return sendJSON(res, 200, { orders });
 }
 
+async function listVouchers(req, res) {
+  return sendJSON(res, 200, { vouchers: orderService.listVouchers() });
+}
+
+async function previewVoucher(req, res) {
+  const body = await parseBody(req);
+  const result = orderService.previewVoucher(body);
+  return sendJSON(res, 200, result);
+}
+
 module.exports = {
   createOrder,
   confirmOrder,
   cancelOrder,
-  listOrders
+  listOrders,
+  listVouchers,
+  previewVoucher
 };

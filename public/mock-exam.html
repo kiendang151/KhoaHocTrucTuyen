@@ -53,6 +53,28 @@
         }
       },
       {
+        "@type": "Product",
+        "name": "Gói Thành Viên Pro & 5 Khóa Học IELTS EduPrep VN",
+        "brand": { "@type": "Brand", "name": "EduPrep VN" },
+        "offers": {
+          "@type": "AggregateOffer",
+          "lowPrice": 790000,
+          "highPrice": 5990000,
+          "priceCurrency": "VND"
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.9",
+          "reviewCount": 4676
+        },
+        "review": {
+          "@type": "Review",
+          "author": { "@type": "Person", "name": "Trần Quốc Bảo" },
+          "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
+          "reviewBody": "Bài test trình độ IELTS xếp đúng band và gợi ý lộ trình học cực sát năng lực."
+        }
+      },
+      {
         "@type": "FAQPage",
         "mainEntity": [
           {
@@ -232,52 +254,106 @@
                   required
                 >
                 <button type="submit" id="btnUnlockExplanation" class="btn btn-orange">
-                  Mở khóa Lời giải &amp; Nhận Email →
+                  Mở khóa Lời giải &amp; Gửi Bước 1 →
                 </button>
               </div>
               <label style="display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; cursor: pointer;">
-                <input id="chkSendFullSequence" type="checkbox" checked>
-                <span>Kích hoạt mô phỏng đồng thời cả <strong>3 bước Email nuôi dưỡng</strong> để kiểm thử nhanh nhật ký Phễu</span>
+                <input id="chkSendFullSequence" type="checkbox">
+                <span>Kích hoạt mô phỏng đồng thời cả <strong>3 bước Email nuôi dưỡng</strong> (để trống để mô phỏng tuần tự từng bước <code>1 → 2 → 3</code>)</span>
               </label>
             </form>
 
-            <!-- TRẠNG THÁI 3 BƯỚC CỦA PHỄU EMAIL -->
+            <!-- TRẠNG THÁI 3 BƯỚC TUẦN TỰ CỦA PHỄU EMAIL -->
             <div class="funnel-stepper">
-              <div id="funnelStep1Card" class="funnel-step">
-                <div class="funnel-step-num">1</div>
-                <div style="font-weight: 800; font-size: 0.92rem; color: var(--primary-dark);">
-                  Bước 1: Đáp án &amp; Lời giải
+              <div id="funnelStep1Card" class="funnel-step ready">
+                <div>
+                  <div class="funnel-step-head">
+                    <div class="funnel-step-num">1</div>
+                    <span id="step1StatusBadge" class="badge badge-blue">Sẵn sàng (T+0)</span>
+                  </div>
+                  <div style="font-weight: 800; font-size: 0.92rem; color: var(--primary-dark);">
+                    Bước 1: Đáp án &amp; Lời giải
+                  </div>
+                  <p class="text-muted mt-1" style="font-size: 0.82rem;">
+                    Gửi ngay khi nhập Email (Stage: <code>exam_lead</code>). Mở khóa lời giải chi tiết từng câu.
+                  </p>
                 </div>
-                <p class="text-muted mt-1" style="font-size: 0.82rem;">
-                  Gửi ngay sau khi nộp bài thi thử SEO (Stage: <code>exam_lead</code>). Mở khóa giải thích chi tiết.
-                </p>
+                <div class="mt-1">
+                  <button type="button" id="btnPreviewStep1" class="btn btn-outline btn-sm hidden">
+                    Xem Email Bước 1
+                  </button>
+                </div>
               </div>
 
               <div id="funnelStep2Card" class="funnel-step">
-                <div class="funnel-step-num">2</div>
-                <div style="font-weight: 800; font-size: 0.92rem; color: var(--primary-dark);">
-                  Bước 2: Lộ trình &amp; Ebook PDF
+                <div>
+                  <div class="funnel-step-head">
+                    <div class="funnel-step-num">2</div>
+                    <span id="step2StatusBadge" class="badge badge-slate">Đang khóa (T+2)</span>
+                  </div>
+                  <div style="font-weight: 800; font-size: 0.92rem; color: var(--primary-dark);">
+                    Bước 2: Lộ trình &amp; Ebook PDF
+                  </div>
+                  <p class="text-muted mt-1" style="font-size: 0.82rem;">
+                    Gửi lộ trình 8 tuần &amp; Ebook PDF theo điểm thi (Stage: <code>study_roadmap</code>).
+                  </p>
                 </div>
-                <p class="text-muted mt-1" style="font-size: 0.82rem;">
-                  Gửi tài liệu PDF bù đắp lỗ hổng theo điểm thi (Stage: <code>study_roadmap</code>).
-                </p>
-                <button type="button" id="btnTriggerStep2" class="btn btn-peach btn-sm mt-1 hidden">
-                  Gửi Bước 2 ngay
-                </button>
+                <div class="mt-1">
+                  <div id="step2LockHint" class="funnel-lock-hint">🔒 Hoàn thành Bước 1 để mở khóa</div>
+                  <button type="button" id="btnTriggerStep2" class="btn btn-primary btn-sm hidden">
+                    Gửi Email Bước 2 ngay →
+                  </button>
+                  <button type="button" id="btnPreviewStep2" class="btn btn-outline btn-sm hidden">
+                    Xem Email Bước 2
+                  </button>
+                </div>
               </div>
 
               <div id="funnelStep3Card" class="funnel-step">
-                <div class="funnel-step-num">3</div>
-                <div style="font-weight: 800; font-size: 0.92rem; color: var(--primary-dark);">
-                  Bước 3: Học bổng Chuyển đổi
+                <div>
+                  <div class="funnel-step-head">
+                    <div class="funnel-step-num">3</div>
+                    <span id="step3StatusBadge" class="badge badge-slate">Đang khóa (T+5)</span>
+                  </div>
+                  <div style="font-weight: 800; font-size: 0.92rem; color: var(--primary-dark);">
+                    Bước 3: Học bổng Ưu đãi 20%
+                  </div>
+                  <p class="text-muted mt-1" style="font-size: 0.82rem;">
+                    Tặng ưu đãi học bổng mô phỏng 20% (Mã <code>HOCBONG20</code> • Stage: <code>vip_offer</code>).
+                  </p>
                 </div>
-                <p class="text-muted mt-1" style="font-size: 0.82rem;">
-                  Tặng ưu đãi học bổng 20% đăng ký Gói Pro / Khóa học gợi ý (Stage: <code>vip_offer</code>).
-                </p>
-                <button type="button" id="btnTriggerStep3" class="btn btn-peach btn-sm mt-1 hidden">
-                  Gửi Bước 3 ngay
-                </button>
+                <div class="mt-1">
+                  <div id="step3LockHint" class="funnel-lock-hint">🔒 Hoàn thành Bước 2 để mở khóa</div>
+                  <button type="button" id="btnTriggerStep3" class="btn btn-orange btn-sm hidden">
+                    Gửi Email Bước 3 ngay →
+                  </button>
+                  <button type="button" id="btnPreviewStep3" class="btn btn-outline btn-sm hidden">
+                    Xem Email Bước 3
+                  </button>
+                </div>
               </div>
+            </div>
+
+            <!-- HỘP THƯ MÔ PHỎNG (SIMULATED EMAIL PREVIEW) -->
+            <div id="emailPreviewBox" class="email-preview-card hidden" aria-live="polite">
+              <div class="email-preview-toolbar">
+                <strong style="font-size: 0.9rem; color: var(--primary-dark);">
+                  Hộp thư mô phỏng (Email Preview)
+                </strong>
+                <div class="email-preview-tabs">
+                  <button type="button" id="tabEmailStep1" class="email-tab-btn" data-preview-step="1" disabled>
+                    Email Bước 1
+                  </button>
+                  <button type="button" id="tabEmailStep2" class="email-tab-btn" data-preview-step="2" disabled>
+                    Email Bước 2
+                  </button>
+                  <button type="button" id="tabEmailStep3" class="email-tab-btn" data-preview-step="3" disabled>
+                    Email Bước 3 (Ưu đãi)
+                  </button>
+                </div>
+              </div>
+              <div id="emailPreviewMeta" class="email-preview-meta"></div>
+              <div id="emailPreviewBody" class="email-preview-body"></div>
             </div>
           </div>
         </section>

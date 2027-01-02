@@ -11,6 +11,11 @@ async function handleCourseRoutes(req, res, parsedUrl) {
     await courseController.markLessonComplete(req, res, parsedUrl);
     return true;
   }
+  const matPdfMatch = pathname.match(/^\/api\/courses\/materials\/([^/]+)\/pdf$/);
+  if (matPdfMatch && req.method === 'GET') {
+    await courseController.getMaterialPdf(req, res, parsedUrl, decodeURIComponent(matPdfMatch[1]));
+    return true;
+  }
   const pdfMatch = pathname.match(/^\/api\/courses\/([^/]+)\/lessons\/([^/]+)\/pdf$/);
   if (pdfMatch && req.method === 'GET') {
     await courseController.getLessonPdf(

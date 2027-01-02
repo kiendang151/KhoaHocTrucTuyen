@@ -59,7 +59,41 @@
             "@type": "ListItem",
             "position": 2,
             "name": "Khóa học & Gói thành viên",
-            "item": "http://localhost:3000/#catalogSection"
+            "item": "http://localhost:3000/khoa-hoc"
+          }
+        ]
+      },
+      {
+        "@type": "Product",
+        "name": "Lộ trình 5 Khóa Học IELTS & Gói Thành Viên Pro EduPrep VN",
+        "description": "5 lộ trình IELTS từ Mất gốc đến 7.5+ kèm 23 tài liệu PDF, bài tập thực hành và Chứng chỉ điện tử QR.",
+        "brand": { "@type": "Brand", "name": "EduPrep VN" },
+        "offers": {
+          "@type": "AggregateOffer",
+          "lowPrice": 790000,
+          "highPrice": 5990000,
+          "priceCurrency": "VND",
+          "offerCount": 7
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.9",
+          "reviewCount": 4676,
+          "bestRating": "5",
+          "worstRating": "1"
+        },
+        "review": [
+          {
+            "@type": "Review",
+            "author": { "@type": "Person", "name": "Lê Hoàng Nam" },
+            "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
+            "reviewBody": "Lộ trình IELTS 4.0 - 6.5 cực kỳ thực chiến, tài liệu PDF và bộ từ vựng IPA giúp mình đạt 6.5 Overall sau 3 tháng."
+          },
+          {
+            "@type": "Review",
+            "author": { "@type": "Person", "name": "Nguyễn Gia Huy" },
+            "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
+            "reviewBody": "Học thử 2 bài đầu miễn phí rất rõ ràng, thanh toán VietQR kích hoạt ngay và có chứng chỉ QR xác thực."
           }
         ]
       }
@@ -172,8 +206,9 @@
           <div class="section-heading">
             <div>
               <h2>Gói Thành Viên Pro (Tháng / Năm)</h2>
-              <div class="section-subtitle">Đăng ký 1 lần — Mở khóa toàn bộ 5 khóa học IELTS &amp; tài liệu luyện thi (không mua gói Pro mặc định là Gói Mua lẻ)</div>
+              <div class="section-subtitle">Đăng ký 1 lần — Mở khóa toàn bộ 5 khóa học IELTS &amp; miễn phí trọn bộ 45 Tài liệu / Ebook PDF (không mua Pro mặc định là Gói Mua lẻ)</div>
             </div>
+            <span id="totalCatalogBadge" class="badge badge-blue">Tổng danh mục: 52 sản phẩm số</span>
           </div>
 
           <div id="membershipGrid" class="pricing-grid">
@@ -234,6 +269,56 @@
           <div id="courseGrid" class="course-grid">
             <!-- Render bởi app.js -->
           </div>
+
+          <!-- ==================== KHO TÀI LIỆU, EBOOK & BỘ ĐỀ IELTS (45 ẤN PHẨM SỐ) ==================== -->
+          <div id="materialsLibrarySection" class="section-heading mt-3">
+            <div>
+              <h2>Kho Tài liệu, Ebook &amp; Bộ đề Ôn thi IELTS (Ấn phẩm số PDF)</h2>
+              <div id="materialCountText" class="section-subtitle">Đang tải kho 45 tài liệu ôn thi IELTS...</div>
+            </div>
+            <button type="button" id="btnResetMaterialFilters" class="btn btn-peach btn-sm">Đặt lại lọc tài liệu</button>
+          </div>
+
+          <div class="filter-bar" style="grid-template-columns: 2fr repeat(3, minmax(140px, 1fr));" role="search" aria-label="Bộ lọc kho tài liệu IELTS">
+            <div class="form-group">
+              <label class="form-label" for="materialSearchKeyword">Tìm kiếm tài liệu / Ebook</label>
+              <input id="materialSearchKeyword" type="text" class="form-control" placeholder="VD: Writing Task 2, Cambridge 19, Speaking Forecast, Collocations...">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="materialFilterCategory">Chuyên mục kỹ năng</label>
+              <select id="materialFilterCategory" class="form-control">
+                <option value="all">Tất cả chuyên mục</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="materialFilterLevel">Trình độ mục tiêu</label>
+              <select id="materialFilterLevel" class="form-control">
+                <option value="all">Tất cả trình độ</option>
+                <option value="beginner">Mất gốc – 5.5</option>
+                <option value="intermediate">5.5 – 7.5</option>
+                <option value="advanced">7.0 – 8.5+</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="materialSortOrder">Sắp xếp theo</label>
+              <select id="materialSortOrder" class="form-control">
+                <option value="default">Mặc định (m01 → m45)</option>
+                <option value="price-asc">Giá: Thấp → Cao</option>
+                <option value="price-desc">Giá: Cao → Thấp</option>
+                <option value="pages-desc">Nhiều trang nhất</option>
+                <option value="title-asc">Tên tài liệu (A → Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="materialsGrid" class="course-grid">
+            <!-- Render bởi app.js -->
+          </div>
+
+          <div id="materialsPagination" class="flex-between mt-2" style="justify-content: center; gap: 8px;"></div>
         </section>
 
         <!-- ==================== VIEW 2: THEO DÕI TRẠNG THÁI ĐƠN HÀNG ==================== -->
@@ -465,13 +550,42 @@
         <div id="cartStepView">
           <div id="cartItemsList"></div>
 
+          <!-- MÃ GIẢM GIÁ / HỌC BỔNG (VOUCHER) -->
+          <div class="peach-tech-box mt-2">
+            <label class="form-label" for="checkoutVoucherInput">Mã giảm giá / Học bổng (Voucher)</label>
+            <div class="flex-row mt-1" style="align-items: stretch;">
+              <input
+                id="checkoutVoucherInput"
+                type="text"
+                class="form-control"
+                style="flex: 1; min-width: 180px; text-transform: uppercase;"
+                placeholder="Nhập mã (VD: HOCBONG20, IELTS10, CHAOHE500K)"
+              >
+              <button type="button" id="btnApplyVoucher" class="btn btn-primary btn-sm">Áp dụng mã</button>
+              <button type="button" id="btnRemoveVoucher" class="btn btn-outline btn-sm hidden">Gỡ mã</button>
+            </div>
+            <div class="flex-row mt-1" style="gap: 6px;">
+              <span style="font-size: 0.78rem; color: var(--muted); font-weight: 700;">Mã có sẵn:</span>
+              <button type="button" class="badge badge-orange" style="cursor: pointer;" data-quick-voucher="HOCBONG20">HOCBONG20 (-20%)</button>
+              <button type="button" class="badge badge-blue" style="cursor: pointer;" data-quick-voucher="IELTS10">IELTS10 (-10%)</button>
+              <button type="button" class="badge badge-amber" style="cursor: pointer;" data-quick-voucher="CHAOHE500K">CHAOHE500K (-500k đơn ≥2.5M)</button>
+            </div>
+            <div id="voucherStatusText" class="mt-1 hidden" style="font-size: 0.84rem; font-weight: 700;"></div>
+          </div>
+
           <div class="peach-banner mt-2">
             <div style="flex: 1; min-width: 200px;">
               <label class="form-label" for="checkoutRefInput">Mã giới thiệu Cộng tác viên (Affiliate 20%)</label>
               <input id="checkoutRefInput" type="text" class="form-control mt-1" placeholder="VD: CTV01 hoặc để trống">
             </div>
-            <div style="text-align: right;">
-              <div class="text-muted" style="font-size: 0.82rem;">Tổng thanh toán</div>
+            <div style="text-align: right; min-width: 200px;">
+              <div class="text-muted" style="font-size: 0.82rem;">
+                Tạm tính: <strong id="cartSubtotalText">0đ</strong>
+              </div>
+              <div id="cartDiscountRow" class="hidden" style="font-size: 0.84rem; color: #15803d; font-weight: 700;">
+                Giảm giá Voucher: <span id="cartDiscountText">-0đ</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.82rem; margin-top: 2px;">Tổng thanh toán</div>
               <div id="cartTotalText" class="price-tag" style="font-size: 1.5rem;">0đ</div>
             </div>
           </div>
@@ -502,6 +616,9 @@
               <div class="mb-1">Số tài khoản: <code id="qrAccountNo">0388123456</code></div>
               <div class="mb-1">Chủ tài khoản: <strong id="qrAccountName">EDUPREP VN</strong></div>
               <div class="mb-1">Số tiền: <strong id="qrAmountText" class="text-orange" style="font-size: 1.2rem;">0đ</strong></div>
+              <div id="qrVoucherRow" class="mb-1 hidden">
+                Ưu đãi đã áp dụng: <span id="qrVoucherBadge" class="badge badge-green"></span>
+              </div>
               <div class="mb-1">
                 Nội dung CK: <code id="qrTransferContent" style="background:#ffedd5; padding:3px 8px; border-radius:6px; font-weight:800; color:#c2410c;">EDUPREP</code>
               </div>

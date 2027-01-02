@@ -3,6 +3,14 @@ const orderController = require('../controllers/order.controller');
 async function handleOrderRoutes(req, res, parsedUrl) {
   const { pathname } = parsedUrl;
 
+  if (pathname === '/api/orders/vouchers' && req.method === 'GET') {
+    await orderController.listVouchers(req, res, parsedUrl);
+    return true;
+  }
+  if (pathname === '/api/orders/voucher/preview' && req.method === 'POST') {
+    await orderController.previewVoucher(req, res, parsedUrl);
+    return true;
+  }
   if (pathname === '/api/orders' && req.method === 'POST') {
     await orderController.createOrder(req, res, parsedUrl);
     return true;

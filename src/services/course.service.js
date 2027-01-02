@@ -9,10 +9,22 @@ const { AppError } = require('../utils/http');
 const MATERIALS_DIR = path.resolve(__dirname, '..', '..', 'materials');
 
 function listCatalog() {
+  const courses = courseRepo.findAllCourses();
+  const memberships = courseRepo.findAllMemberships();
+  const materials = courseRepo.findAllMaterials();
   return {
-    courses: courseRepo.findAllCourses(),
-    memberships: courseRepo.findAllMemberships()
+    courses,
+    memberships,
+    materials,
+    totalCatalogCount: courses.length + memberships.length + materials.length
   };
+}
+
+function hasMaterialAccess(user, materialId) {
+  if (!user) return false;
+  if (user.role === 'admin') return true;
+  if (user.membership === 'monthly' || user.membership === 'yearly') return true;
+  return Array.isArray(user.purchasedMaterials) && user.purchasedMaterials.includes(materialId);
 }
 
 function getCourseDetail(courseId) {
@@ -101,9 +113,49 @@ function getLessonPdfInfo({ courseId, lessonId }, authPayload, context = {}) {
   };
 }
 
+function getMaterialPdfInfo({ materialId }, authPayload, context = {}) {
+  const userId = authPayload.sub;
+  const user = userRepo.findById(userId);
+  const material = courseRepo.findMaterialById(materialId);
+  if (!user || !material) {
+    throw new AppError(404, 'Không tìm thấy học viên hoặc tài liệu ôn thi.');
+  }
+
+  if (!hasMaterialAccess(user, material.id)) {
+    securityRepo.addLog({
+      type: 'PDF_ACCESS_DENIED',
+      severity: 'medium',
+      userId,
+      email: user.email,
+      ip: context.ip,
+      path: `/api/courses/materials/${material.id}/pdf`,
+      detail: `Tài khoản ${user.email} chưa mua tài liệu ${material.id} nhưng cố tải file PDF.`
+    });
+    throw new AppError(
+      403,
+      'Bạn chưa sở hữu tài liệu này hoặc Gói Thành Viên Pro nên không thể tải file PDF.',
+      'ACCESS_DENIED'
+    );
+  }
+
+  const safeKey = String(material.samplePdfKey || 'c1-l1').replace(/[^a-zA-Z0-9_-]/g, '');
+  const pdfPath = path.join(MATERIALS_DIR, `${safeKey}.pdf`);
+  if (!pdfPath.startsWith(MATERIALS_DIR) || !fs.existsSync(pdfPath)) {
+    throw new AppError(404, 'File PDF của tài liệu này đang được cập nhật.');
+  }
+
+  return {
+    pdfPath,
+    fileName: `EduPrep-${material.id}.pdf`,
+    material
+  };
+}
+
 module.exports = {
   listCatalog,
   getCourseDetail,
   markLessonComplete,
-  getLessonPdfInfo
+  getLessonPdfInfo,
+  getMaterialPdfInfo,
+  hasMaterialAccess
 };

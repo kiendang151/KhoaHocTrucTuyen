@@ -255,30 +255,153 @@ function submitExam(idOrSlug, payload = {}) {
 
 // ==================== PHỄU EMAIL NUÔI DƯỠNG 3 BƯỚC (3-STEP EMAIL FUNNEL) ====================
 
-function buildFunnelStepTemplate(stepNumber, { examTitle, scorePercent, topCourseTitle }) {
-  const courseLabel = topCourseTitle || 'Gói Thành Viên Pro EduPrep';
+function buildFunnelStepTemplate(
+  stepNumber,
+  { examTitle, scorePercent, topCourse = null, recommendations = null }
+) {
+  const courseLabel = (topCourse && topCourse.title) || 'Gói Thành Viên Pro EduPrep';
+  const courseId = (topCourse && topCourse.id) || 'c1';
+  const coursePrice = Number(topCourse && topCourse.price) || 1990000;
+  const bandLabel =
+    (recommendations && recommendations.estimatedBand) ||
+    (scorePercent >= 85
+      ? 'Band 7.0 – 7.5+'
+      : scorePercent >= 65
+        ? 'Band 5.5 – 6.5'
+        : scorePercent >= 45
+          ? 'Band 4.0 – 5.0'
+          : 'Band 0 – 3.5 (Mất gốc)');
+  const studyStrategy =
+    (recommendations && recommendations.studyStrategy) ||
+    'Tập trung củng cố nền tảng ngữ pháp trọng tâm, luyện Reading theo dạng bài và theo dõi tiến độ hàng tuần.';
+
   if (stepNumber === 1) {
     return {
       stage: 'exam_lead',
       stepNumber: 1,
+      sendDelayLabel: 'Ngay lập tức (T+0)',
+      from: 'EduPrep VN <noreply@eduprep.vn>',
       subject: `[EduPrep - Bước 1/3] Kết quả (${scorePercent}%) & Đáp án giải thích chi tiết: ${examTitle}`,
-      preview: `Gửi ngay đáp án từng câu kèm giải thích ngữ pháp/công thức chi tiết cho bài thi "${examTitle}".`
+      preview: `Gửi ngay đáp án từng câu kèm giải thích ngữ pháp/công thức chi tiết cho bài thi "${examTitle}".`,
+      emailDetail: {
+        stepNumber: 1,
+        stage: 'exam_lead',
+        sendDelayLabel: 'Ngay lập tức (T+0)',
+        from: 'EduPrep VN <noreply@eduprep.vn>',
+        greeting: 'Chào bạn, cảm ơn bạn đã hoàn thành bài kiểm tra trình độ IELTS đầu vào tại EduPrep VN!',
+        summary: `Bạn đạt ${scorePercent}% trong bài "${examTitle}" (ước lượng trình độ hiện tại: ${bandLabel}). Toàn bộ đáp án và lời giải chi tiết từng câu đã được mở khóa ngay trên trang thi thử.`,
+        highlights: [
+          `Điểm đạt được: ${scorePercent}% • Trình độ ước lượng: ${bandLabel}`,
+          `Khóa học phù hợp nhất được đề xuất: ${courseLabel}`,
+          'Đã mở khóa 100% lời giải giải thích ngữ pháp, từ vựng & bẫy đề thi cho từng câu hỏi.'
+        ],
+        ctaLabel: 'Xem lời giải chi tiết ở trên ↑',
+        ctaAction: 'scroll-explanations'
+      }
     };
   }
+
   if (stepNumber === 2) {
+    const canFreeTrial = ['c1', 'c2'].includes(courseId);
     return {
       stage: 'study_roadmap',
       stepNumber: 2,
+      sendDelayLabel: 'Mô phỏng Ngày +2 (T+2)',
+      from: 'Cố vấn Học tập EduPrep <advisor@eduprep.vn>',
       subject: `[EduPrep - Bước 2/3] Lộ trình ôn tập cá nhân hóa & Ebook PDF dành riêng cho mức điểm ${scorePercent}%`,
-      preview: `Phân tích lỗ hổng kiến thức và tặng bộ tài liệu PDF luyện tập bổ trợ cho khóa "${courseLabel}".`
+      preview: `Phân tích lỗ hổng kiến thức và tặng bộ tài liệu PDF luyện tập bổ trợ cho khóa "${courseLabel}".`,
+      emailDetail: {
+        stepNumber: 2,
+        stage: 'study_roadmap',
+        sendDelayLabel: 'Mô phỏng Ngày +2 (T+2)',
+        from: 'Cố vấn Học tập EduPrep <advisor@eduprep.vn>',
+        greeting: 'Đã 2 ngày kể từ bài test đầu vào — EduPrep gửi riêng cho bạn Lộ trình ôn tập & Ebook PDF!',
+        summary: `Dựa trên kết quả ${scorePercent}% (${bandLabel}), đội ngũ học thuật EduPrep thiết kế lộ trình bứt phá 8 tuần tập trung đúng các lỗ hổng kiến thức của bạn.`,
+        highlights: [
+          `Chiến lược đề xuất: ${studyStrategy}`,
+          `Khóa học mục tiêu: ${courseLabel}`,
+          'Tuần 1–2: Vá lỗ hổng ngữ pháp cốt lõi & 300 từ vựng học thuật tần suất cao.',
+          'Tuần 3–6: Luyện chuyên sâu từng dạng đề Reading/Grammar & chữa bài tập thực hành.',
+          'Tuần 7–8: Tổng ôn đề thi thật theo áp lực thời gian và nhận chứng chỉ điện tử QR.'
+        ],
+        attachmentName: `Ebook_Lo_Trinh_${courseId.toUpperCase()}_EduPrep_2026.pdf`,
+        attachmentMeta: 'PDF Học thuật • 42 trang • Tặng miễn phí cho học viên trong Phễu Email',
+        ctaLabel: canFreeTrial ? 'Vào học thử miễn phí 2 bài đầu →' : 'Xem chi tiết khung chương trình →',
+        ctaHref: canFreeTrial
+          ? `/course.html?courseId=${encodeURIComponent(courseId)}`
+          : `/index.html?viewCourse=${encodeURIComponent(courseId)}`
+      }
     };
   }
+
+  const discountedCoursePrice = Math.round(coursePrice * 0.8);
+  const proMonthlyPrice = 790000;
+  const proYearlyPrice = 5990000;
+
   return {
     stage: 'vip_offer',
     stepNumber: 3,
-    subject: `[EduPrep - Bước 3/3] Ưu đãi học bổng giảm 20% khi đăng ký "${courseLabel}" hôm nay`,
-    preview: `Mã ưu đãi học viên tiềm năng từ phễu thi thử SEO — mở khóa toàn bộ video bài giảng & chứng chỉ QR.`
+    sendDelayLabel: 'Mô phỏng Ngày +5 (T+5)',
+    from: 'Phòng Tuyển sinh EduPrep <scholarship@eduprep.vn>',
+    subject: `[EduPrep - Bước 3/3] Ưu đãi học bổng giảm 20% (Mã HOCBONG20) khi đăng ký "${courseLabel}" hôm nay`,
+    preview: `Tặng suất học bổng mô phỏng giảm 20% (mã HOCBONG20) cho học viên tiềm năng từ phễu thi thử SEO.`,
+    emailDetail: {
+      stepNumber: 3,
+      stage: 'vip_offer',
+      sendDelayLabel: 'Mô phỏng Ngày +5 (T+5)',
+      from: 'Phòng Tuyển sinh EduPrep <scholarship@eduprep.vn>',
+      greeting: 'Chúc mừng bạn nhận được Suất Học Bổng Chuyển Đổi 20% dành riêng cho học viên đã làm Test đầu vào!',
+      summary: `Để tiếp thêm động lực cho mục tiêu chinh phục "${courseLabel}", EduPrep VN gửi tặng bạn ưu đãi học bổng 20% có hiệu lực trong 48 giờ.`,
+      highlights: [
+        `Áp dụng cho khóa gợi ý "${courseLabel}" hoặc nâng cấp Gói Thành Viên Pro (mở khóa toàn bộ 5 khóa IELTS).`,
+        'Quyền lợi trọn gói: Video bài giảng HD, Slide PDF chuẩn học thuật, Bộ từ vựng IPA phát âm, Quiz luyện tập & Chứng chỉ điện tử xác thực QR.',
+        'Hỗ trợ thanh toán VietQR tự động kích hoạt quyền học ngay lập tức.'
+      ],
+      offer: {
+        code: 'HOCBONG20',
+        discountPercent: 20,
+        validHours: 48,
+        isSimulated: false,
+        courseId,
+        courseTitle: courseLabel,
+        originalCoursePrice: coursePrice,
+        discountedCoursePrice,
+        proMonthlyOriginal: proMonthlyPrice,
+        proMonthlyDiscounted: Math.round(proMonthlyPrice * 0.8),
+        proYearlyOriginal: proYearlyPrice,
+        proYearlyDiscounted: Math.round(proYearlyPrice * 0.8),
+        note: 'Nhập mã HOCBONG20 tại khung Giỏ hàng & Thanh toán VietQR (hoặc bấm nút Đăng ký bên dưới để tự động áp mã giảm 20% trực tiếp vào số tiền VietQR).'
+      },
+      ctaLabel: `Đăng ký ${courseLabel} (-20%) →`,
+      ctaHref: `/index.html?buyCourse=${encodeURIComponent(courseId)}&voucher=HOCBONG20`,
+      secondaryCtaLabel: 'Đăng ký Gói Pro Năm (-20%)',
+      secondaryCtaHref: '/index.html?buyPlan=yearly&voucher=HOCBONG20'
+    }
   };
+}
+
+function buildEmailPreviewsForLogs(logsForEmail, { examTitle, scorePercent, topCourse, recommendations }) {
+  const previews = {};
+  for (const stepNum of [1, 2, 3]) {
+    const stageKey = stepNum === 1 ? 'exam_lead' : stepNum === 2 ? 'study_roadmap' : 'vip_offer';
+    const matched = logsForEmail.find(l => l.stage === stageKey || Number(l.stepNumber) === stepNum);
+    if (matched) {
+      const tpl = buildFunnelStepTemplate(stepNum, {
+        examTitle,
+        scorePercent: matched.scorePercent !== null && matched.scorePercent !== undefined ? matched.scorePercent : scorePercent,
+        topCourse,
+        recommendations
+      });
+      previews[stepNum] = {
+        ...tpl.emailDetail,
+        logId: matched.id,
+        email: matched.email,
+        subject: matched.subject || tpl.subject,
+        sentAt: matched.sentAt
+      };
+    }
+  }
+  return previews;
 }
 
 function subscribeEmailFunnel(payload = {}) {
@@ -298,43 +421,52 @@ function subscribeEmailFunnel(payload = {}) {
   const graded = gradeAnswers(exam, payload.answers || {});
   const recommendations = buildSmartRecommendations(exam, graded.scorePercent);
   const topCourse = recommendations.recommendedCourses[0] || null;
+  const existingLogs = marketingRepo.findEmailLogs({ email });
 
-  const step1Meta = buildFunnelStepTemplate(1, {
-    examTitle: exam.title,
-    scorePercent: graded.scorePercent,
-    topCourseTitle: topCourse ? topCourse.title : null
-  });
+  const hasStep = stepNum => {
+    const stageKey = stepNum === 1 ? 'exam_lead' : stepNum === 2 ? 'study_roadmap' : 'vip_offer';
+    return existingLogs.some(l => l.stage === stageKey || Number(l.stepNumber) === stepNum);
+  };
 
   const sentLogs = [];
-  sentLogs.push(
-    marketingRepo.addEmailLog({
-      email,
-      ...step1Meta,
-      examId: exam.id,
-      scorePercent: graded.scorePercent,
-      recommendedCourseId: topCourse ? topCourse.id : null
-    })
-  );
+  const stepsToRun = payload.sendFullSequence ? [1, 2, 3] : [1];
 
-  // Cho phép kích hoạt mô phỏng trọn bộ 3 bước nuôi dưỡng nếu người dùng chọn
-  if (payload.sendFullSequence) {
-    for (const stepNum of [2, 3]) {
-      const meta = buildFunnelStepTemplate(stepNum, {
-        examTitle: exam.title,
+  for (const stepNum of stepsToRun) {
+    if (hasStep(stepNum)) continue;
+    const meta = buildFunnelStepTemplate(stepNum, {
+      examTitle: exam.title,
+      scorePercent: graded.scorePercent,
+      topCourse,
+      recommendations
+    });
+    sentLogs.push(
+      marketingRepo.addEmailLog({
+        email,
+        stage: meta.stage,
+        stepNumber: meta.stepNumber,
+        subject: meta.subject,
+        preview: meta.preview,
+        examId: exam.id,
         scorePercent: graded.scorePercent,
-        topCourseTitle: topCourse ? topCourse.title : null
-      });
-      sentLogs.push(
-        marketingRepo.addEmailLog({
-          email,
-          ...meta,
-          examId: exam.id,
-          scorePercent: graded.scorePercent,
-          recommendedCourseId: topCourse ? topCourse.id : null
-        })
-      );
-    }
+        recommendedCourseId: topCourse ? topCourse.id : null
+      })
+    );
+    marketingRepo.addEventLog({
+      eventName: `email_funnel_step_${stepNum}`,
+      courseId: topCourse ? topCourse.id : null,
+      utmSource: 'seo',
+      utmCampaign: exam.slug,
+      path: `/thi-thu/${exam.slug}`
+    });
   }
+
+  const allLogsForEmail = marketingRepo.findEmailLogs({ email });
+  const emailPreviews = buildEmailPreviewsForLogs(allLogsForEmail, {
+    examTitle: exam.title,
+    scorePercent: graded.scorePercent,
+    topCourse,
+    recommendations
+  });
 
   return {
     unlocked: true,
@@ -344,7 +476,8 @@ function subscribeEmailFunnel(payload = {}) {
     questionResults: graded.details,
     recommendations,
     sentLogs,
-    allLogsForEmail: marketingRepo.findEmailLogs({ email })
+    allLogsForEmail,
+    emailPreviews
   };
 }
 
@@ -359,6 +492,24 @@ function advanceEmailFunnelStep(payload = {}) {
     throw new AppError(400, 'Bước nuôi dưỡng tiếp theo chỉ nhận giá trị 2 hoặc 3.');
   }
 
+  const existingLogs = marketingRepo.findEmailLogs({ email });
+  const hasStep1 = existingLogs.some(l => l.stage === 'exam_lead' || Number(l.stepNumber) === 1);
+  const hasStep2 = existingLogs.some(l => l.stage === 'study_roadmap' || Number(l.stepNumber) === 2);
+  const hasStep3 = existingLogs.some(l => l.stage === 'vip_offer' || Number(l.stepNumber) === 3);
+
+  if (!hasStep1) {
+    throw new AppError(
+      400,
+      'Vui lòng hoàn thành Bước 1 (nhập Email mở khóa lời giải) trước khi chuyển sang bước tiếp theo.'
+    );
+  }
+  if (stepNumber === 3 && !hasStep2) {
+    throw new AppError(
+      400,
+      'Vui lòng gửi và hoàn thành Bước 2 (Lộ trình & Ebook PDF) trước khi mở khóa Bước 3.'
+    );
+  }
+
   const exam = payload.examId
     ? marketingRepo.findExamByIdOrSlug(payload.examId)
     : marketingRepo.findAllExams()[0];
@@ -369,23 +520,53 @@ function advanceEmailFunnelStep(payload = {}) {
     : { recommendedCourses: [] };
   const topCourse = recommendations.recommendedCourses[0] || null;
 
-  const meta = buildFunnelStepTemplate(stepNumber, {
+  const alreadySent = (stepNumber === 2 && hasStep2) || (stepNumber === 3 && hasStep3);
+  let logEntry = null;
+
+  if (!alreadySent) {
+    const meta = buildFunnelStepTemplate(stepNumber, {
+      examTitle: exam ? exam.title : 'Đề thi thử EduPrep',
+      scorePercent,
+      topCourse,
+      recommendations
+    });
+
+    logEntry = marketingRepo.addEmailLog({
+      email,
+      stage: meta.stage,
+      stepNumber: meta.stepNumber,
+      subject: meta.subject,
+      preview: meta.preview,
+      examId: exam ? exam.id : null,
+      scorePercent,
+      recommendedCourseId: topCourse ? topCourse.id : null
+    });
+
+    marketingRepo.addEventLog({
+      eventName: `email_funnel_step_${stepNumber}`,
+      courseId: topCourse ? topCourse.id : null,
+      utmSource: 'seo',
+      utmCampaign: exam ? exam.slug : 'mock_exam',
+      path: exam ? `/thi-thu/${exam.slug}` : '/thi-thu'
+    });
+  } else {
+    const stageKey = stepNumber === 2 ? 'study_roadmap' : 'vip_offer';
+    logEntry = existingLogs.find(l => l.stage === stageKey || Number(l.stepNumber) === stepNumber);
+  }
+
+  const allLogsForEmail = marketingRepo.findEmailLogs({ email });
+  const emailPreviews = buildEmailPreviewsForLogs(allLogsForEmail, {
     examTitle: exam ? exam.title : 'Đề thi thử EduPrep',
     scorePercent,
-    topCourseTitle: topCourse ? topCourse.title : null
-  });
-
-  const logEntry = marketingRepo.addEmailLog({
-    email,
-    ...meta,
-    examId: exam ? exam.id : null,
-    scorePercent,
-    recommendedCourseId: topCourse ? topCourse.id : null
+    topCourse,
+    recommendations
   });
 
   return {
+    alreadySent,
     logEntry,
-    allLogsForEmail: marketingRepo.findEmailLogs({ email })
+    allLogsForEmail,
+    emailPreviews
   };
 }
 

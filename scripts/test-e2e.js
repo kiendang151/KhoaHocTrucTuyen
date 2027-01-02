@@ -113,17 +113,65 @@ async function main() {
     assert.strictEqual(forbidden.status, 403, 'Học viên gọi /api/admin/orders phải bị chặn 403');
   });
 
-  // 3. Danh mục 5 khóa IELTS + 2 Gói Pro (790k / 5.99M) + Chứng chỉ QR
-  await test('Danh mục gồm 5 khóa IELTS, 2 Gói Pro (790k/5.99M) & xác thực Chứng chỉ QR công khai', async () => {
+  // 3. Danh mục 52 sản phẩm số (5 khóa IELTS + 2 Gói Pro + 45 Tài liệu PDF) + Chứng chỉ QR
+  await test('Danh mục gồm 52 sản phẩm số (5 khóa IELTS, 2 Gói Pro 790k/5.99M, 45 Tài liệu PDF) & Chứng chỉ QR', async () => {
     const r = await reqJson('/api/courses');
     assert.strictEqual(r.status, 200);
     assert.strictEqual(r.data.courses.length, 5, `Cần đúng 5 khóa IELTS, nhận ${r.data.courses.length}`);
     assert.strictEqual(r.data.memberships.length, 2, 'Cần đúng 2 gói Pro (Tháng & Năm)');
+    assert.strictEqual(r.data.materials.length, 45, `Cần đúng 45 tài liệu IELTS, nhận ${r.data.materials.length}`);
+    assert.strictEqual(r.data.totalCatalogCount, 52);
 
     const monthly = r.data.memberships.find(m => m.id === 'monthly');
     const yearly = r.data.memberships.find(m => m.id === 'yearly');
     assert.strictEqual(monthly.price, 790000);
     assert.strictEqual(yearly.price, 5990000);
+
+    // Kiểm tra bảo vệ PDF tài liệu m01: chưa mua -> 403, Pro -> 200 %PDF-, mua + confirm -> 200 %PDF- & chặn mua lại 409
+    const matDenied = await fetch(
+      `${BASE_URL}/api/courses/materials/m01/pdf?token=${encodeURIComponent(retailToken)}`
+    );
+    assert.strictEqual(matDenied.status, 403, 'Chưa mua m01 phải bị chặn 403');
+
+    const matProOk = await fetch(
+      `${BASE_URL}/api/courses/materials/m01/pdf?token=${encodeURIComponent(proToken)}`
+    );
+    assert.strictEqual(matProOk.status, 200, 'Tài khoản Pro phải tải được PDF m01 miễn phí');
+    const proBuf = Buffer.from(await matProOk.arrayBuffer());
+    assert.strictEqual(proBuf.slice(0, 5).toString(), '%PDF-');
+
+    const buyMat = await reqJson('/api/orders', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${retailToken}` },
+      body: JSON.stringify({
+        type: 'material',
+        itemId: 'm01',
+        voucherCode: 'HOCBONG20',
+        clientAmount: 159200
+      })
+    });
+    assert.strictEqual(buyMat.status, 201);
+    assert.strictEqual(buyMat.data.order.amount, 159200);
+
+    const confirmMat = await reqJson(`/api/orders/${encodeURIComponent(buyMat.data.order.id)}/confirm`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${retailToken}` },
+      body: JSON.stringify({})
+    });
+    assert.strictEqual(confirmMat.status, 200);
+
+    const matBoughtOk = await fetch(
+      `${BASE_URL}/api/courses/materials/m01/pdf?token=${encodeURIComponent(retailToken)}`
+    );
+    assert.strictEqual(matBoughtOk.status, 200, 'Sau khi mua m01 phải tải được PDF 200');
+
+    const dupMat = await reqJson('/api/orders', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${retailToken}` },
+      body: JSON.stringify({ type: 'material', itemId: 'm01', clientAmount: 199000 })
+    });
+    assert.strictEqual(dupMat.status, 409, 'Đã mua m01 không được mua lại');
+    assert.strictEqual(dupMat.data.error, 'ALREADY_OWNED');
 
     const cert = await reqJson('/api/certificates/verify?code=CERT-2026-8801');
     assert.strictEqual(cert.status, 200);
@@ -220,6 +268,61 @@ async function main() {
     assert.strictEqual(fakePrice.status, 400);
     assert.strictEqual(fakePrice.data.error, 'PAYMENT_INTEGRITY_VIOLATION');
 
+    // Áp mã Voucher HOCBONG20 (-20%) trên khóa c3 (2.990.000đ -> 2.392.000đ) cho học viên chưa mua c3 & mã sai trả 400
+    const badVoucher = await reqJson('/api/orders/voucher/preview', {
+      method: 'POST',
+      body: JSON.stringify({ voucherCode: 'KHONGTONTAI', items: [{ type: 'course', itemId: 'c3' }] })
+    });
+    assert.strictEqual(badVoucher.status, 400, 'Mã giảm giá không tồn tại phải trả 400');
+
+    const preview20 = await reqJson('/api/orders/voucher/preview', {
+      method: 'POST',
+      body: JSON.stringify({ voucherCode: 'HOCBONG20', items: [{ type: 'course', itemId: 'c3' }] })
+    });
+    assert.strictEqual(preview20.status, 200);
+    assert.strictEqual(preview20.data.discountAmount, 598000);
+    assert.strictEqual(preview20.data.finalTotal, 2392000);
+
+    const discountedOrder = await reqJson('/api/orders', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${retailToken}` },
+      body: JSON.stringify({
+        type: 'course',
+        itemId: 'c3',
+        voucherCode: 'HOCBONG20',
+        clientAmount: 2392000
+      })
+    });
+    assert.strictEqual(discountedOrder.status, 201);
+    assert.strictEqual(discountedOrder.data.order.amount, 2392000);
+    assert.strictEqual(discountedOrder.data.order.voucherCode, 'HOCBONG20');
+    assert.ok(discountedOrder.data.vietqr.vietqrUrl.includes('amount=2392000'));
+
+    // Chặn mua lại khóa/gói đã sở hữu (409 ALREADY_OWNED)
+    const dupCourseOwned = await reqJson('/api/orders', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${retailToken}` },
+      body: JSON.stringify({ type: 'course', itemId: 'c1', clientAmount: 1490000 })
+    });
+    assert.strictEqual(dupCourseOwned.status, 409, 'User đã mua c1 không được mua lại c1');
+    assert.strictEqual(dupCourseOwned.data.error, 'ALREADY_OWNED');
+
+    const dupProCourse = await reqJson('/api/orders', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${proToken}` },
+      body: JSON.stringify({ type: 'course', itemId: 'c2', clientAmount: 1990000 })
+    });
+    assert.strictEqual(dupProCourse.status, 409, 'User Pro không được mua lẻ khóa học');
+    assert.strictEqual(dupProCourse.data.error, 'ALREADY_OWNED');
+
+    const dupProPlan = await reqJson('/api/orders', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${proToken}` },
+      body: JSON.stringify({ type: 'yearly', itemId: 'yearly', clientAmount: 5990000 })
+    });
+    assert.strictEqual(dupProPlan.status, 409, 'User Pro Năm không được mua lại Pro Năm');
+    assert.strictEqual(dupProPlan.data.error, 'ALREADY_OWNED');
+
     const botClick = await reqJson('/api/marketing/affiliates/click', {
       method: 'POST',
       headers: { 'User-Agent': 'python-requests/2.31.0' },
@@ -230,9 +333,63 @@ async function main() {
     assert.strictEqual(botClick.data.blockedReason, 'BOT_TRAFFIC_DETECTED');
   });
 
-  // 7. Kiểm tra toàn bộ 5 biểu đồ Dashboard BI, bộ lọc động & 6 chế độ Drill-down
-  await test('GET /api/analytics trả đủ 5 biểu đồ tương tác + bộ lọc động + 6 chế độ Drill-down', async () => {
-    const r = await reqJson('/api/analytics');
+  // 6b. Phễu Email 3 bước tuần tự (1 -> chặn nhảy sang 3 -> 2 -> 3 kèm ưu đãi mô phỏng HOCBONG20) & chế độ 3 bước đồng thời
+  await test('Phễu Email tuần tự 1 → 2 → 3 (chặn nhảy cóc, có ưu đãi mô phỏng HOCBONG20) & chế độ cả 3 bước', async () => {
+    const examId = 'exam-ielts-placement-01';
+    const seqEmail = `e2e.step.${Date.now()}@eduprep.vn`;
+    const step1 = await reqJson('/api/marketing/email-funnel/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ email: seqEmail, examId, answers: {}, sendFullSequence: false })
+    });
+    assert.strictEqual(step1.status, 201);
+    assert.strictEqual(step1.data.sentLogs.length, 1, 'Chế độ tuần tự chỉ gửi Bước 1');
+    assert.ok(step1.data.emailPreviews && step1.data.emailPreviews['1']);
+
+    // Chặn nhảy cóc từ Bước 1 sang Bước 3
+    const skipTo3 = await reqJson('/api/marketing/email-funnel/advance', {
+      method: 'POST',
+      body: JSON.stringify({ email: seqEmail, stepNumber: 3, examId, scorePercent: 60 })
+    });
+    assert.strictEqual(skipTo3.status, 400, 'Chưa làm Bước 2 không được phép nhảy sang Bước 3');
+
+    // Gửi Bước 2 -> 201
+    const step2 = await reqJson('/api/marketing/email-funnel/advance', {
+      method: 'POST',
+      body: JSON.stringify({ email: seqEmail, stepNumber: 2, examId, scorePercent: 60 })
+    });
+    assert.strictEqual(step2.status, 201);
+    assert.strictEqual(step2.data.logEntry.stage, 'study_roadmap');
+    assert.ok(step2.data.emailPreviews['2'].attachmentName.endsWith('.pdf'));
+
+    // Gửi Bước 3 -> 201 kèm ưu đãi mô phỏng HOCBONG20
+    const step3 = await reqJson('/api/marketing/email-funnel/advance', {
+      method: 'POST',
+      body: JSON.stringify({ email: seqEmail, stepNumber: 3, examId, scorePercent: 60 })
+    });
+    assert.strictEqual(step3.status, 201);
+    assert.strictEqual(step3.data.logEntry.stage, 'vip_offer');
+    assert.strictEqual(step3.data.emailPreviews['3'].offer.code, 'HOCBONG20');
+    assert.strictEqual(step3.data.emailPreviews['3'].offer.discountPercent, 20);
+
+    // Chế độ tích checkbox gửi đồng thời cả 3 bước
+    const fullEmail = `e2e.full.${Date.now()}@eduprep.vn`;
+    const fullRes = await reqJson('/api/marketing/email-funnel/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ email: fullEmail, examId, answers: {}, sendFullSequence: true })
+    });
+    assert.strictEqual(fullRes.status, 201);
+    assert.strictEqual(fullRes.data.sentLogs.length, 3, 'Checkbox 3 bước phải gửi đủ 3 bước');
+  });
+
+  // 7. Kiểm tra phân quyền Admin cho Dashboard BI (học viên 403, Admin 200) + 5 biểu đồ + 6 chế độ Drill-down
+  await test('Dashboard BI (/api/analytics*) chặn học viên 403, Admin nhận đủ 5 biểu đồ + 6 chế độ Drill-down', async () => {
+    const studentDenied = await reqJson('/api/analytics', {
+      headers: { Authorization: `Bearer ${proToken}` }
+    });
+    assert.strictEqual(studentDenied.status, 403, 'Học viên gọi /api/analytics phải bị chặn 403');
+
+    const adminHeaders = { Authorization: `Bearer ${adminToken}` };
+    const r = await reqJson('/api/analytics', { headers: adminHeaders });
     assert.strictEqual(r.status, 200);
     const d = r.data;
 
@@ -243,7 +400,7 @@ async function main() {
     assert.strictEqual(d.ltvBySource.length, 5);
     assert.strictEqual(d.securityMonitoring.categories.length, 5);
 
-    const bySource = await reqJson('/api/analytics?source=seo');
+    const bySource = await reqJson('/api/analytics?source=seo', { headers: adminHeaders });
     assert.strictEqual(bySource.status, 200);
     assert.ok(bySource.data.kpis.totalOrders > 0);
 
@@ -256,7 +413,7 @@ async function main() {
       'drillType=product&value=c1'
     ];
     for (const qs of drillCases) {
-      const dr = await reqJson(`/api/analytics/drilldown?${qs}`);
+      const dr = await reqJson(`/api/analytics/drilldown?${qs}`, { headers: adminHeaders });
       assert.strictEqual(dr.status, 200, `Drilldown lỗi: ${qs}`);
       assert.ok(dr.data.rows.length > 0, `Drilldown ${qs} phải có dữ liệu`);
     }

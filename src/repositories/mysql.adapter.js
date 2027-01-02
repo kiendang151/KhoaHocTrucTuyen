@@ -92,6 +92,8 @@ async function saveSnapshotToMySQL(data) {
       'orders',
       'affiliates',
       'user_progress',
+      'user_purchased_materials',
+      'study_materials',
       'user_purchased_courses',
       'lessons',
       'courses',
@@ -184,6 +186,39 @@ async function saveSnapshotToMySQL(data) {
       }
     }
     await batchInsert(conn, 'user_purchased_courses', ['user_id', 'course_id'], upcRows);
+
+    // 5b. study_materials & user_purchased_materials
+    const materialsList = Array.isArray(data.materials) ? data.materials : [];
+    await batchInsert(
+      conn,
+      'study_materials',
+      ['id', 'title', 'category', 'level', 'format', 'pages', 'price', 'author', 'description', 'sample_pdf_key'],
+      materialsList.map(m => [
+        m.id,
+        m.title,
+        m.category || 'IELTS Writing',
+        m.level || null,
+        m.format || 'Ebook PDF',
+        Number(m.pages) || 80,
+        Number(m.price) || 99000,
+        m.author || 'Hội đồng Học thuật EduPrep VN',
+        m.description || '',
+        m.samplePdfKey || 'c1-l1'
+      ])
+    );
+
+    const validMaterialIds = new Set(materialsList.map(m => m.id));
+    const upmRows = [];
+    for (const u of (data.users || [])) {
+      const seen = new Set();
+      for (const mid of (u.purchasedMaterials || [])) {
+        if (validMaterialIds.has(mid) && !seen.has(mid)) {
+          seen.add(mid);
+          upmRows.push([u.id, mid]);
+        }
+      }
+    }
+    await batchInsert(conn, 'user_purchased_materials', ['user_id', 'material_id'], upmRows);
 
     // 6. user_progress
     const progRows = [];
@@ -368,6 +403,8 @@ async function loadSnapshotFromMySQL() {
     [courseRows],
     [lessonRows],
     [upcRows],
+    [materialRows],
+    [upmRows],
     [progRows],
     [affRows],
     [orderRows],
@@ -382,6 +419,8 @@ async function loadSnapshotFromMySQL() {
     pool.query('SELECT * FROM courses'),
     pool.query('SELECT * FROM lessons ORDER BY course_id, sort_order'),
     pool.query('SELECT * FROM user_purchased_courses'),
+    pool.query('SELECT * FROM study_materials ORDER BY id'),
+    pool.query('SELECT * FROM user_purchased_materials'),
     pool.query('SELECT * FROM user_progress'),
     pool.query('SELECT * FROM affiliates'),
     pool.query('SELECT * FROM orders ORDER BY created_at'),
@@ -396,6 +435,12 @@ async function loadSnapshotFromMySQL() {
   for (const r of upcRows) {
     if (!purchasedByUser.has(r.user_id)) purchasedByUser.set(r.user_id, []);
     purchasedByUser.get(r.user_id).push(r.course_id);
+  }
+
+  const purchasedMaterialsByUser = new Map();
+  for (const r of upmRows) {
+    if (!purchasedMaterialsByUser.has(r.user_id)) purchasedMaterialsByUser.set(r.user_id, []);
+    purchasedMaterialsByUser.get(r.user_id).push(r.material_id);
   }
 
   const lessonsByCourse = new Map();
@@ -424,6 +469,7 @@ async function loadSnapshotFromMySQL() {
       role: u.role,
       membership: u.membership,
       purchasedCourses: purchasedByUser.get(u.id) || [],
+      purchasedMaterials: purchasedMaterialsByUser.get(u.id) || [],
       activeDeviceId: u.active_device_id,
       lastHeartbeat: Number(u.last_heartbeat) || 0,
       source: u.source,
@@ -452,6 +498,19 @@ async function loadSnapshotFromMySQL() {
       instructor: c.instructor,
       description: c.description,
       lessons: lessonsByCourse.get(c.id) || []
+    })),
+    materials: materialRows.map(m => ({
+      id: m.id,
+      title: m.title,
+      category: m.category,
+      level: m.level,
+      format: m.format,
+      pages: Number(m.pages) || 80,
+      price: Number(m.price) || 0,
+      author: m.author,
+      description: m.description,
+      productType: 'material',
+      samplePdfKey: m.sample_pdf_key || 'c1-l1'
     })),
     progress,
     orders: orderRows.map(o => ({

@@ -7,6 +7,14 @@
     return;
   }
 
+  try {
+    const u = JSON.parse(sessionStorage.getItem('eduprep_user') || 'null');
+    const isAdmin = Boolean(u && u.role === 'admin');
+    document.querySelectorAll('a[href="/dashboard.html"], a[href="/bang-dieu-khien"]').forEach(el => {
+      el.style.display = isAdmin ? '' : 'none';
+    });
+  } catch {}
+
   const REF_STORAGE_KEY = 'eduprep_ref_code';
 
   const state = {

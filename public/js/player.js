@@ -195,6 +195,9 @@
     if (adminHeroCard) adminHeroCard.style.display = isAdmin ? 'block' : 'none';
     if (adminTtlWrap) adminTtlWrap.style.display = isAdmin ? 'inline-flex' : 'none';
     if (adminSecDetails) adminSecDetails.style.display = isAdmin ? 'block' : 'none';
+    document.querySelectorAll('a[href="/dashboard.html"], a[href="/bang-dieu-khien"]').forEach(el => {
+      el.style.display = isAdmin ? '' : 'none';
+    });
   }
 
   function updateAddressBarWithSignedUrl({ courseId, lessonId, userId, devId, expires, sig }) {

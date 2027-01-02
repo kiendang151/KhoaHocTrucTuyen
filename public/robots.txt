@@ -3,8 +3,12 @@ User-agent: *
 Allow: /
 Allow: /index.html
 Allow: /mock-exam.html
+Allow: /thi-thu
+Allow: /thi-thu/
+Allow: /khoa-hoc
 Allow: /affiliate.html
 Allow: /verify.html
+Allow: /xac-thuc-chung-chi
 Allow: /course.html
 Disallow: /api/
 Disallow: /api/admin/

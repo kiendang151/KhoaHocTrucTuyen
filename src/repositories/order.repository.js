@@ -50,6 +50,11 @@ function markOrderPaidAndGrantAccess(orderId) {
     if (!user.purchasedCourses.includes(order.itemId)) {
       user.purchasedCourses.push(order.itemId);
     }
+  } else if (order.type === 'material') {
+    if (!Array.isArray(user.purchasedMaterials)) user.purchasedMaterials = [];
+    if (!user.purchasedMaterials.includes(order.itemId)) {
+      user.purchasedMaterials.push(order.itemId);
+    }
   }
 
   // Chỉ cộng hoa hồng Affiliate 1 lần khi chuyển sang paid

@@ -1,4 +1,12 @@
 (() => {
+  try {
+    const u = JSON.parse(sessionStorage.getItem('eduprep_user') || 'null');
+    const isAdmin = Boolean(u && u.role === 'admin');
+    document.querySelectorAll('a[href="/dashboard.html"], a[href="/bang-dieu-khien"]').forEach(el => {
+      el.style.display = isAdmin ? '' : 'none';
+    });
+  } catch {}
+
   const input = document.getElementById('certCodeInput');
   const btnVerify = document.getElementById('btnVerifyCert');
   const resultBox = document.getElementById('verifyResult');

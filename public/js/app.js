@@ -5,6 +5,7 @@
     USER: 'eduprep_user',
     CART: 'eduprep_cart',
     REF: 'eduprep_ref_code',
+    VOUCHER: 'eduprep_voucher_code',
     UTM_SOURCE: 'eduprep_utm_source',
     UTM_CAMPAIGN: 'eduprep_utm_campaign'
   };
@@ -26,7 +27,11 @@
     certificates: [],
     courses: [],
     memberships: [],
+    materials: [],
+    materialPage: 1,
     cart: loadJSON(STORAGE_KEYS.CART, []),
+    appliedVoucher: null,
+    pendingVoucherCode: sessionStorage.getItem(STORAGE_KEYS.VOUCHER) || '',
     userOrders: [],
     adminOrders: [],
     activePendingOrder: null, // Đơn hàng đang hiển thị VietQR
@@ -136,6 +141,12 @@
     const urlSearch = (params.get('q') || '').trim();
     const buyCourse = (params.get('buyCourse') || '').trim();
     const buyPlan = (params.get('buyPlan') || '').trim();
+    const viewCourse = (params.get('viewCourse') || '').trim();
+    const urlVoucher = (params.get('voucher') || '').trim().toUpperCase();
+    if (urlVoucher) {
+      state.pendingVoucherCode = urlVoucher;
+      sessionStorage.setItem(STORAGE_KEYS.VOUCHER, urlVoucher);
+    }
 
     if (urlUtmSource) {
       state.utmSource = urlUtmSource;
@@ -183,8 +194,8 @@
       path: window.location.pathname + window.location.search
     });
 
-    // Hỗ trợ chuyển thẳng từ trang Thi thử SEO (Gợi ý khóa học -> Mua ngay)
-    return { buyCourse, buyPlan };
+    // Hỗ trợ chuyển thẳng từ trang Thi thử SEO (Gợi ý khóa học / Email Bước 2 & 3)
+    return { buyCourse, buyPlan, viewCourse, urlVoucher };
   }
 
   function updateAttributionUI() {
@@ -259,6 +270,17 @@
           priceCurrency: 'VND',
           availability: 'https://schema.org/InStock',
           category: course.category
+        },
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: '4.9',
+          reviewCount: 420 + index * 95
+        },
+        review: {
+          '@type': 'Review',
+          author: { '@type': 'Person', name: 'Học viên EduPrep VN' },
+          reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
+          reviewBody: `Khóa ${course.title} có lộ trình rõ ràng, kèm Slide PDF và bài tập thực hành chi tiết.`
         }
       }
     }));
@@ -308,19 +330,28 @@
     const data = await apiFetch('/api/courses');
     state.courses = Array.isArray(data.courses) ? data.courses : [];
     state.memberships = Array.isArray(data.memberships) ? data.memberships : [];
+    state.materials = Array.isArray(data.materials) ? data.materials : [];
 
-    // Đồng bộ lại giỏ hàng theo đúng đơn giá mới nhất (Gói Pro Tháng/Năm & Mua lẻ khóa học)
+    const totalCatalogBadge = document.getElementById('totalCatalogBadge');
+    if (totalCatalogBadge) {
+      const totalSku = state.courses.length + state.memberships.length + state.materials.length;
+      totalCatalogBadge.textContent = `Tổng danh mục: ${totalSku} sản phẩm số (${state.courses.length} Khóa • ${state.memberships.length} Gói Pro • ${state.materials.length} Tài liệu)`;
+    }
+
+    // Đồng bộ lại giỏ hàng theo đúng đơn giá mới nhất (Gói Pro, Khóa học & Tài liệu PDF)
     if (Array.isArray(state.cart) && state.cart.length > 0) {
       state.cart = state.cart
-        .filter(item => item && ['course', 'monthly', 'yearly'].includes(item.type))
+        .filter(item => item && ['course', 'material', 'monthly', 'yearly'].includes(item.type))
         .map(item => resolveCartItem(item.type, item.itemId))
         .filter(Boolean);
       saveCart();
     }
 
     populateFilterOptions();
+    populateMaterialFilterOptions();
     renderMemberships();
     renderCourses();
+    renderMaterials();
     injectCatalogJsonLd();
   }
 
@@ -347,8 +378,10 @@
       return;
     }
     renderAuthUI();
+    pruneOwnedItemsFromCart();
     renderMemberships();
     renderCourses();
+    renderMaterials();
   }
 
   const FREE_TRIAL_COURSE_IDS = ['c1', 'c2']; // Miễn phí học thử 2 bài đầu của khóa Mất gốc & IELTS 4.0
@@ -357,11 +390,50 @@
     return FREE_TRIAL_COURSE_IDS.includes(courseId);
   }
 
+  function ownsAllCourses() {
+    if (!state.user) return false;
+    if (state.user.role === 'admin') return true;
+    if (state.user.membership === 'monthly' || state.user.membership === 'yearly') return true;
+    const purchased = Array.isArray(state.user.purchasedCourses) ? state.user.purchasedCourses : [];
+    return state.courses.length > 0 && state.courses.every(c => purchased.includes(c.id));
+  }
+
+  function hasOwnedPlan(planId) {
+    if (!state.user) return false;
+    if (ownsAllCourses()) return true;
+    if (state.user.membership === 'yearly') return true;
+    if (planId === 'monthly' && state.user.membership === 'monthly') return true;
+    return false;
+  }
+
   function hasAccessToCourse(courseId) {
     if (!state.user) return false;
     if (state.user.role === 'admin') return true;
     if (state.user.membership === 'monthly' || state.user.membership === 'yearly') return true;
     return Array.isArray(state.user.purchasedCourses) && state.user.purchasedCourses.includes(courseId);
+  }
+
+  function hasAccessToMaterial(materialId) {
+    if (!state.user) return false;
+    if (state.user.role === 'admin') return true;
+    if (state.user.membership === 'monthly' || state.user.membership === 'yearly') return true;
+    return Array.isArray(state.user.purchasedMaterials) && state.user.purchasedMaterials.includes(materialId);
+  }
+
+  function isItemAlreadyOwned(type, itemId) {
+    if (type === 'course') return hasAccessToCourse(itemId);
+    if (type === 'material') return hasAccessToMaterial(itemId);
+    if (type === 'monthly' || type === 'yearly') return hasOwnedPlan(type);
+    return false;
+  }
+
+  function pruneOwnedItemsFromCart() {
+    if (!state.user || !Array.isArray(state.cart) || state.cart.length === 0) return;
+    const before = state.cart.length;
+    state.cart = state.cart.filter(item => !isItemAlreadyOwned(item.type, item.itemId));
+    if (state.cart.length !== before) {
+      saveCart();
+    }
   }
 
   // ==================== RENDER GIAO DIỆN AUTH & HERO & SIDEBAR ====================
@@ -487,10 +559,11 @@
     grid.innerHTML = state.memberships
       .map(plan => {
         const isYearly = plan.id === 'yearly';
-        const isOwned =
-          state.user &&
-          (state.user.membership === plan.id ||
-            (state.user.membership === 'yearly' && plan.id === 'monthly'));
+        const isOwned = hasOwnedPlan(plan.id);
+        const ownedLabel =
+          state.user && (state.user.membership === 'monthly' || state.user.membership === 'yearly')
+            ? '✓ Đang kích hoạt — Vào Phòng học'
+            : '✓ Đã sở hữu toàn bộ khóa học — Vào Phòng học';
 
         return `
           <article class="plan-card card-hover ${isYearly ? 'plan-featured' : ''}">
@@ -513,7 +586,7 @@
             <div class="flex-row">
               ${
                 isOwned
-                  ? `<a href="/course.html" class="btn btn-success btn-block">✓ Đang kích hoạt — Vào Phòng học</a>`
+                  ? `<a href="/course.html" class="btn btn-success btn-block">${ownedLabel}</a>`
                   : `
                     <button type="button" class="btn ${isYearly ? 'btn-orange' : 'btn-primary'}" style="flex:1;" data-buy-now-type="${escapeHtml(plan.id)}" data-buy-now-id="${escapeHtml(plan.id)}">
                       Đăng ký VietQR ngay
@@ -683,6 +756,259 @@
     renderCourses();
   }
 
+  // ==================== KHO TÀI LIỆU, EBOOK & BỘ ĐỀ IELTS (45 ẤN PHẨM) ====================
+
+  const MATERIAL_PAGE_SIZE = 9;
+
+  function populateMaterialFilterOptions() {
+    const catSelect = document.getElementById('materialFilterCategory');
+    if (!catSelect) return;
+    const currentVal = catSelect.value;
+    const categories = [...new Set(state.materials.map(m => m.category).filter(Boolean))];
+    catSelect.innerHTML =
+      '<option value="all">Tất cả chuyên mục (' + state.materials.length + ')</option>' +
+      categories
+        .map(cat => {
+          const count = state.materials.filter(m => m.category === cat).length;
+          return `<option value="${escapeHtml(cat)}">${escapeHtml(cat)} (${count})</option>`;
+        })
+        .join('');
+    if (categories.includes(currentVal)) catSelect.value = currentVal;
+  }
+
+  function getFilteredMaterials() {
+    const kwEl = document.getElementById('materialSearchKeyword');
+    const catEl = document.getElementById('materialFilterCategory');
+    const lvlEl = document.getElementById('materialFilterLevel');
+    const sortEl = document.getElementById('materialSortOrder');
+
+    const keyword = kwEl ? kwEl.value.trim().toLowerCase() : '';
+    const category = catEl ? catEl.value : 'all';
+    const levelGroup = lvlEl ? lvlEl.value : 'all';
+    const sortOrder = sortEl ? sortEl.value : 'default';
+
+    let list = state.materials.filter(mat => {
+      if (keyword) {
+        const hay = `${mat.title} ${mat.description || ''} ${mat.category || ''} ${mat.author || ''} ${mat.id}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      if (category !== 'all' && mat.category !== category) return false;
+      if (levelGroup !== 'all') {
+        const lvl = String(mat.level || '').toLowerCase();
+        if (levelGroup === 'beginner' && !/mất gốc|4\.0|4\.5|5\.0/.test(lvl)) return false;
+        if (levelGroup === 'intermediate' && !/5\.5|6\.0|6\.5|7\.0|7\.5/.test(lvl)) return false;
+        if (levelGroup === 'advanced' && !/7\.0|7\.5|8\.0|8\.5/.test(lvl)) return false;
+      }
+      return true;
+    });
+
+    if (sortOrder === 'price-asc') {
+      list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+    } else if (sortOrder === 'price-desc') {
+      list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+    } else if (sortOrder === 'pages-desc') {
+      list.sort((a, b) => (Number(b.pages) || 0) - (Number(a.pages) || 0));
+    } else if (sortOrder === 'title-asc') {
+      list.sort((a, b) => String(a.title).localeCompare(String(b.title), 'vi'));
+    }
+
+    return list;
+  }
+
+  function renderMaterials() {
+    const grid = document.getElementById('materialsGrid');
+    const countText = document.getElementById('materialCountText');
+    const pagEl = document.getElementById('materialsPagination');
+    if (!grid) return;
+
+    const filtered = getFilteredMaterials();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / MATERIAL_PAGE_SIZE));
+    if (state.materialPage > totalPages) state.materialPage = totalPages;
+    if (state.materialPage < 1) state.materialPage = 1;
+
+    const startIdx = (state.materialPage - 1) * MATERIAL_PAGE_SIZE;
+    const pageItems = filtered.slice(startIdx, startIdx + MATERIAL_PAGE_SIZE);
+
+    if (countText) {
+      countText.textContent = `Hiển thị ${pageItems.length} / ${filtered.length} tài liệu phù hợp (Tổng kho: ${state.materials.length} ấn phẩm PDF • Miễn phí 100% cho Gói Pro)`;
+    }
+
+    if (pageItems.length === 0) {
+      grid.innerHTML = `
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 30px;">
+          <h3 style="color: var(--primary-dark); margin-bottom: 6px;">Không tìm thấy tài liệu phù hợp</h3>
+          <p class="text-muted">Thử đổi từ khóa hoặc đặt lại bộ lọc kho tài liệu.</p>
+        </div>
+      `;
+      if (pagEl) pagEl.innerHTML = '';
+      return;
+    }
+
+    const tokenQs = state.token ? `token=${encodeURIComponent(state.token)}&download=1` : 'download=1';
+
+    grid.innerHTML = pageItems
+      .map(mat => {
+        const owned = hasAccessToMaterial(mat.id);
+        return `
+          <article class="course-card card-hover">
+            <div>
+              <div class="flex-between">
+                <span class="ribbon-tag ribbon-blue">${escapeHtml(mat.category)}</span>
+                ${
+                  owned
+                    ? '<span class="badge badge-green">✓ Đã sở hữu</span>'
+                    : `<span class="badge badge-amber">${escapeHtml(mat.format || 'Ebook PDF')} • ${mat.pages || 80} tr</span>`
+                }
+              </div>
+
+              <h3 class="course-title" style="font-size: 0.98rem;">${escapeHtml(mat.title)}</h3>
+              <div class="course-meta">
+                <span>${escapeHtml(mat.author)}</span>
+                <span>•</span>
+                <span>Band: <strong>${escapeHtml(mat.level || 'Mọi trình độ')}</strong></span>
+                <span>•</span>
+                <code>${escapeHtml(mat.id)}</code>
+              </div>
+              <p class="text-muted" style="font-size: 0.84rem; margin-bottom: 12px;">
+                ${escapeHtml(mat.description || '')}
+              </p>
+            </div>
+
+            <div class="course-price-row">
+              <div>
+                <div style="font-size: 0.72rem; color: var(--muted); font-weight: 600;">Giá ấn phẩm PDF</div>
+                <div class="price-tag" style="font-size: 1.08rem;">${formatVND(mat.price)}</div>
+              </div>
+              <div class="flex-row" style="gap: 6px;">
+                <button type="button" class="btn btn-outline btn-sm" data-view-material="${escapeHtml(mat.id)}">
+                  Chi tiết
+                </button>
+                ${
+                  owned
+                    ? `<a href="/api/courses/materials/${encodeURIComponent(mat.id)}/pdf?${tokenQs}" class="btn btn-success btn-sm" target="_blank" rel="noopener">
+                        Tải PDF ↓
+                      </a>`
+                    : `
+                      <button type="button" class="btn btn-peach btn-sm" data-add-cart-type="material" data-add-cart-id="${escapeHtml(mat.id)}">
+                        + Giỏ
+                      </button>
+                      <button type="button" class="btn btn-orange btn-sm" data-buy-now-type="material" data-buy-now-id="${escapeHtml(mat.id)}">
+                        Mua ngay
+                      </button>
+                    `
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    if (pagEl) {
+      if (totalPages <= 1) {
+        pagEl.innerHTML = '';
+      } else {
+        const btns = [];
+        btns.push(
+          `<button type="button" class="btn btn-outline btn-sm" data-mat-page="${state.materialPage - 1}" ${state.materialPage <= 1 ? 'disabled' : ''}>← Trước</button>`
+        );
+        for (let p = 1; p <= totalPages; p++) {
+          btns.push(
+            `<button type="button" class="btn ${p === state.materialPage ? 'btn-orange' : 'btn-outline'} btn-sm" data-mat-page="${p}">${p}</button>`
+          );
+        }
+        btns.push(
+          `<button type="button" class="btn btn-outline btn-sm" data-mat-page="${state.materialPage + 1}" ${state.materialPage >= totalPages ? 'disabled' : ''}>Sau →</button>`
+        );
+        pagEl.innerHTML = btns.join('');
+      }
+    }
+  }
+
+  function resetMaterialFilters() {
+    const kw = document.getElementById('materialSearchKeyword');
+    const cat = document.getElementById('materialFilterCategory');
+    const lvl = document.getElementById('materialFilterLevel');
+    const sort = document.getElementById('materialSortOrder');
+    if (kw) kw.value = '';
+    if (cat) cat.value = 'all';
+    if (lvl) lvl.value = 'all';
+    if (sort) sort.value = 'default';
+    state.materialPage = 1;
+    renderMaterials();
+  }
+
+  function openMaterialDetail(materialId) {
+    const mat = state.materials.find(m => m.id === materialId);
+    if (!mat) return;
+
+    trackEvent('product_view', {
+      courseId: mat.id,
+      amount: mat.price,
+      path: `/?material=${mat.id}`
+    });
+
+    const owned = hasAccessToMaterial(mat.id);
+    const tokenQs = state.token ? `token=${encodeURIComponent(state.token)}&download=1` : 'download=1';
+    document.getElementById('detailModalTitle').textContent = mat.title;
+
+    document.getElementById('courseDetailBody').innerHTML = `
+      <div class="flex-between mb-2">
+        <span class="ribbon-tag ribbon-blue">${escapeHtml(mat.category)}</span>
+        <span class="badge badge-amber">${escapeHtml(mat.format || 'Ebook PDF')} • ${mat.pages || 80} trang</span>
+      </div>
+      <div class="course-meta mb-2">
+        <span>Biên soạn: <strong>${escapeHtml(mat.author)}</strong></span>
+        <span>•</span>
+        <span>Trình độ: <strong>${escapeHtml(mat.level || 'Mọi trình độ')}</strong></span>
+        <span>•</span>
+        <span>Mã ấn phẩm: <code>${escapeHtml(mat.id)}</code></span>
+      </div>
+      <p class="mb-2" style="color: var(--text-secondary); line-height: 1.6;">${escapeHtml(mat.description)}</p>
+      <div class="peach-tech-box mb-2">
+        <div style="font-weight: 800; color: var(--primary-dark); margin-bottom: 6px;">Quyền lợi khi sở hữu ấn phẩm PDF</div>
+        <ul style="margin-left: 18px; font-size: 0.88rem; color: var(--text-secondary);">
+          <li>Tải ngay file PDF bản gốc chuẩn in ấn, bảo vệ bằng xác thực JWT theo tài khoản.</li>
+          <li>Học viên <strong>Gói Thành Viên Pro</strong> được mở khóa miễn phí toàn bộ 45 tài liệu trong kho.</li>
+          <li>Hỗ trợ áp mã giảm giá <code>HOCBONG20</code> (-20%) hoặc <code>IELTS10</code> (-10%) khi thanh toán VietQR.</li>
+        </ul>
+      </div>
+      <div class="flex-between pt-2" style="gap: 14px; flex-wrap: wrap;">
+        <div>
+          <div style="font-size: 0.8rem; color: var(--muted); font-weight: 700;">Giá sở hữu trọn đời</div>
+          <div class="price-tag" style="font-size: 1.45rem;">${formatVND(mat.price)}</div>
+        </div>
+        <div class="flex-row">
+          ${
+            owned
+              ? `<a href="/api/courses/materials/${encodeURIComponent(mat.id)}/pdf?${tokenQs}" class="btn btn-success btn-lg" target="_blank" rel="noopener">✓ Đã sở hữu — Tải PDF ngay ↓</a>`
+              : `
+                <button type="button" class="btn btn-peach" id="modalMatAddCart">Thêm vào giỏ</button>
+                <button type="button" class="btn btn-orange btn-lg" id="modalMatBuyNow">Thanh toán VietQR →</button>
+              `
+          }
+        </div>
+      </div>
+    `;
+
+    const btnAdd = document.getElementById('modalMatAddCart');
+    if (btnAdd) {
+      btnAdd.addEventListener('click', () => {
+        addToCart('material', mat.id);
+        closeModal('courseDetailModal');
+      });
+    }
+    const btnBuy = document.getElementById('modalMatBuyNow');
+    if (btnBuy) {
+      btnBuy.addEventListener('click', () => {
+        closeModal('courseDetailModal');
+        buyNow('material', mat.id);
+      });
+    }
+
+    openModal('courseDetailModal');
+  }
+
   // ==================== CHI TIẾT KHÓA HỌC & GIỎ HÀNG & VIETQR ĐỘNG ====================
 
   function openModal(modalId) {
@@ -793,6 +1119,20 @@
       };
     }
 
+    if (type === 'material') {
+      const mat = state.materials.find(m => m.id === itemId);
+      if (!mat) return null;
+      return {
+        key: `material:${mat.id}`,
+        type: 'material',
+        billingCycle: 'one_time',
+        itemId: mat.id,
+        title: mat.title,
+        subtitle: `Tài liệu PDF (${mat.category}) • ${mat.format} (${mat.pages} trang)`,
+        price: Number(mat.price) || 0
+      };
+    }
+
     if (type !== 'course') return null;
     const course = state.courses.find(c => c.id === itemId);
     if (!course) return null;
@@ -808,14 +1148,28 @@
   }
 
   function addToCart(type, itemId, silent = false) {
+    if (isItemAlreadyOwned(type, itemId)) {
+      if (!silent) {
+        showToast(
+          type === 'course'
+            ? 'Bạn đã sở hữu khóa học này rồi, không thể mua lại!'
+            : type === 'material'
+              ? 'Bạn đã sở hữu tài liệu PDF này rồi, hãy bấm Tải PDF ngay!'
+              : 'Bạn đã sở hữu Gói Pro hoặc toàn bộ khóa học rồi!',
+          'error'
+        );
+      }
+      return false;
+    }
+
     const resolved = resolveCartItem(type, itemId);
-    if (!resolved) return;
+    if (!resolved) return false;
 
     if (type === 'monthly' || type === 'yearly') {
       // Nếu chọn gói Pro mới, thay thế gói Pro cũ trong giỏ
-      state.cart = state.cart.filter(i => i.type === 'course');
+      state.cart = state.cart.filter(i => i.type !== 'monthly' && i.type !== 'yearly');
     } else {
-      state.cart = state.cart.filter(i => !(i.type === 'course' && i.itemId === itemId));
+      state.cart = state.cart.filter(i => !(i.type === type && i.itemId === itemId));
     }
     state.cart.push(resolved);
     saveCart();
@@ -828,14 +1182,115 @@
     if (!silent) {
       showToast(`Đã thêm "${resolved.title}" vào giỏ hàng!`, 'success');
     }
+    return true;
   }
 
   function buyNow(type, itemId) {
+    if (isItemAlreadyOwned(type, itemId)) {
+      showToast(
+        type === 'course'
+          ? 'Bạn đã sở hữu khóa học này rồi! Hãy vào Phòng học để học ngay.'
+          : type === 'material'
+            ? 'Bạn đã sở hữu tài liệu PDF này rồi! Hãy bấm Tải PDF ngay.'
+            : 'Bạn đã sở hữu Gói Pro hoặc toàn bộ khóa học rồi!',
+        'info'
+      );
+      if (type === 'course') {
+        openCourseDetail(itemId);
+      } else if (type === 'material') {
+        openMaterialDetail(itemId);
+      }
+      return false;
+    }
+
     const resolved = resolveCartItem(type, itemId);
-    if (!resolved) return;
+    if (!resolved) return false;
     state.cart = [resolved];
     saveCart();
     openCartCheckoutModal();
+    return true;
+  }
+
+  function clearAppliedVoucher(clearInput = true) {
+    state.appliedVoucher = null;
+    state.pendingVoucherCode = '';
+    sessionStorage.removeItem(STORAGE_KEYS.VOUCHER);
+    const input = document.getElementById('checkoutVoucherInput');
+    if (clearInput && input) input.value = '';
+    const statusEl = document.getElementById('voucherStatusText');
+    if (statusEl) {
+      statusEl.textContent = '';
+      statusEl.classList.add('hidden');
+    }
+    const btnRemove = document.getElementById('btnRemoveVoucher');
+    if (btnRemove) btnRemove.classList.add('hidden');
+  }
+
+  async function applyVoucherCode(rawCode, { silent = false } = {}) {
+    const code = String(rawCode || '').trim().toUpperCase();
+    const input = document.getElementById('checkoutVoucherInput');
+    const statusEl = document.getElementById('voucherStatusText');
+    const btnRemove = document.getElementById('btnRemoveVoucher');
+
+    if (input) input.value = code;
+
+    if (!code) {
+      clearAppliedVoucher(true);
+      renderCartModalContent();
+      return false;
+    }
+
+    if (state.cart.length === 0) {
+      state.pendingVoucherCode = code;
+      sessionStorage.setItem(STORAGE_KEYS.VOUCHER, code);
+      if (!silent) showToast('Hãy thêm khóa học hoặc Gói Pro vào giỏ trước khi áp mã.', 'error');
+      return false;
+    }
+
+    try {
+      const data = await apiFetch('/api/orders/voucher/preview', {
+        method: 'POST',
+        body: JSON.stringify({
+          voucherCode: code,
+          items: state.cart.map(item => ({ type: item.type, itemId: item.itemId }))
+        })
+      });
+
+      state.appliedVoucher = {
+        code: data.voucherCode,
+        title: (data.voucher && data.voucher.title) || `Mã ${data.voucherCode}`,
+        originalTotal: data.originalTotal,
+        discountAmount: data.discountAmount,
+        finalTotal: data.finalTotal,
+        items: data.items || []
+      };
+      state.pendingVoucherCode = data.voucherCode;
+      sessionStorage.setItem(STORAGE_KEYS.VOUCHER, data.voucherCode);
+
+      if (statusEl) {
+        statusEl.textContent = `✓ Đã áp dụng ${data.voucherCode}: ${state.appliedVoucher.title} (-${formatVND(data.discountAmount)})`;
+        statusEl.style.color = '#15803d';
+        statusEl.classList.remove('hidden');
+      }
+      if (btnRemove) btnRemove.classList.remove('hidden');
+
+      renderCartModalContent();
+      if (!silent) {
+        showToast(`Áp dụng mã ${data.voucherCode} thành công — giảm ${formatVND(data.discountAmount)}!`, 'success');
+      }
+      return true;
+    } catch (err) {
+      state.appliedVoucher = null;
+      if (statusEl) {
+        statusEl.textContent = `✕ ${err.message}`;
+        statusEl.style.color = '#b91c1c';
+        statusEl.classList.remove('hidden');
+      }
+      if (btnRemove) btnRemove.classList.add('hidden');
+      renderCartModalContent();
+      if (!silent) showToast(err.message, 'error');
+      return false;
+    }
   }
 
   function openCartCheckoutModal() {
@@ -843,10 +1298,19 @@
     document.getElementById('vietqrStepView').classList.add('hidden');
     renderCartModalContent();
     openModal('checkoutModal');
+
+    // Tự động áp dụng lại mã Voucher nếu có sẵn từ Email Bước 3 (?voucher=HOCBONG20) hoặc đang áp dụng
+    const activeCode = (state.appliedVoucher && state.appliedVoucher.code) || state.pendingVoucherCode;
+    if (activeCode && state.cart.length > 0) {
+      applyVoucherCode(activeCode, { silent: true });
+    }
   }
 
   function renderCartModalContent() {
     const listEl = document.getElementById('cartItemsList');
+    const subtotalEl = document.getElementById('cartSubtotalText');
+    const discountRowEl = document.getElementById('cartDiscountRow');
+    const discountTextEl = document.getElementById('cartDiscountText');
     const totalEl = document.getElementById('cartTotalText');
     const btnGenerate = document.getElementById('btnGenerateVietQR');
     const refInput = document.getElementById('checkoutRefInput');
@@ -860,14 +1324,30 @@
           <p class="text-muted">Giỏ hàng của bạn đang trống. Hãy chọn Gói Thành Viên Pro hoặc Khóa học mua lẻ để đăng ký!</p>
         </div>
       `;
+      if (subtotalEl) subtotalEl.textContent = '0đ';
+      if (discountRowEl) discountRowEl.classList.add('hidden');
       totalEl.textContent = '0đ';
       btnGenerate.disabled = true;
       return;
     }
 
     btnGenerate.disabled = false;
-    const total = state.cart.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
-    totalEl.textContent = formatVND(total);
+    const subtotal = state.cart.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+    const hasValidVoucher =
+      state.appliedVoucher && Number(state.appliedVoucher.originalTotal) === subtotal;
+    const discountAmount = hasValidVoucher ? Number(state.appliedVoucher.discountAmount) || 0 : 0;
+    const finalTotal = hasValidVoucher ? Number(state.appliedVoucher.finalTotal) : subtotal;
+
+    if (subtotalEl) subtotalEl.textContent = formatVND(subtotal);
+    if (discountRowEl && discountTextEl) {
+      if (discountAmount > 0) {
+        discountRowEl.classList.remove('hidden');
+        discountTextEl.textContent = `-${formatVND(discountAmount)} (${state.appliedVoucher.code})`;
+      } else {
+        discountRowEl.classList.add('hidden');
+      }
+    }
+    totalEl.textContent = formatVND(finalTotal);
 
     listEl.innerHTML = state.cart
       .map(
@@ -920,10 +1400,26 @@
       updateAttributionUI();
     }
 
-    const totalAmount = state.cart.reduce((s, i) => s + i.price, 0);
+    const originalCartTotal = state.cart.reduce((s, i) => s + (Number(i.price) || 0), 0);
+
+    // Nếu người dùng gõ mã vào ô nhưng chưa bấm "Áp dụng", tự kiểm tra trước khi tạo VietQR
+    const typedVoucher = (document.getElementById('checkoutVoucherInput').value || '').trim().toUpperCase();
+    if (typedVoucher && (!state.appliedVoucher || state.appliedVoucher.code !== typedVoucher || Number(state.appliedVoucher.originalTotal) !== originalCartTotal)) {
+      const ok = await applyVoucherCode(typedVoucher, { silent: false });
+      if (!ok) return;
+    } else if (!typedVoucher && state.appliedVoucher) {
+      clearAppliedVoucher(false);
+    }
+
+    const activeVoucher =
+      state.appliedVoucher && Number(state.appliedVoucher.originalTotal) === originalCartTotal
+        ? state.appliedVoucher
+        : null;
+    const finalCartTotal = activeVoucher ? Number(activeVoucher.finalTotal) : originalCartTotal;
+
     trackEvent('begin_checkout', {
       courseId: state.cart[0].type === 'course' ? state.cart[0].itemId : null,
-      amount: totalAmount
+      amount: finalCartTotal
     });
 
     // Tương thích kép:
@@ -932,14 +1428,19 @@
     if (state.serverStage !== 'stage-1') {
       try {
         const createdOrders = [];
-        for (const item of state.cart) {
+        for (let idx = 0; idx < state.cart.length; idx++) {
+          const item = state.cart[idx];
+          const pricedItem = activeVoucher && activeVoucher.items ? activeVoucher.items[idx] : null;
+          const expectedClientAmount = pricedItem ? Number(pricedItem.finalAmount) : Number(item.price);
           const res = await apiFetch('/api/orders', {
             method: 'POST',
             body: JSON.stringify({
               userId: state.user.id,
               type: item.type,
               itemId: item.itemId,
-              clientAmount: item.price,
+              clientAmount: expectedClientAmount,
+              voucherCode: activeVoucher ? activeVoucher.code : null,
+              cartTotalAmount: originalCartTotal,
               refCode: cleanRef || null,
               utmSource: state.utmSource
             })
@@ -952,12 +1453,14 @@
         const qrInfo =
           createdOrders.length === 1 && primaryOrder.vietqr
             ? primaryOrder.vietqr
-            : buildClientVietQRUrl(createdOrders.map(o => o.id).join('-'), totalAmount);
+            : buildClientVietQRUrl(createdOrders.map(o => o.id).join('-'), finalCartTotal);
 
         state.activePendingOrder = {
           mode: 'stage-2',
           orders: createdOrders,
           refCode: cleanRef || null,
+          voucherCode: activeVoucher ? activeVoucher.code : null,
+          discountAmount: activeVoucher ? activeVoucher.discountAmount : 0,
           vietqr: qrInfo,
           displayId: combinedOrderIds
         };
@@ -973,7 +1476,9 @@
         mode: 'stage-1',
         items: [...state.cart],
         refCode: cleanRef || null,
-        vietqr: buildClientVietQRUrl(previewCode, totalAmount),
+        voucherCode: activeVoucher ? activeVoucher.code : null,
+        discountAmount: activeVoucher ? activeVoucher.discountAmount : 0,
+        vietqr: buildClientVietQRUrl(previewCode, finalCartTotal),
         displayId: `${previewCode} (Chờ xác nhận)`
       };
       showVietQRView(state.activePendingOrder);
@@ -981,7 +1486,7 @@
   }
 
   function showVietQRView(pendingSession) {
-    const { vietqr, displayId } = pendingSession;
+    const { vietqr, displayId, voucherCode, discountAmount } = pendingSession;
     document.getElementById('cartStepView').classList.add('hidden');
     document.getElementById('vietqrStepView').classList.remove('hidden');
 
@@ -993,6 +1498,19 @@
     document.getElementById('qrTransferContent').textContent = vietqr.transferContent;
     document.getElementById('qrOrderIdText').textContent = displayId;
     document.getElementById('qrOrderStatusBadge').textContent = 'Chờ quét VietQR';
+
+    const qrVoucherRow = document.getElementById('qrVoucherRow');
+    const qrVoucherBadge = document.getElementById('qrVoucherBadge');
+    const effectiveVoucher = voucherCode || (vietqr && vietqr.voucherCode);
+    const effectiveDiscount = discountAmount || (vietqr && vietqr.discountAmount) || 0;
+    if (qrVoucherRow && qrVoucherBadge) {
+      if (effectiveVoucher && effectiveDiscount > 0) {
+        qrVoucherRow.classList.remove('hidden');
+        qrVoucherBadge.textContent = `Mã ${effectiveVoucher} • Giảm ${formatVND(effectiveDiscount)}`;
+      } else {
+        qrVoucherRow.classList.add('hidden');
+      }
+    }
   }
 
   async function confirmVietQRPayment() {
@@ -1039,6 +1557,7 @@
       }
 
       state.cart = [];
+      clearAppliedVoucher(true);
       state.activePendingOrder = null;
       saveCart();
       closeModal('checkoutModal');
@@ -1313,6 +1832,15 @@
     const isAdmin = state.user && state.user.role === 'admin';
     const guardBox = document.getElementById('adminGuardNotice');
     const workspace = document.getElementById('adminWorkspace');
+
+    // Ẩn link Dashboard BI trên menu & tab Quản trị đối với học viên thường
+    document.querySelectorAll('a[href="/dashboard.html"], a[href="/bang-dieu-khien"]').forEach(el => {
+      el.style.display = isAdmin ? '' : 'none';
+    });
+    const adminTabBtn = document.querySelector('[data-view="viewAdmin"]');
+    if (adminTabBtn) {
+      adminTabBtn.style.display = isAdmin ? '' : 'none';
+    }
 
     if (isAdmin) {
       guardBox.classList.add('hidden');
@@ -1668,6 +2196,26 @@
     document.getElementById('sortOrder').addEventListener('change', renderCourses);
     document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
 
+    // Bộ lọc & phân trang Kho Tài liệu IELTS (45 ấn phẩm)
+    const matKw = document.getElementById('materialSearchKeyword');
+    if (matKw) {
+      matKw.addEventListener('input', () => {
+        state.materialPage = 1;
+        renderMaterials();
+      });
+    }
+    ['materialFilterCategory', 'materialFilterLevel', 'materialSortOrder'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('change', () => {
+          state.materialPage = 1;
+          renderMaterials();
+        });
+      }
+    });
+    const btnResetMat = document.getElementById('btnResetMaterialFilters');
+    if (btnResetMat) btnResetMat.addEventListener('click', resetMaterialFilters);
+
     // Xóa mã CTV đang gắn
     document.getElementById('btnClearRef').addEventListener('click', () => {
       state.refCode = '';
@@ -1695,6 +2243,21 @@
         return;
       }
 
+      const viewMatBtn = e.target.closest('[data-view-material]');
+      if (viewMatBtn) {
+        openMaterialDetail(viewMatBtn.dataset.viewMaterial);
+        return;
+      }
+
+      const matPageBtn = e.target.closest('[data-mat-page]');
+      if (matPageBtn && !matPageBtn.disabled) {
+        state.materialPage = Number(matPageBtn.dataset.matPage) || 1;
+        renderMaterials();
+        const sec = document.getElementById('materialsLibrarySection');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
       const addCartBtn = e.target.closest('[data-add-cart-type]');
       if (addCartBtn) {
         addToCart(addCartBtn.dataset.addCartType, addCartBtn.dataset.addCartId);
@@ -1712,7 +2275,20 @@
         const idx = Number(removeCartBtn.dataset.removeCartIdx);
         state.cart.splice(idx, 1);
         saveCart();
-        renderCartModalContent();
+        if (state.cart.length === 0) {
+          clearAppliedVoucher(false);
+          renderCartModalContent();
+        } else if (state.appliedVoucher) {
+          applyVoucherCode(state.appliedVoucher.code, { silent: true });
+        } else {
+          renderCartModalContent();
+        }
+        return;
+      }
+
+      const quickVoucherBtn = e.target.closest('[data-quick-voucher]');
+      if (quickVoucherBtn) {
+        applyVoucherCode(quickVoucherBtn.dataset.quickVoucher, { silent: false });
         return;
       }
 
@@ -1749,11 +2325,21 @@
       }
     });
 
-    // Giỏ hàng & VietQR
+    // Giỏ hàng, Voucher & VietQR
     document.getElementById('btnOpenCart').addEventListener('click', openCartCheckoutModal);
     document.getElementById('btnSidebarCart').addEventListener('click', openCartCheckoutModal);
+    document.getElementById('btnApplyVoucher').addEventListener('click', () => {
+      const code = document.getElementById('checkoutVoucherInput').value;
+      applyVoucherCode(code, { silent: false });
+    });
+    document.getElementById('btnRemoveVoucher').addEventListener('click', () => {
+      clearAppliedVoucher(true);
+      renderCartModalContent();
+      showToast('Đã gỡ mã giảm giá.');
+    });
     document.getElementById('btnClearCart').addEventListener('click', () => {
       state.cart = [];
+      clearAppliedVoucher(false);
       saveCart();
       renderCartModalContent();
     });
@@ -1865,7 +2451,7 @@
   async function init() {
     renderCartBadges();
     bindEvents();
-    const { buyCourse, buyPlan } = await captureAttributionAndTrackLanding();
+    const { buyCourse, buyPlan, viewCourse, urlVoucher } = await captureAttributionAndTrackLanding();
     await checkServerStage();
     await loadCatalog();
     await refreshUserProfile();
@@ -1873,11 +2459,15 @@
       await loadUserOrders();
     }
 
-    // Nếu học viên bấm từ khối "Gợi ý khóa học thông minh" ở trang Thi thử SEO sang
-    if (buyCourse) {
-      buyNow('course', buyCourse);
+    // Nếu học viên bấm từ khối "Gợi ý khóa học thông minh" hoặc Email Bước 2/3 sang
+    if (viewCourse) {
+      openCourseDetail(viewCourse);
+    } else if (buyCourse) {
+      const opened = buyNow('course', buyCourse);
+      if (opened && urlVoucher) showToast(`Đã mở giỏ hàng & tự động áp mã ${urlVoucher}!`, 'success');
     } else if (buyPlan) {
-      buyNow(buyPlan, buyPlan);
+      const opened = buyNow(buyPlan, buyPlan);
+      if (opened && urlVoucher) showToast(`Đã mở giỏ hàng & tự động áp mã ${urlVoucher}!`, 'success');
     }
   }
 

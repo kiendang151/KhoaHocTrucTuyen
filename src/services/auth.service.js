@@ -45,6 +45,7 @@ function register({ name, email, password, source }, context = {}) {
     role: 'student',
     membership: 'none',
     purchasedCourses: [],
+    purchasedMaterials: [],
     activeDeviceId: null,
     lastHeartbeat: 0,
     source: sanitizeText(source) || 'direct',

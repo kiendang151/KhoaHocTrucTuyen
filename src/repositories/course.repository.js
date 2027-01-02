@@ -1,4 +1,5 @@
 const { readDB, writeDB } = require('./db.repository');
+const { IELTS_STUDY_MATERIALS } = require('../utils/study-materials');
 
 function findAllCourses() {
   return readDB().courses;
@@ -6,6 +7,21 @@ function findAllCourses() {
 
 function findAllMemberships() {
   return readDB().memberships;
+}
+
+function findAllMaterials() {
+  const db = readDB();
+  const list = Array.isArray(db.materials) ? db.materials : [];
+  if (list.length < IELTS_STUDY_MATERIALS.length) {
+    db.materials = JSON.parse(JSON.stringify(IELTS_STUDY_MATERIALS));
+    writeDB(db);
+    return db.materials;
+  }
+  return list;
+}
+
+function findMaterialById(materialId) {
+  return findAllMaterials().find(m => m.id === materialId) || null;
 }
 
 function findCourseById(courseId) {
@@ -75,8 +91,10 @@ function deleteCourse(courseId) {
 module.exports = {
   findAllCourses,
   findAllMemberships,
+  findAllMaterials,
   findCourseById,
   findMembershipById,
+  findMaterialById,
   createCourse,
   updateCourse,
   deleteCourse

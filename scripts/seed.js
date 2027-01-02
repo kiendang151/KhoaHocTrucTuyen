@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const { writeDB } = require('../src/repositories/db.repository');
 const { hashPassword } = require('../src/utils/security');
 const { IELTS_PLACEMENT_EXAMS } = require('../src/utils/placement-exams');
+const { IELTS_STUDY_MATERIALS } = require('../src/utils/study-materials');
 
 const PAYMENT_HMAC_SECRET = process.env.PAYMENT_HMAC_SECRET || 'eduprep-payment-integrity-2026';
 
@@ -1155,6 +1156,7 @@ function runSeed() {
     users,
     memberships,
     courses,
+    materials: JSON.parse(JSON.stringify(IELTS_STUDY_MATERIALS)),
     progress,
     orders,
     certificates,

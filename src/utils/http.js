@@ -65,8 +65,26 @@ function parseBody(req) {
   });
 }
 
+const FRIENDLY_ROUTES = {
+  '/': '/login.html',
+  '/dang-nhap': '/login.html',
+  '/khoa-hoc': '/index.html',
+  '/phong-hoc': '/course.html',
+  '/thi-thu': '/mock-exam.html',
+  '/xac-thuc-chung-chi': '/verify.html',
+  '/cong-tac-vien': '/affiliate.html',
+  '/bang-dieu-khien': '/dashboard.html'
+};
+
+function resolveFriendlyPath(pathname) {
+  const clean = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  if (FRIENDLY_ROUTES[clean]) return FRIENDLY_ROUTES[clean];
+  if (clean.startsWith('/thi-thu/')) return '/mock-exam.html';
+  return pathname;
+}
+
 function serveStaticFile(res, pathname) {
-  const targetPath = pathname === '/' ? '/login.html' : pathname;
+  const targetPath = resolveFriendlyPath(pathname);
   const safeRelativePath = path.normalize(targetPath).replace(/^(\.\.[/\\])+/, '');
   const fullPath = path.join(PUBLIC_DIR, safeRelativePath);
 
